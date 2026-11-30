@@ -1340,6 +1340,12 @@
     .mg-check-list { margin: 6px 0 0 18px; padding: 0; font-size: 12px; }
     @media (max-width: 760px) { .mg-status-bar { grid-template-columns: 1fr; } }
 
+    /* ===================== LAYAR MUAT (mencegah tampilan sebelum peran pengguna diketahui) ===================== */
+    .boot-loading { position: fixed; inset: 0; z-index: 20000; background: var(--sakti-navy, #0b2a4a); color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-weight: 600; }
+    .boot-loading.hidden { display: none !important; }
+    .boot-spin { width: 38px; height: 38px; border: 4px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: bootspin .8s linear infinite; }
+    @keyframes bootspin { to { transform: rotate(360deg); } }
     /* ===================== POPUP PRATINJAU SURAT PENCAIRAN TUNKIN ===================== */
     .surat-modal-box { max-width: 1080px; max-height: 94vh; display: flex; flex-direction: column; }
     .surat-modal-body { padding: 14px 16px; overflow-y: auto; }
@@ -1364,6 +1370,7 @@
 <body>
 
   <!-- ================= HALAMAN LOGIN PERTAMA (TAMPIL SEBELUM SITUS DIAKSES) ================= -->
+  <div id="bootLoading" class="boot-loading hidden"><div class="boot-spin"></div><div id="bootLoadingText">Menyiapkan data sesuai hak akses Anda...</div></div>
   <div id="loginPageScreen" class="login-screen">
     <div class="login-center-wrap">
       <div class="login-card-main">
@@ -1735,7 +1742,7 @@
                 <div class="field" style="max-width:250px;"><label for="periodDash">Periode (YYYY-MM)</label><input id="periodDash" type="month" list="availablePeriodsList"></div>
                 <div class="field" style="justify-content:end;max-width:220px;"><button type="button" class="primary" id="createSnapshotBtn" onclick="createTunkin()">Buat Snapshot TUNKIN</button></div>
               </div>
-              <div class="actions" id="suratActionWrap" style="margin-top:6px;">
+              <div class="actions" id="suratActionWrap" style="margin-top:6px;display:none;">
                 <button type="button" class="primary" id="buatSuratBtn" onclick="buatSuratTunkin()">Buat Surat Pengantar Pencairan (Docs)</button>
                 <button type="button" class="success-btn" onclick="buatRekapPencairan()">Buat File Bayar Tunkin &amp; Surat Bank (4 Sheet)</button>
                 <button type="button" class="gold-btn" onclick="openMonitoringImportShortcut()">📋 Import / Copas Monitoring Gaji</button>
@@ -2042,7 +2049,7 @@
                 <div class="field"><label for="accUser">Username / NRP / NIP *</label><input id="accUser"></div>
                 <div class="field"><label for="accPass">Password *</label><input id="accPass"></div>
                 <div class="field"><label for="accNama">Nama User / Personel *</label><input id="accNama"></div>
-                <div class="field"><label for="accRole">Role *</label><select id="accRole"><option value="PERSONIL">PERSONIL (data sendiri)</option><option value="KASATKER">KASATKER (bawahan / seluruh personel, hanya lihat)</option><option value="OPERATOR">OPERATOR (semua menu kecuali Riwayat Perubahan &amp; Kelola Akun)</option><option value="ADMIN">ADMIN (akses penuh termasuk audit &amp; administrasi)</option></select></div>
+                <div class="field"><label for="accRole">Role *</label><select id="accRole"><option value="PERSONIL">PERSONIL (data sendiri)</option><option value="KASATKER">KASATKER (bawahan / seluruh personel, hanya lihat)</option><option value="OPERATOR">OPERATOR (akses penuh)</option><option value="ADMIN">ADMIN (akses penuh)</option></select></div>
                 <div class="field"><label for="accAktif">Status</label><select id="accAktif"><option value="YA">AKTIF</option><option value="TIDAK">NONAKTIF</option></select></div>
               </div>
               <div class="actions">
@@ -2529,6 +2536,7 @@ let appPermissions = { canView: false, canWrite: false, canManageUsers: false, r
 let currentUserInfo = null;
 let currentTopTab = 'mon-terpadu';
 let terpaduCache = [];
+let terpaduPreload = null;   // data Monitoring Terpadu yang ikut dikirim saat login
 let sppdPeopleCache = [];
 let authAccountsCache = [];
 let currentPetikanPayload = null;
@@ -2602,7 +2610,7 @@ const SUB_GROUPS = {
     {
       group: 'Audit & Administrasi',
       items: [
-        { id: 'riwayat', label: '◷ Riwayat Perubahan', title: 'Log Audit Perubahan Data', crumb: 'Permintaan Tunkin / Audit / Riwayat Perubahan', adminOnly: true },
+        { id: 'riwayat', label: '◷ Riwayat Perubahan', title: 'Log Audit Perubahan Data', crumb: 'Permintaan Tunkin / Audit / Riwayat Perubahan' },
         { id: 'kelola-akun', label: '🔑 Kelola Akun Login & User', title: 'Manajemen Akun Login Personel, Operator & Admin', crumb: 'Permintaan Tunkin / Administrasi / Akun Login', adminOnly: true }
       ]
     }
@@ -2686,9 +2694,7 @@ async function runGasApi(fn, fullArgs) {
   if (!parsed || parsed.ok === false) {
     const errMsg = (parsed && parsed.error) || 'Permintaan ke backend Google Apps Script gagal.';
     if (/sesi.*(tidak valid|kedaluwarsa|habis|login ulang)/i.test(errMsg) && authToken) {
-      logoutSession();
-      $('loginMsg').textContent = errMsg;
-      $('loginMsg').classList.remove('hidden');
+      logoutSession(errMsg);
     }
     throw new Error(errMsg);
   }
@@ -2905,12 +2911,6 @@ function switchTopMenu(topKey) {
 
 function showSubSection(sectionId) {
   hideMsg();
-  // Audit & Administrasi (Riwayat Perubahan, Kelola Akun) khusus ADMIN; OPERATOR tidak dapat membukanya.
-  const metaGuard = Object.values(SUB_GROUPS).flat().flatMap(g => g.items).find(x => x.id === sectionId);
-  if (metaGuard && metaGuard.adminOnly && !appPermissions.canManageUsers) {
-    msg('Menu ini khusus role ADMIN.', 'error');
-    return;
-  }
   document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
   const target = $(sectionId);
   if (target) target.classList.remove('hidden');
@@ -2955,18 +2955,21 @@ function submitLoginForm(e) {
 
   runGasApi('verifyLogin', [u, p])
     .then(res => {
-      btn.disabled = false;
-      btn.textContent = 'Masuk ke Sistem ARISTANA';
       if (res && res.success) {
         authToken = res.token;
         sessionStorage.setItem('aristana_token', authToken);
         $('loginUsername').value = '';
         $('loginPassword').value = '';
-        appPermissions.canView = true;
-        showMainAppOnly();
-        msg('Selamat datang, ' + res.nama + ' (' + res.role + ')', 'success');
-        init(false);
+        btn.textContent = 'Memuat data...';
+        // Aplikasi BARU ditampilkan setelah hak akses dari server diterima (tidak ada lagi tampilan "bocor").
+        init(false, ok => {
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke Sistem ARISTANA';
+          if (ok) msg('Selamat datang, ' + res.nama + ' (' + res.role + ')', 'success');
+        }, res.startup);
       } else {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Sistem ARISTANA';
         $('loginMsg').textContent = (res && res.message) || 'Login gagal. Periksa NRP/NIP atau password Anda.';
         $('loginMsg').classList.remove('hidden');
       }
@@ -2979,20 +2982,36 @@ function submitLoginForm(e) {
     });
 }
 
-function logoutSession() {
+// Menampilkan / menyembunyikan seluruh elemen khusus ADMIN & OPERATOR (satu tempat, tidak diulang-ulang).
+function setAdminUi(show) {
+  ['tab-req-tunkin', 'tab-sppd', 'tab-pajak', 'adminOperatorMonBar'].forEach(id => {
+    if ($(id)) $(id).classList.toggle('hidden', !show);
+  });
+  if (!show) {
+    ['petikanGajiPanel', 'importMonitoringPanel', 'suratPreviewModal'].forEach(id => {
+      if ($(id)) $(id).classList.add('hidden');
+    });
+  }
+  if ($('suratActionWrap')) $('suratActionWrap').style.display = show ? '' : 'none';
+}
+
+function logoutSession(reason) {
+  clearInterval(idleTimer);
+  idleTimer = null;
   authToken = '';
-  sessionStorage.removeItem('aristana_token');
+  try {
+    sessionStorage.removeItem('aristana_token');
+    if (reason) sessionStorage.setItem('aristana_login_msg', reason);
+  } catch (e) {}
   appPermissions = { canView: false, canWrite: false, canManageUsers: false, readOnly: true };
   currentUserInfo = null;
-  if ($('tab-req-tunkin')) $('tab-req-tunkin').classList.add('hidden');
-  if ($('tab-sppd')) $('tab-sppd').classList.add('hidden');
-  if ($('tab-pajak')) $('tab-pajak').classList.add('hidden');
-  if ($('adminOperatorMonBar')) $('adminOperatorMonBar').classList.add('hidden');
-  if ($('petikanGajiPanel')) $('petikanGajiPanel').classList.add('hidden');
-  if ($('importMonitoringPanel')) $('importMonitoringPanel').classList.add('hidden');
-  if ($('suratPreviewModal')) $('suratPreviewModal').classList.add('hidden');
+  terpaduCache = [];
+  terpaduPreload = null;
+  setAdminUi(false);
   $('loginMsg').classList.add('hidden');
   showLoginPageOnly();
+  // Muat ulang halaman agar SEMUA data milik pengguna sebelumnya benar-benar hilang dari layar & memori.
+  setTimeout(() => location.reload(), 50);
 }
 
 function openChangePassModal() {
@@ -3068,97 +3087,115 @@ function updateAvailablePeriodsDatalist(periods) {
 }
 
 let idleTimer = null;
+let lastActivityTs = Date.now();
+const IDLE_LIMIT_MS = 30 * 60 * 1000;
+// Aktivitas hanya dicatat (murah). Pemeriksaan dilakukan setiap 30 detik, bukan di setiap gerakan mouse.
 function resetIdleTimer() {
-  clearTimeout(idleTimer);
-  if (!authToken) return;
-  idleTimer = setTimeout(() => {
-    logoutSession();
-    $('loginMsg').textContent = 'Sesi berakhir otomatis karena tidak ada aktivitas selama 30 menit.';
-    $('loginMsg').classList.remove('hidden');
-  }, 30 * 60 * 1000);
+  lastActivityTs = Date.now();
+  if (!authToken || idleTimer) return;
+  idleTimer = setInterval(() => {
+    if (!authToken) { clearInterval(idleTimer); idleTimer = null; return; }
+    if (Date.now() - lastActivityTs >= IDLE_LIMIT_MS) {
+      clearInterval(idleTimer);
+      idleTimer = null;
+      logoutSession('Sesi berakhir otomatis karena tidak ada aktivitas selama 30 menit.');
+    }
+  }, 30000);
 }
 ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => {
-  document.addEventListener(ev, resetIdleTimer, { passive: true });
+  document.addEventListener(ev, () => { lastActivityTs = Date.now(); }, { passive: true });
 });
 
-function init(refreshTab = false) {
+function setBootLoading(on) {
+  if ($('bootLoading')) $('bootLoading').classList.toggle('hidden', !on);
+}
+
+const PERIOD_FIELD_IDS = ['periodDash', 'dPeriode', 'viewPeriod', 'monImpPeriode', 'pgPeriode', 'periodImportPolri', 'periodImportPns', 'pjPeriode'];
+
+// preloaded = { bootstrap, terpadu, terpaduPeriod } dari hasil login (menghemat 2 permintaan ke server).
+function init(refreshTab = false, done, preloaded) {
+  const finish = ok => {
+    setBootLoading(false);
+    if (typeof done === 'function') done(ok);
+  };
   if (!authToken) {
     showLoginPageOnly();
-    return;
+    return finish(false);
   }
 
-  call('getBootstrap', [], d => {
-    if (!d || !d.authenticated || !d.permissions || !d.permissions.canView) {
-      authToken = '';
-      sessionStorage.removeItem('aristana_token');
-      appPermissions = { canView: false, canWrite: false, canManageUsers: false, readOnly: true };
-      currentUserInfo = null;
-      showLoginPageOnly();
-      return;
-    }
+  const gagalSesi = () => {
+    authToken = '';
+    sessionStorage.removeItem('aristana_token');
+    appPermissions = { canView: false, canWrite: false, canManageUsers: false, readOnly: true };
+    currentUserInfo = null;
+    showLoginPageOnly();
+    finish(false);
+  };
 
-    resetIdleTimer();
-    showMainAppOnly();
+  const terapkan = (d, terpadu, terpaduPeriod) => {
+    if (!d || !d.authenticated || !d.permissions || !d.permissions.canView) return gagalSesi();
     appPermissions = d.permissions;
     currentUserInfo = d.user;
-    const badge = $('roleBadge');
-
-    if (appPermissions.canWrite && d.user) {
-      badge.className = 'sakti-status-chip ' + (d.user.role === 'ADMIN' ? 'admin' : 'operator');
-      badge.textContent = d.user.role + ': ' + d.user.name;
-      $('userInfo').textContent = d.user.name + ' (' + d.user.role + ')';
-      if ($('tab-req-tunkin')) $('tab-req-tunkin').classList.remove('hidden');
-      if ($('tab-sppd')) $('tab-sppd').classList.remove('hidden');
-      if ($('tab-pajak')) $('tab-pajak').classList.remove('hidden');
-      if ($('adminOperatorMonBar')) $('adminOperatorMonBar').classList.remove('hidden');
-    } else {
-      badge.className = 'sakti-status-chip viewer';
-      if (d.user.role === 'KASATKER') {
-        const semua = d.user.scopeMode === 'ALL';
-        badge.textContent = 'KASATKER' + (semua ? ' (SELURUH PERSONEL)' : ' (BAWAHAN)') + ': ' + d.user.name;
-        $('userInfo').textContent = d.user.name + (semua
-          ? ' • Monitoring Seluruh Personel (Hanya Lihat)'
-          : ' • Monitoring Personel Bawahan — ' + (d.user.scopeCount || 0) + ' personel (Hanya Lihat)');
-      } else {
-        badge.textContent = 'PERSONIL: ' + d.user.name + (d.user.nrp ? ' (' + d.user.nrp + ')' : '');
-        $('userInfo').textContent = d.user.name + ' • Monitoring Gaji & Tunkin Pribadi';
-      }
-      if ($('tab-req-tunkin')) $('tab-req-tunkin').classList.add('hidden');
-      if ($('tab-sppd')) $('tab-sppd').classList.add('hidden');
-      if ($('tab-pajak')) $('tab-pajak').classList.add('hidden');
-      if ($('adminOperatorMonBar')) $('adminOperatorMonBar').classList.add('hidden');
-      if ($('petikanGajiPanel')) $('petikanGajiPanel').classList.add('hidden');
-      if ($('importMonitoringPanel')) $('importMonitoringPanel').classList.add('hidden');
-    }
-
-    if (d.counts) {
-      $('total').textContent = d.counts.total;
-      $('aktif').textContent = d.counts.aktif;
-      $('polri').textContent = d.counts.polri;
-      $('pns').textContent = d.counts.pns;
-    }
-    if (Array.isArray(d.availablePeriods)) {
-      updateAvailablePeriodsDatalist(d.availablePeriods);
-    }
-    if (d.period) {
-      if (!$('periodDash').value) $('periodDash').value = d.period;
-      if (!$('dPeriode').value) $('dPeriode').value = d.period;
-      if (!$('viewPeriod').value) $('viewPeriod').value = d.period;
-      if ($('monImpPeriode') && !$('monImpPeriode').value) $('monImpPeriode').value = d.period;
-      if ($('pgPeriode') && !$('pgPeriode').value) $('pgPeriode').value = d.period;
-      if ($('periodImportPolri') && !$('periodImportPolri').value) $('periodImportPolri').value = d.period;
-      if ($('periodImportPns') && !$('periodImportPns').value) $('periodImportPns').value = d.period;
-      if ($('pjPeriode') && !$('pjPeriode').value) $('pjPeriode').value = d.period;
-    }
-    if ($('pgTglCetak') && !$('pgTglCetak').value) {
-      $('pgTglCetak').value = new Date().toISOString().slice(0, 10);
-    }
-
-    if ($('suratActionWrap')) {
-      $('suratActionWrap').style.display = appPermissions.canWrite ? '' : 'none';
-    }
+    resetIdleTimer();
+    applyBootstrapUi(d);
+    terpaduPreload = (Array.isArray(terpadu) && terpaduPeriod) ? { rows: terpadu, period: terpaduPeriod } : null;
+    showMainAppOnly();
     switchTopMenu(refreshTab ? currentTopTab : 'mon-terpadu');
+    terpaduPreload = null;
+    finish(true);
+  };
+
+  if (preloaded && preloaded.bootstrap) {
+    return terapkan(preloaded.bootstrap, preloaded.terpadu, preloaded.terpaduPeriod);
+  }
+
+  setBootLoading(true);
+  call('getStartup', [], st => {
+    st = st || {};
+    terapkan(st.bootstrap, st.terpadu, st.terpaduPeriod);
+  }, () => {
+    showLoginPageOnly();
+    finish(false);
   });
+}
+
+function applyBootstrapUi(d) {
+  const badge = $('roleBadge');
+  if (appPermissions.canWrite && d.user) {
+    badge.className = 'sakti-status-chip ' + (d.user.role === 'ADMIN' ? 'admin' : 'operator');
+    badge.textContent = d.user.role + ': ' + d.user.name;
+    $('userInfo').textContent = d.user.name + ' (' + d.user.role + ')';
+    setAdminUi(true);
+  } else {
+    badge.className = 'sakti-status-chip viewer';
+    if (d.user.role === 'KASATKER') {
+      const semua = d.user.scopeMode === 'ALL';
+      badge.textContent = 'KASATKER' + (semua ? ' (SELURUH PERSONEL)' : ' (BAWAHAN)') + ': ' + d.user.name;
+      $('userInfo').textContent = d.user.name + (semua
+        ? ' • Monitoring Seluruh Personel (Hanya Lihat)'
+        : ' • Monitoring Personel Bawahan — ' + (d.user.scopeCount || 0) + ' personel (Hanya Lihat)');
+    } else {
+      badge.textContent = 'PERSONIL: ' + d.user.name + (d.user.nrp ? ' (' + d.user.nrp + ')' : '');
+      $('userInfo').textContent = d.user.name + ' • Monitoring Gaji & Tunkin Pribadi';
+    }
+    setAdminUi(false);
+  }
+
+  if (d.counts) {
+    $('total').textContent = d.counts.total;
+    $('aktif').textContent = d.counts.aktif;
+    $('polri').textContent = d.counts.polri;
+    $('pns').textContent = d.counts.pns;
+  }
+  if (Array.isArray(d.availablePeriods)) updateAvailablePeriodsDatalist(d.availablePeriods);
+  if (d.period) {
+    PERIOD_FIELD_IDS.forEach(id => {
+      if ($(id) && !$(id).value) $(id).value = d.period;
+    });
+  }
+  if ($('pgTglCetak') && !$('pgTglCetak').value) {
+    $('pgTglCetak').value = new Date().toISOString().slice(0, 10);
+  }
 }
 
 /* ===================== FITUR IMPORT / COPAS MONITORING GAJI (ADMIN & OPERATOR) ===================== */
@@ -4104,14 +4141,22 @@ function printPetikanGaji() {
 
 /* ===================== MONITORING TERPADU (SELURUH PERSONEL) ===================== */
 
+function tampilkanTerpadu(rows, period) {
+  terpaduCache = (rows || []).map(normalizeTerpaduItem);
+  updateFallbackBanner(terpaduCache, period);
+  filterTerpaduRows();
+}
+
 function loadTerpadu() {
   if (!appPermissions.canView) return;
   const period = $('viewPeriod').value;
-  call('getMonitoringTerpadu', [period], rows => {
-    terpaduCache = (rows || []).map(normalizeTerpaduItem);
-    updateFallbackBanner(terpaduCache, period);
-    filterTerpaduRows();
-  });
+  // Gunakan data yang sudah dikirim bersama login bila periodenya sama (tanpa permintaan ulang).
+  if (terpaduPreload && terpaduPreload.period === period) {
+    const rows = terpaduPreload.rows;
+    terpaduPreload = null;
+    return tampilkanTerpadu(rows, period);
+  }
+  call('getMonitoringTerpadu', [period], rows => tampilkanTerpadu(rows, period));
 }
 
 function updateFallbackBanner(list, activePeriod) {
@@ -5864,6 +5909,14 @@ function printLaporanPajak() {
 window.addEventListener('DOMContentLoaded', () => {
   setupExcelDropzones();
   setupMonFileDropzone();
+  try {
+    const pm = sessionStorage.getItem('aristana_login_msg');
+    if (pm) {
+      sessionStorage.removeItem('aristana_login_msg');
+      $('loginMsg').textContent = pm;
+      $('loginMsg').classList.remove('hidden');
+    }
+  } catch (e) {}
   init(false);
 });
 </script>
