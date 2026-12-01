@@ -1727,7 +1727,7 @@
             <div class="card lock-card">
               <div style="font-size:38px;margin-bottom:10px;">🔒</div>
               <h3 style="margin:0 0 8px;color:var(--sakti-navy);">Otorisasi Diperlukan: Modul Permintaan Tunkin</h3>
-              <p class="muted">Modul ini khusus untuk <strong>ADMIN</strong> dan <strong>OPERATOR</strong>. KASATKER hanya dapat melihat data personel bawahannya (Kapolres, Wakapolres &amp; Kasipropam melihat seluruh personel), tanpa hak ubah; PERSONIL hanya melihat data gaji &amp; potongan miliknya sendiri.</p>
+              <p class="muted">Modul ini khusus untuk <strong>ADMIN</strong> dan <strong>OPERATOR</strong>. KASATKER hanya dapat melihat data personel bawahannya (Kapolres, Wakapolres, Kasipropam &amp; Kasikeu melihat seluruh personel), tanpa hak ubah; PERSONIL hanya melihat data gaji &amp; potongan miliknya sendiri.</p>
             </div>
           </section>
 
@@ -2075,7 +2075,7 @@
             <div class="card lock-card">
               <div style="font-size:38px;margin-bottom:10px;">🔒</div>
               <h3 style="margin:0 0 8px;color:var(--sakti-navy);">Otorisasi Diperlukan: Modul Pembuatan SPPD</h3>
-              <p class="muted">Modul ini khusus untuk <strong>ADMIN</strong> dan <strong>OPERATOR</strong>. KASATKER hanya dapat melihat data personel bawahannya (Kapolres, Wakapolres &amp; Kasipropam melihat seluruh personel), tanpa hak ubah; PERSONIL hanya melihat data gaji &amp; potongan miliknya sendiri.</p>
+              <p class="muted">Modul ini khusus untuk <strong>ADMIN</strong> dan <strong>OPERATOR</strong>. KASATKER hanya dapat melihat data personel bawahannya (Kapolres, Wakapolres, Kasipropam &amp; Kasikeu melihat seluruh personel), tanpa hak ubah; PERSONIL hanya melihat data gaji &amp; potongan miliknya sendiri.</p>
             </div>
           </section>
 
@@ -2881,7 +2881,7 @@ function switchTopMenu(topKey) {
 
   if (!appPermissions.canWrite) {
     $('sideHeading').innerHTML = '<span>OTORISASI MODUL</span>';
-    $('sideDynamicArea').innerHTML = '<div style="padding:8px;font-size:12px;color:#cbd5e1;">KASATKER hanya dapat melihat personel bawahannya (Kapolres, Wakapolres &amp; Kasipropam: seluruh personel) tanpa hak edit. PERSONIL hanya dapat melihat data miliknya sendiri.</div>';
+    $('sideDynamicArea').innerHTML = '<div style="padding:8px;font-size:12px;color:#cbd5e1;">KASATKER hanya dapat melihat personel bawahannya (Kapolres, Wakapolres, Kasipropam &amp; Kasikeu: seluruh personel) tanpa hak edit. PERSONIL hanya dapat melihat data miliknya sendiri.</div>';
     $('lock-' + topKey).classList.remove('hidden');
     $('pageTitle').textContent = topKey === 'req-tunkin' ? 'Modul Permintaan Tunkin' : (topKey === 'sppd' ? 'Modul Pembuatan SPPD' : 'Modul Perhitungan Pajak');
     $('subTitle').textContent = 'Beranda / Khusus Admin & Operator';
@@ -5149,7 +5149,7 @@ function lihatCakupanKasatker(username) {
         <td>${i + 1}</td><td>${esc(m.nrp)}</td><td>${esc(m.nama)}</td><td>${esc(m.pangkat)}</td>
         <td>${esc(m.jabatan)}</td><td>${esc(m.via)}</td></tr>`).join('');
     const isi = r.mode === 'ALL'
-      ? '<div class="notice success">Pejabat ini (Kapolres / Wakapolres / Kasipropam) dapat melihat <strong>seluruh personel</strong> (' + esc(r.jumlah) + ' orang), tanpa hak ubah.</div>'
+      ? '<div class="notice success">Pejabat ini (Kapolres / Wakapolres / Kasipropam / Kasikeu) dapat melihat <strong>seluruh personel</strong> (' + esc(r.jumlah) + ' orang), tanpa hak ubah.</div>'
       : `<div class="muted" style="margin-bottom:8px;">Cakupan: <strong>${esc(r.label)}</strong> — ${esc(r.jumlah)} personel.
           KDANAK pada sheet POLRI: <strong>${esc(r.kdanakSheetPolri || (r.kdanakTersedia ? 'tidak ditemukan' : 'kolom KDANAK tidak ada'))}</strong></div>
          <div class="tablewrap" style="max-height:52vh;overflow:auto;"><table>
