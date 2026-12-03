@@ -1215,21 +1215,6 @@
     .success { background: var(--sakti-green-bg); border-left-color: #16a34a; color: #166534; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 
-    .summary-strip {
-      background: #f8fafc;
-      border: 1px solid var(--sakti-border);
-      border-radius: 4px;
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 8px;
-      font-weight: 600;
-      color: var(--sakti-navy);
-    }
-
     .lock-card { text-align: center; padding: 40px 22px; max-width: 540px; margin: 20px auto; }
     .modal-backdrop {
       position: fixed;
@@ -1395,6 +1380,12 @@
     .sp-person-head { display: flex; gap: 4px; align-items: center; font-size: 11.5px; font-weight: 700; color: var(--sakti-navy); }
     .sp-person-head span { flex: 1; }
     .sp-person-head button { padding: 1px 7px; font-size: 12px; border: 1px solid var(--sakti-border); background: #f8fafc; border-radius: 4px; cursor: pointer; }
+    .sp-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .sp-tabs button { padding: 6px 12px; font-size: 12px; font-weight: 700; border: 1px solid var(--sakti-border); background: #f8fafc; border-radius: 6px 6px 0 0; cursor: pointer; color: var(--sakti-navy); }
+    .sp-tabs button.aktif { background: var(--sakti-navy); color: #fff; }
+    .sp-teks { white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; background: #fff; border: 1px solid var(--sakti-border); border-radius: 6px; padding: 10px; max-height: 70vh; overflow: auto; margin: 0; }
+    .sp-links { display: flex; gap: 14px; margin-top: 6px; font-size: 12px; flex-wrap: wrap; }
+    .sp-kunci { background: #e2e8f0; color: #334155; border-radius: 4px; padding: 4px 8px; font-size: 11.5px; font-weight: 600; margin: 3px 0; }
     @media (max-width: 900px) { .surat-prev-grid { grid-template-columns: 1fr; } .surat-prev-frame { height: 55vh; } }
     @media print {
       body.mg-printing * { visibility: hidden; }
@@ -2117,26 +2108,24 @@
             <div class="card">
               <div class="card-head">
                 <h3>Surat Perintah (Sprin) &amp; SPPD</h3>
-                <span class="muted">Dibuat dari template Google Docs, bisa dipratinjau &amp; diedit sebelum disimpan</span>
+                <span class="muted">Satu data untuk Sprin dan SPPD, dengan pratinjau cetak sebelum disimpan</span>
               </div>
               <p class="muted" style="margin:0 0 12px;line-height:1.6;">
-                Klik <strong>Buat Sprin Baru</strong>, isi kegiatan, personel (dari daftar SiKeu), dan tanggal Sprin. Nomor, pertimbangan, dasar, dan butir 1 "Untuk" bisa Anda ubah.
-                Butir 2 dan 3 "Untuk" tetap seperti template. Setelah Sprin tersimpan, tombol <strong>Buat SPPD</strong> menyiapkan SPD, SPD 2, Rincian Biaya, dan Nominatif dari template Excel Anda, dengan pratinjau cetak lebih dulu.
+                Isi kegiatan, tempat, tanggal, dan personel sekali saja. Sprin (Google Docs) dan SPPD (SPD, SPD 2, Rincian Biaya, Nominatif) disusun dari data yang sama,
+                lalu Anda periksa pratinjaunya sebelum <strong>Simpan</strong> atau <strong>Cetak</strong>.
               </p>
               <div class="actions" style="margin-bottom:8px;">
-                <button type="button" class="primary" onclick="mulaiSprin()">📄 Buat Sprin Baru</button>
-                <button type="button" class="primary" onclick="mulaiSppd(false)">✈️ Buat SPPD Baru</button>
-                <button type="button" class="secondary" onclick="cekTemplateSprinLuar()">🔍 Cek Template Sprin</button>
-                <button type="button" class="secondary" onclick="cekTemplateSppdLuar()">🔍 Cek Template SPPD</button>
+                <button type="button" class="primary" onclick="mulaiSprin()">📄 Buat Sprin &amp; SPPD</button>
+                <button type="button" class="secondary" onclick="cekTemplateSprinSppd('sprinDiagOuter')">🔍 Cek Template</button>
               </div>
               <div id="sprinDiagOuter" class="notice hidden" style="font-size:12px;"></div>
+              <div id="sprinHasil" class="notice success hidden" style="font-size:13px;"></div>
               <details style="margin-top:8px;">
-                <summary class="muted" style="cursor:pointer;">Tanda {{...}} opsional untuk template (jika template ingin memakai tanda)</summary>
+                <summary class="muted" style="cursor:pointer;">Pengaturan template (APP_CONFIG)</summary>
                 <div class="muted" style="font-size:12px;line-height:1.7;margin-top:6px;">
-                  Template tanpa tanda juga berfungsi (dikenali dari susunan surat). Tanda yang tersedia:
-                  {{NOMOR_SPRIN}}, {{PERTIMBANGAN}}, {{DASAR}}, {{DIPERINTAHKAN}}, {{UNTUK_1}}, {{DIKELUARKAN_DI}}, {{TGL_SPRIN}},
-                  {{PEJABAT_JABATAN}}, {{PEJABAT_NAMA}}, {{PEJABAT_PANGKAT}}, {{PEJABAT_NRP}}, {{KEGIATAN}}, {{TEMPAT}}, {{TANGGAL_KEGIATAN}}.
-                  ID Google Docs template diisi pada APP_CONFIG dengan kunci <strong>TEMPLATE_SPRIN_DOC</strong>. Template SPPD (Google Spreadsheet hasil konversi SPPD.xlsx) memakai kunci <strong>TEMPLATE_SPD_WORKBOOK</strong>.
+                  <strong>TEMPLATE_SPRIN_DOC</strong>: ID/URL Google Dokumen hasil konversi SPRIN_DEPAN. Tidak perlu tanda {{...}}; bagian surat dikenali dari susunannya.<br>
+                  <strong>TEMPLATE_SPD_WORKBOOK</strong>: ID/URL Google Spreadsheet hasil konversi SPPD.xlsx (sheet SPRINT, SPD, SPD 2, RINCIAN, NOMINATIF).<br>
+                  <strong>FOLDER_SPPD</strong>: folder Drive tujuan hasil akhir (opsional).
                 </div>
               </details>
             </div>
@@ -2613,38 +2602,78 @@
     </div>
   </div>
 
-  <!-- POPUP PRATINJAU & PENGATURAN SPRIN -->
+  <!-- POPUP SPRIN & SPPD TERPADU -->
   <div id="sprinModal" class="modal-backdrop hidden">
     <div class="modal-box surat-modal-box">
       <div class="modal-head">
-        <strong>📄 Surat Perintah (Sprin)</strong>
+        <strong>📄 Surat Perintah (Sprin) &amp; SPPD</strong>
         <button type="button" onclick="batalSprin()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;" aria-label="Tutup">✕</button>
       </div>
       <div class="surat-modal-body">
         <div id="spErr" class="notice error hidden"></div>
         <div id="spErrActions" class="actions hidden" style="margin-bottom:10px;">
           <button type="button" class="primary" onclick="buatPratinjauSprin()">↻ Coba Lagi</button>
-          <button type="button" class="secondary" onclick="cekTemplateSprinDalam()">🔍 Cek Template &amp; Izin</button>
+          <button type="button" class="secondary" onclick="cekTemplateSprinSppd('spDiag')">🔍 Cek Template &amp; Izin</button>
         </div>
         <div id="spDiag" class="notice hidden" style="font-size:12px;"></div>
-        <div id="spBusy" class="surat-busy hidden">Menyusun Sprin dari template...</div>
+        <div id="spBusy" class="surat-busy hidden">Menyusun Sprin &amp; SPPD dari template... (bisa memakan waktu hingga satu menit)</div>
         <div id="spContent" class="surat-prev-grid">
           <div>
-            <iframe id="spFrame" class="surat-prev-frame" title="Pratinjau Sprin"></iframe>
-            <div id="spNoPdf" class="notice" style="margin:8px 0 0;">Isi data di panel kanan, lalu klik <strong>Buat / Perbarui Pratinjau</strong>.</div>
-            <div style="margin-top:6px;"><a id="spPdfTab" href="#" target="_blank" rel="noopener" class="hidden" style="font-size:12px;">↗ Buka PDF di tab baru</a></div>
+            <div class="sp-tabs">
+              <button type="button" id="spTabSprin" class="aktif" onclick="spPilihTab('sprin')">📄 Sprin</button>
+              <button type="button" id="spTabSppd" onclick="spPilihTab('sppd')">✈️ SPPD (SPD, Rincian, Nominatif)</button>
+            </div>
+            <div id="spPaneSprin">
+              <iframe id="spFrame" class="surat-prev-frame" title="Pratinjau Sprin"></iframe>
+              <pre id="spTeks" class="sp-teks hidden"></pre>
+              <div id="spMsg" class="notice" style="margin:8px 0 0;">Isi data di panel kanan, lalu klik <strong>Buat / Perbarui Pratinjau</strong>.</div>
+              <div class="sp-links"><a id="spPdfTab" href="#" target="_blank" rel="noopener" class="hidden">↗ Buka PDF di tab baru</a><a id="spDraftLink" href="#" target="_blank" rel="noopener" class="hidden">Buka Draf Sprin di Docs</a></div>
+            </div>
+            <div id="spPaneSppd" class="hidden">
+              <iframe id="sdFrame" class="surat-prev-frame" title="Pratinjau SPPD"></iframe>
+              <pre id="sdTeks" class="sp-teks hidden"></pre>
+              <div id="sdMsg" class="notice" style="margin:8px 0 0;">Pratinjau SPPD muncul setelah Anda menekan <strong>Buat / Perbarui Pratinjau</strong>.</div>
+              <div class="sp-links"><a id="sdPdfTab" href="#" target="_blank" rel="noopener" class="hidden">↗ Buka PDF di tab baru</a><a id="sdDraftLink" href="#" target="_blank" rel="noopener" class="hidden">Buka Draf SPPD di Sheets</a></div>
+            </div>
           </div>
 
           <div class="surat-prev-side" oninput="spTandaiBerubah()" onchange="spTandaiBerubah()">
             <div class="surat-box-card">
-              <div class="surat-box-title">1. Nomor &amp; Tanggal Sprin</div>
+              <div class="surat-box-title">1. Kegiatan (dipakai di Sprin &amp; SPPD)</div>
+              <div><label for="spKegiatan">Kegiatan yang akan dilaksanakan</label><input id="spKegiatan" placeholder="Menyetorkan Permohonan TUP PNBP" oninput="spAutoTeks()"></div>
+              <div><label for="spTempat">Dimana (tempat tujuan)</label><input id="spTempat" placeholder="KPPN Denpasar" oninput="spAutoTeks()"></div>
+              <div class="surat-mini-grid">
+                <div><label for="spTglMulai">Kapan: mulai</label><input id="spTglMulai" type="date" onchange="spOnTglKegiatan()"></div>
+                <div><label for="spTglSelesai">Kapan: selesai</label><input id="spTglSelesai" type="date" onchange="spOnTglKegiatan()"></div>
+              </div>
+              <div><label for="spTanggalTeks">Tulisan tanggal di surat (otomatis, bisa diedit)</label><input id="spTanggalTeks" oninput="spState.tglManual=true;spAutoTeks()"></div>
+            </div>
+
+            <div class="surat-box-card">
+              <div class="surat-box-title">2. Personel yang Diperintahkan</div>
+              <div class="muted" style="font-size:11px;">Personil 1 = pelaksana utama SPPD, Personil 2 = pengikut SPPD (sesuai template).</div>
+              <div id="spPersonList"></div>
+              <button type="button" class="secondary" style="padding:4px 8px;font-size:11px;margin-top:6px;" onclick="spTambahBaris()">+ Tambah personil lain (hanya di Sprin)</button>
+              <details>
+                <summary class="muted" style="cursor:pointer;font-size:11.5px;">Anggota belum ada di daftar? Tambah baru</summary>
+                <div class="surat-mini-grid" style="margin-top:6px;">
+                  <div><label for="spQNama">Nama</label><input id="spQNama"></div>
+                  <div><label for="spQPangkat">Pangkat</label><input id="spQPangkat" placeholder="BRIPKA"></div>
+                  <div><label for="spQNrp">NRP</label><input id="spQNrp" inputmode="numeric"></div>
+                  <div><label for="spQJabatan">Jabatan</label><input id="spQJabatan" placeholder="BAMIN 3 SIKEU POLRES TABANAN"></div>
+                </div>
+                <button type="button" class="success-btn" style="margin-top:6px;padding:5px 10px;font-size:12px;" onclick="spSimpanAnggotaBaru()">Simpan ke daftar SiKeu</button>
+              </details>
+            </div>
+
+            <div class="surat-box-card">
+              <div class="surat-box-title">3. Nomor &amp; Tanggal Sprin</div>
               <div class="surat-mini-grid">
                 <div><label for="spNomorUrut">Nomor Urut</label><input id="spNomorUrut" inputmode="numeric" oninput="spSyncNomor()"></div>
-                <div><label for="spTglSprin">Tanggal Sprin (tanda tangan)</label><input id="spTglSprin" type="date" onchange="spSyncNomor();spHintTanggal()"></div>
+                <div><label for="spTglSprin">Tanggal Sprin dibuat</label><input id="spTglSprin" type="date" onchange="spOnTglSprin()"></div>
               </div>
-              <div class="sp-chips" id="spChips">
+              <div class="sp-chips">
                 <span class="muted" style="font-size:11px;">Sebelum kegiatan:</span>
-                <button type="button" onclick="spTglSprinKeHariKegiatan(0)">Hari H</button>
                 <button type="button" onclick="spTglSprinKeHariKegiatan(1)">H-1</button>
                 <button type="button" onclick="spTglSprinKeHariKegiatan(2)">H-2</button>
                 <button type="button" onclick="spTglSprinKeHariKegiatan(3)">H-3</button>
@@ -2660,49 +2689,25 @@
             </div>
 
             <div class="surat-box-card">
-              <div class="surat-box-title">2. Pertimbangan &amp; Dasar</div>
-              <div><label for="spPertimbangan">Pertimbangan (bahwa dalam rangka ...)</label>
-                <textarea id="spPertimbangan" rows="3" oninput="spState.pertManual=true"></textarea></div>
-              <button type="button" class="secondary" style="padding:4px 8px;font-size:11px;" onclick="spState.pertManual=false;spAutoTeks()">↺ Pertimbangan otomatis dari kegiatan</button>
-              <div><label for="spDasar">Dasar (satu butir per baris, nomor otomatis)</label>
-                <textarea id="spDasar" rows="5"></textarea></div>
+              <div class="surat-box-title">4. Pertimbangan &amp; Untuk (kalimat patokan terkunci)</div>
+              <div class="sp-kunci">bahwa dalam rangka</div>
+              <textarea id="spPertIsi" rows="2" oninput="spState.pertManual=true" aria-label="Kalimat kegiatan pada pertimbangan"></textarea>
+              <div class="sp-kunci">, maka dipandang perlu mengeluarkan surat perintah.</div>
+              <button type="button" class="secondary" style="padding:3px 8px;font-size:11px;margin:4px 0 8px;" onclick="spState.pertManual=false;spAutoTeks()">↺ Samakan dengan kegiatan</button>
+              <div class="sp-kunci">Untuk 1. disamping melaksanakan tugas dan jabatan sehari–hari agar</div>
+              <textarea id="spUntukIsi" rows="3" oninput="spState.untukManual=true" aria-label="Kalimat kegiatan pada Untuk butir 1"></textarea>
+              <div class="sp-kunci">;</div>
+              <button type="button" class="secondary" style="padding:3px 8px;font-size:11px;margin-top:4px;" onclick="spState.untukManual=false;spState.tglManual=false;spAutoTeks()">↺ Susun ulang dari kegiatan, tempat &amp; tanggal</button>
+              <div class="muted" style="font-size:11px;margin-top:4px;">Butir 2 dan 3 pada "Untuk" tetap seperti template.</div>
             </div>
 
             <div class="surat-box-card">
-              <div class="surat-box-title">3. Personel yang Diperintahkan (daftar SiKeu)</div>
-              <div class="surat-mini-grid" style="grid-template-columns:1fr auto;">
-                <select id="spPick"></select>
-                <button type="button" class="secondary" style="padding:5px 10px;font-size:12px;" onclick="spTambahPersonDariDaftar()">+ Tambah</button>
-              </div>
-              <div id="spPersonList"></div>
-              <details>
-                <summary class="muted" style="cursor:pointer;font-size:11.5px;">Anggota belum ada di daftar? Tambah baru</summary>
-                <div class="surat-mini-grid" style="margin-top:6px;">
-                  <div><label for="spQNama">Nama</label><input id="spQNama"></div>
-                  <div><label for="spQPangkat">Pangkat</label><input id="spQPangkat" placeholder="BRIPKA"></div>
-                  <div><label for="spQNrp">NRP</label><input id="spQNrp" inputmode="numeric"></div>
-                  <div><label for="spQJabatan">Jabatan</label><input id="spQJabatan" placeholder="BAMIN 3 SIKEU POLRES TABANAN"></div>
-                </div>
-                <button type="button" class="success-btn" style="margin-top:6px;padding:5px 10px;font-size:12px;" onclick="spSimpanAnggotaBaru()">Simpan ke daftar SiKeu &amp; tambahkan</button>
-              </details>
+              <div class="surat-box-title">5. Dasar (satu butir per baris, nomor otomatis)</div>
+              <textarea id="spDasar" rows="5"></textarea>
             </div>
 
             <div class="surat-box-card">
-              <div class="surat-box-title">4. Untuk (butir 1 saja; butir 2 &amp; 3 tetap)</div>
-              <div><label for="spKegiatan">Kegiatan apa</label><input id="spKegiatan" placeholder="Menyetorkan Permohonan TUP PNBP" oninput="spAutoTeks()"></div>
-              <div><label for="spTempat">Bertempat di (dimana)</label><input id="spTempat" placeholder="KPPN Denpasar" oninput="spAutoTeks()"></div>
-              <div class="surat-mini-grid">
-                <div><label for="spTglMulai">Kegiatan mulai</label><input id="spTglMulai" type="date" onchange="spOnTglKegiatan()"></div>
-                <div><label for="spTglSelesai">Kegiatan selesai</label><input id="spTglSelesai" type="date" onchange="spOnTglKegiatan()"></div>
-              </div>
-              <div><label for="spTanggalTeks">Teks tanggal di surat (otomatis, bisa diedit)</label><input id="spTanggalTeks" oninput="spState.tglManual=true;spAutoTeks()"></div>
-              <div><label for="spUntuk1">Kalimat butir 1 (bisa diedit)</label>
-                <textarea id="spUntuk1" rows="4" oninput="spState.untukManual=true"></textarea></div>
-              <button type="button" class="secondary" style="padding:4px 8px;font-size:11px;" onclick="spState.untukManual=false;spState.tglManual=false;spAutoTeks()">↺ Butir 1 otomatis</button>
-            </div>
-
-            <div class="surat-box-card">
-              <div class="surat-box-title">5. Penanda Tangan</div>
+              <div class="surat-box-title">6. Penanda Tangan Sprin</div>
               <div><label for="spPejKode">Pejabat</label><select id="spPejKode" onchange="spOnPejabat()"></select></div>
               <div><label for="spPejJabatan">Jabatan</label><input id="spPejJabatan"></div>
               <div><label for="spPejNama">Nama</label><input id="spPejNama"></div>
@@ -2712,115 +2717,43 @@
               </div>
             </div>
 
+            <div class="surat-box-card">
+              <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;font-weight:700;">
+                <input type="checkbox" id="spBuatSppd" style="width:auto;" checked onchange="spToggleSppd()"> Buat SPPD bersamaan (SPD, SPD 2, Rincian, Nominatif)
+              </label>
+              <div id="spSppdBox">
+                <div class="surat-mini-grid">
+                  <div><label for="spNoSpd">Nomor SPD</label><input id="spNoSpd" oninput="spState.spdManual=true"></div>
+                  <div><label for="spAkun">Akun</label><input id="spAkun" value="524111"></div>
+                  <div><label for="spTempatBerangkat">Tempat berangkat</label><input id="spTempatBerangkat"></div>
+                  <div><label for="spAlatAngkut">Alat angkut</label><input id="spAlatAngkut" value="Darat"></div>
+                  <div><label for="spUangHarian">Uang harian / hari (Rp)</label><input id="spUangHarian" inputmode="numeric" oninput="spHitungSppd()"></div>
+                  <div><label for="spLamaHari">Lama (hari)</label><input id="spLamaHari" inputmode="numeric" oninput="spHitungSppd()"></div>
+                  <div><label for="spTglBayar">Tanggal rincian &amp; nominatif</label><input id="spTglBayar" type="date" onchange="spState.bayarManual=true"></div>
+                </div>
+                <div id="spEstimasi" class="muted" style="font-size:11.5px;margin:4px 0;"></div>
+                <details>
+                  <summary class="muted" style="cursor:pointer;font-size:11.5px;">Pejabat pada SPPD (PPK &amp; Kasikeu)</summary>
+                  <div class="muted" style="font-size:11px;margin-top:4px;">PPK</div>
+                  <div><input id="spPpkNama" placeholder="Nama"></div>
+                  <div class="surat-mini-grid"><input id="spPpkPangkat" placeholder="Pangkat"><input id="spPpkNrp" placeholder="NRP"></div>
+                  <div class="muted" style="font-size:11px;margin-top:4px;">Bendahara / Kasikeu</div>
+                  <div><input id="spKasNama" placeholder="Nama"></div>
+                  <div class="surat-mini-grid"><input id="spKasPangkat" placeholder="Pangkat"><input id="spKasNrp" placeholder="NRP"></div>
+                </details>
+              </div>
+            </div>
+
             <button type="button" class="primary" style="width:100%;font-weight:700;" onclick="buatPratinjauSprin()">🔄 Buat / Perbarui Pratinjau</button>
-            <div id="spStale" class="surat-stale hidden">Isian berubah. Klik <strong>Buat / Perbarui Pratinjau</strong> agar surat sesuai sebelum disimpan.</div>
+            <div id="spStale" class="surat-stale hidden">Isian berubah. Klik <strong>Buat / Perbarui Pratinjau</strong> agar dokumen sesuai sebelum disimpan.</div>
             <div id="spWarn" class="notice hidden" style="margin:0;background:#fffbeb;border-left-color:#f59e0b;color:#92400e;font-size:12px;"></div>
           </div>
         </div>
       </div>
       <div class="actions" style="padding:12px 16px;margin:0;border-top:1px solid var(--sakti-border);justify-content:flex-end;">
-        <a id="spDraftLink" href="#" target="_blank" rel="noopener" class="hidden" style="align-self:center;margin-right:auto;font-size:12px;">Buka Draf di Docs</a>
         <button type="button" class="secondary" onclick="batalSprin()">Batal</button>
-        <button type="button" class="secondary" id="btnSpPrint" onclick="cetakSprin()" disabled>🖨️ Cetak</button>
-        <button type="button" class="success-btn" id="btnSpApprove" onclick="setujuiSprin()" disabled>✔ Data Benar — Simpan Sprin</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- POPUP PRATINJAU & PENGATURAN SPPD (SPD, SPD 2, RINCIAN, NOMINATIF) -->
-  <div id="sppdModal" class="modal-backdrop hidden">
-    <div class="modal-box surat-modal-box">
-      <div class="modal-head">
-        <strong>✈️ SPPD — SPD, Rincian Biaya &amp; Nominatif</strong>
-        <button type="button" onclick="batalSppd()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;" aria-label="Tutup">✕</button>
-      </div>
-      <div class="surat-modal-body">
-        <div id="sdErr" class="notice error hidden"></div>
-        <div id="sdErrActions" class="actions hidden" style="margin-bottom:10px;">
-          <button type="button" class="primary" onclick="buatPratinjauSppd()">↻ Coba Lagi</button>
-          <button type="button" class="secondary" onclick="cekTemplateSppdDalam()">🔍 Cek Template &amp; Izin</button>
-        </div>
-        <div id="sdDiag" class="notice hidden" style="font-size:12px;"></div>
-        <div id="sdBusy" class="surat-busy hidden">Menyusun SPPD dari template...</div>
-        <div id="sdContent" class="surat-prev-grid">
-          <div>
-            <iframe id="sdFrame" class="surat-prev-frame" title="Pratinjau SPPD"></iframe>
-            <div id="sdNoPdf" class="notice" style="margin:8px 0 0;">Isi data di panel kanan, lalu klik <strong>Buat / Perbarui Pratinjau</strong>. PDF memuat halaman SPD, SPD 2, Rincian Biaya, dan Nominatif.</div>
-            <div style="margin-top:6px;"><a id="sdPdfTab" href="#" target="_blank" rel="noopener" class="hidden" style="font-size:12px;">↗ Buka PDF di tab baru</a></div>
-          </div>
-
-          <div class="surat-prev-side" oninput="sdTandaiBerubah()" onchange="sdTandaiBerubah()">
-            <div class="surat-box-card">
-              <div class="surat-box-title">1. Nomor SPD</div>
-              <div class="surat-mini-grid">
-                <div><label for="sdNomorUrut">Nomor Urut</label><input id="sdNomorUrut" inputmode="numeric" oninput="sdSyncNomor()"></div>
-                <div style="align-self:end;"><button type="button" class="secondary" style="padding:5px 8px;font-size:11px;width:100%;" onclick="sdState.nomorManual=false;sdSyncNomor()">↺ Nomor otomatis</button></div>
-              </div>
-              <div><label for="sdNoSpd">Nomor SPD lengkap (bisa diedit)</label><input id="sdNoSpd" oninput="sdState.nomorManual=true"></div>
-            </div>
-
-            <div class="surat-box-card">
-              <div class="surat-box-title">2. Personel (dari daftar SiKeu)</div>
-              <div><label for="sdPickUtama">Pelaksana utama</label><select id="sdPickUtama" onchange="sdPilihOrang('Utama')"></select></div>
-              <div class="surat-mini-grid">
-                <div><label for="sdUtamaPangkat">Pangkat</label><input id="sdUtamaPangkat"></div>
-                <div><label for="sdUtamaNrp">NRP</label><input id="sdUtamaNrp"></div>
-              </div>
-              <div><label for="sdUtamaNama">Nama</label><input id="sdUtamaNama"></div>
-              <div><label for="sdUtamaJabatan">Jabatan</label><input id="sdUtamaJabatan"></div>
-              <div><label for="sdPickPengikut">Pengikut (opsional, maks. 1 sesuai template)</label><select id="sdPickPengikut" onchange="sdPilihOrang('Pengikut')"></select></div>
-              <div class="surat-mini-grid">
-                <div><label for="sdPengikutPangkat">Pangkat</label><input id="sdPengikutPangkat"></div>
-                <div><label for="sdPengikutNrp">NRP</label><input id="sdPengikutNrp"></div>
-              </div>
-              <div><label for="sdPengikutNama">Nama</label><input id="sdPengikutNama"></div>
-              <div><label for="sdPengikutJabatan">Jabatan</label><input id="sdPengikutJabatan"></div>
-            </div>
-
-            <div class="surat-box-card">
-              <div class="surat-box-title">3. Perjalanan Dinas</div>
-              <div><label for="sdKegiatan">Maksud perjalanan dinas</label><input id="sdKegiatan" placeholder="Menyetorkan Permohonan TUP PNBP"></div>
-              <div><label for="sdTempat">Tempat tujuan</label><input id="sdTempat" placeholder="KPPN Denpasar"></div>
-              <div><label for="sdTempatBerangkat">Tempat berangkat</label><input id="sdTempatBerangkat"></div>
-              <div class="surat-mini-grid">
-                <div><label for="sdTglMulai">Tanggal berangkat</label><input id="sdTglMulai" type="date" onchange="sdOnTanggal()"></div>
-                <div><label for="sdTglSelesai">Tanggal kembali</label><input id="sdTglSelesai" type="date" onchange="sdOnTanggal()"></div>
-                <div><label for="sdLamaHari">Lama (hari)</label><input id="sdLamaHari" inputmode="numeric" oninput="sdHitung()"></div>
-                <div><label for="sdAlatAngkut">Alat angkut</label><input id="sdAlatAngkut" value="Darat"></div>
-                <div><label for="sdAkun">Akun</label><input id="sdAkun" value="524111"></div>
-                <div><label for="sdUangHarian">Uang harian / hari (Rp)</label><input id="sdUangHarian" inputmode="numeric" oninput="sdHitung()"></div>
-              </div>
-              <div class="surat-mini-grid">
-                <div><label for="sdTglBayar">Tanggal rincian &amp; nominatif</label><input id="sdTglBayar" type="date" onchange="sdState.bayarManual=true"></div>
-                <div><label for="sdTempatTtd">Dikeluarkan di</label><input id="sdTempatTtd" value="Singasana"></div>
-              </div>
-              <div id="sdEstimasi" class="muted" style="font-size:11.5px;"></div>
-            </div>
-
-            <div class="surat-box-card">
-              <div class="surat-box-title">4. Pejabat pada SPPD</div>
-              <div class="muted" style="font-size:11px;">Kapolres (SPD 2)</div>
-              <div><input id="sdKapNama" placeholder="Nama"></div>
-              <div class="surat-mini-grid"><input id="sdKapPangkat" placeholder="Pangkat"><input id="sdKapNrp" placeholder="NRP"></div>
-              <div class="muted" style="font-size:11px;">PPK (SPD 2 &amp; Nominatif)</div>
-              <div><input id="sdPpkNama" placeholder="Nama"></div>
-              <div class="surat-mini-grid"><input id="sdPpkPangkat" placeholder="Pangkat"><input id="sdPpkNrp" placeholder="NRP"></div>
-              <div class="muted" style="font-size:11px;">Bendahara / Kasikeu (Rincian &amp; Nominatif)</div>
-              <div><input id="sdKasNama" placeholder="Nama"></div>
-              <div class="surat-mini-grid"><input id="sdKasPangkat" placeholder="Pangkat"><input id="sdKasNrp" placeholder="NRP"></div>
-            </div>
-
-            <button type="button" class="primary" style="width:100%;font-weight:700;" onclick="buatPratinjauSppd()">🔄 Buat / Perbarui Pratinjau</button>
-            <div id="sdStale" class="surat-stale hidden">Isian berubah. Klik <strong>Buat / Perbarui Pratinjau</strong> agar dokumen sesuai sebelum disimpan.</div>
-            <div id="sdWarn" class="notice hidden" style="margin:0;background:#fffbeb;border-left-color:#f59e0b;color:#92400e;font-size:12px;"></div>
-          </div>
-        </div>
-      </div>
-      <div class="actions" style="padding:12px 16px;margin:0;border-top:1px solid var(--sakti-border);justify-content:flex-end;">
-        <a id="sdDraftLink" href="#" target="_blank" rel="noopener" class="hidden" style="align-self:center;margin-right:auto;font-size:12px;">Buka Draf di Sheets</a>
-        <button type="button" class="secondary" onclick="batalSppd()">Batal</button>
-        <button type="button" class="secondary" id="btnSdPrint" onclick="cetakSppd()" disabled>🖨️ Cetak</button>
-        <button type="button" class="success-btn" id="btnSdApprove" onclick="setujuiSppd()" disabled>✔ Data Benar — Simpan SPPD</button>
+        <button type="button" class="secondary" id="btnSpPrint" onclick="cetakSprin()" disabled>🖨️ Cetak tab ini</button>
+        <button type="button" class="success-btn" id="btnSpApprove" onclick="setujuiSprin()" disabled>✔ Data Benar — Simpan Sprin &amp; SPPD</button>
       </div>
     </div>
   </div>
@@ -5860,12 +5793,14 @@ function saveNewAuthAccount() {
 /* ===================== MODUL PEMBUATAN SPRIN & SPPD ===================== */
 
 let sprinMeta = null;
-let sprinTerakhir = null;
-let spState = { draftId: '', loading: false, blobUrl: '', personel: [], nomorManual: false, pertManual: false, untukManual: false, tglManual: false };
+let spState = null;
+function spStateBaru() {
+  return { draftSprinId: '', draftSppdId: '', loading: false, blobs: { sprin: '', sppd: '' }, tab: 'sprin', personel: [{}, {}], nomorManual: false, spdManual: false, pertManual: false, untukManual: false, tglManual: false, bayarManual: false };
+}
+spState = spStateBaru();
 
 const SP_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const SP_ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-const SP_UNTUK_AWAL = 'disamping melaksanakan tugas dan jabatan sehari–hari agar Melaksanakan';
 
 /* ---- Tanggal (memakai tanggal lokal perangkat, bukan UTC) ---- */
 function spIsoLokal(dt) {
@@ -6008,7 +5943,7 @@ function savePejabatForm() {
 }
 
 
-/* ---- Jendela Sprin: buka / tutup ---- */
+/* ---- Jendela Sprin & SPPD: buka / tutup ---- */
 function mulaiSprin() {
   loadSppdWorkspace(data => {
     spReset(data);
@@ -6018,55 +5953,83 @@ function mulaiSprin() {
 
 function spReset(data) {
   spBatalDraf();
-  spState = { draftId: '', loading: false, blobUrl: '', personel: [], nomorManual: false, pertManual: false, untukManual: false, tglManual: false };
+  spState = spStateBaru();
   const hari = data.hariIni || spIsoLokal(new Date());
   const nx = data.nextNumbers || {};
   $('spNomorUrut').value = nx.urut || '';
   $('spTglSprin').value = hari;
+  $('spTglSprin').removeAttribute('max');
+  $('spTglMulai').removeAttribute('min');
   $('spNomorSprin').value = '';
   $('spTempatDikeluarkan').value = data.tempatDikeluarkan || 'Singasana';
-  $('spPertimbangan').value = '';
   $('spDasar').value = data.defaultDasar || '';
-  ['spKegiatan', 'spTempat', 'spTglMulai', 'spTglSelesai', 'spTanggalTeks', 'spUntuk1'].forEach(id => { $(id).value = ''; });
-  // daftar anggota SiKeu
-  $('spPick').innerHTML = ['<option value="">-- Pilih anggota SiKeu --</option>'].concat(
-    sppdPeopleCache.map((p, i) => `<option value="${i}">${esc(p.pangkat)} ${esc(p.nama)} — NRP ${esc(p.nrp)}</option>`)).join('');
+  ['spKegiatan', 'spTempat', 'spTglMulai', 'spTglSelesai', 'spTanggalTeks', 'spPertIsi', 'spUntukIsi'].forEach(id => { $(id).value = ''; });
+  $('spBuatSppd').checked = true;
+  $('spSppdBox').classList.remove('hidden');
+  $('spNoSpd').value = '';
+  $('spUangHarian').value = data.uangHarianDefault || 150000;
+  $('spLamaHari').value = 1;
+  $('spTglBayar').value = '';
+  $('spTempatBerangkat').value = data.tempatBerangkatDefault || '';
+
+  // personel: ingat pilihan terakhir (maks. dua), selalu tersedia dua slot
   try {
     const last = JSON.parse(localStorage.getItem('sprinLastNrp') || '[]');
-    last.forEach(n => {
+    last.slice(0, 2).forEach((n, i) => {
       const p = sppdPeopleCache.find(x => x.nrp === n);
-      if (p) spState.personel.push(spBuatPerson(p));
+      if (p) spState.personel[i] = spBuatPerson(p);
     });
   } catch (e) {}
   spRenderPerson();
 
-  // penanda tangan
   const pj = data.pejabat || {};
   const kodes = ['KAPOLRES', 'PPK', 'KASIKEU'].filter(k => pj[k]);
   $('spPejKode').innerHTML = kodes.map(k => `<option value="${k}">${k === 'KAPOLRES' ? 'Kapolres' : k === 'PPK' ? 'PPK' : 'Kasikeu'}</option>`).join('');
   $('spPejKode').value = kodes.indexOf('KAPOLRES') >= 0 ? 'KAPOLRES' : (kodes[0] || '');
   spOnPejabat();
+  [['Ppk', 'PPK'], ['Kas', 'KASIKEU']].forEach(a => {
+    const x = pj[a[1]] || {};
+    $('sp' + a[0] + 'Nama').value = x.nama || '';
+    $('sp' + a[0] + 'Pangkat').value = x.pangkat || '';
+    $('sp' + a[0] + 'Nrp').value = x.nrp || '';
+  });
 
-  ['spErr', 'spErrActions', 'spDiag', 'spBusy', 'spWarn', 'spStale', 'spPdfTab', 'spDraftLink'].forEach(id => $(id).classList.add('hidden'));
+  ['spErr', 'spErrActions', 'spDiag', 'spBusy', 'spWarn', 'spStale'].forEach(id => $(id).classList.add('hidden'));
   $('spContent').classList.remove('hidden');
-  $('spFrame').removeAttribute('src');
-  $('spFrame').classList.remove('hidden');
-  $('spNoPdf').innerHTML = 'Isi data di panel kanan, lalu klik <strong>Buat / Perbarui Pratinjau</strong>.';
-  $('spNoPdf').classList.remove('hidden');
+  spKosongkanPratinjau();
+  spPilihTab('sprin');
+  spSyncNomor();
+  spSyncTanggal();
+  spAutoTeks();
+  spHitungSppd();
+}
+
+function spKosongkanPratinjau() {
+  ['spFrame', 'sdFrame'].forEach(id => { $(id).removeAttribute('src'); $(id).classList.remove('hidden'); });
+  ['spTeks', 'sdTeks', 'spPdfTab', 'sdPdfTab', 'spDraftLink', 'sdDraftLink'].forEach(id => $(id).classList.add('hidden'));
+  $('spMsg').className = 'notice';
+  $('spMsg').innerHTML = 'Isi data di panel kanan, lalu klik <strong>Buat / Perbarui Pratinjau</strong>.';
+  $('sdMsg').className = 'notice';
+  $('sdMsg').innerHTML = 'Pratinjau SPPD muncul setelah Anda menekan <strong>Buat / Perbarui Pratinjau</strong>.';
   $('btnSpApprove').disabled = true;
   $('btnSpPrint').disabled = true;
-  spSyncNomor();
-  spHintTanggal();
-  spAutoTeks();
+}
+
+function spRevokeBlobs() {
+  ['sprin', 'sppd'].forEach(k => {
+    if (spState.blobs[k]) { try { URL.revokeObjectURL(spState.blobs[k]); } catch (e) {} }
+    spState.blobs[k] = '';
+  });
 }
 
 function spBatalDraf() {
-  if (spState && spState.draftId) {
-    const id = spState.draftId;
-    spState.draftId = '';
-    runGasApi('batalkanDrafSprin', [id, authToken]).catch(() => {});
+  if (spState && (spState.draftSprinId || spState.draftSppdId)) {
+    const ids = { sprin: spState.draftSprinId, sppd: spState.draftSppdId };
+    spState.draftSprinId = '';
+    spState.draftSppdId = '';
+    runGasApi('batalkanDrafSprinSppd', [ids, authToken]).catch(() => {});
   }
-  spRevokeBlob();
+  if (spState) spRevokeBlobs();
 }
 
 function batalSprin() {
@@ -6074,49 +6037,85 @@ function batalSprin() {
   $('sprinModal').classList.add('hidden');
 }
 
-function spRevokeBlob() {
-  if (spState && spState.blobUrl) { try { URL.revokeObjectURL(spState.blobUrl); } catch (e) {} }
-  if (spState) spState.blobUrl = '';
+function spPilihTab(t) {
+  spState.tab = t;
+  $('spPaneSprin').classList.toggle('hidden', t !== 'sprin');
+  $('spPaneSppd').classList.toggle('hidden', t !== 'sppd');
+  $('spTabSprin').classList.toggle('aktif', t === 'sprin');
+  $('spTabSppd').classList.toggle('aktif', t === 'sppd');
+  $('btnSpPrint').disabled = !spState.blobs[t];
 }
 
 /* ---- Nomor, tanggal & teks otomatis ---- */
 function spSyncNomor() {
-  if (spState.nomorManual) return;
   const p = spParse($('spTglSprin').value) || spParse(spIsoLokal(new Date()));
   const urut = $('spNomorUrut').value.trim();
-  $('spNomorSprin').value = 'Sprin/' + (urut || '            ') + '/' + SP_ROMAWI[p.mo - 1] + '/HUK.6.6./' + p.y;
+  if (!spState.nomorManual) {
+    $('spNomorSprin').value = 'Sprin/' + (urut || '            ') + '/' + SP_ROMAWI[p.mo - 1] + '/HUK.6.6./' + p.y;
+  }
+  if (!spState.spdManual) {
+    $('spNoSpd').value = 'SPD/' + (urut || '1') + '/' + SP_ROMAWI[p.mo - 1] + '/HUK.6.6./' + p.y;
+  }
 }
 
-function spHintTanggal() {
-  const h = $('spHintTgl');
+// Tanggal Sprin = tanggal Sprin dibuat, harus lebih awal dari tanggal kegiatan.
+function spSyncTanggal() {
   const s = $('spTglSprin').value, m = $('spTglMulai').value;
-  if (!s) { h.textContent = ''; h.style.color = ''; return; }
+  if (m) $('spTglSprin').setAttribute('max', spTambahHari(m, -1)); else $('spTglSprin').removeAttribute('max');
+  if (s) $('spTglMulai').setAttribute('min', spTambahHari(s, 1)); else $('spTglMulai').removeAttribute('min');
+  const h = $('spHintTgl');
+  h.style.color = '';
+  if (!s) { h.textContent = ''; return; }
   const p = spParse(s);
   const teks = p.d + ' ' + SP_BULAN[p.mo - 1] + ' ' + p.y;
-  if (!m) { h.textContent = 'Sprin bertanggal ' + teks + '.'; h.style.color = ''; return; }
+  if (!m) { h.textContent = 'Sprin dibuat ' + teks + '. Isi tanggal kegiatan; tanggal Sprin harus lebih awal darinya.'; return; }
   const sel = spSelisihHari(s, m);
-  if (sel > 0) { h.textContent = 'Sprin bertanggal ' + teks + ', ' + sel + ' hari sebelum kegiatan dimulai.'; h.style.color = '#166534'; }
-  else if (sel === 0) { h.textContent = 'Sprin bertanggal ' + teks + ', sama dengan hari kegiatan.'; h.style.color = ''; }
-  else { h.textContent = 'Perhatian: tanggal Sprin ' + (-sel) + ' hari SETELAH kegiatan dimulai.'; h.style.color = '#b45309'; }
+  if (sel > 0) { h.textContent = 'Sprin dibuat ' + teks + ', ' + sel + ' hari sebelum kegiatan dimulai.'; h.style.color = '#166534'; }
+  else { h.textContent = 'Tanggal Sprin harus lebih awal dari tanggal kegiatan. Pilih tanggal sebelum kegiatan.'; h.style.color = '#b91c1c'; }
+}
+
+function spOnTglSprin() {
+  const s = $('spTglSprin').value, m = $('spTglMulai').value;
+  if (s && m && s >= m) {
+    $('spTglSprin').value = spTambahHari(m, -1);
+    spSyncNomor(); spSyncTanggal();
+    $('spHintTgl').textContent = 'Tanggal Sprin disesuaikan menjadi sehari sebelum kegiatan.';
+    $('spHintTgl').style.color = '#b45309';
+    return;
+  }
+  spSyncNomor();
+  spSyncTanggal();
 }
 
 function spTglSprinKeHariKegiatan(n) {
   const m = $('spTglMulai').value;
-  if (!m) return alert('Isi dulu tanggal kegiatan mulai (panel 4).');
+  if (!m) return alert('Isi dulu tanggal kegiatan (panel 1).');
   $('spTglSprin').value = spTambahHari(m, -n);
-  spSyncNomor(); spHintTanggal(); spTandaiBerubah();
+  spSyncNomor(); spSyncTanggal(); spTandaiBerubah();
 }
 
 function spTglSprinHariIni() {
-  $('spTglSprin').value = spIsoLokal(new Date());
-  spSyncNomor(); spHintTanggal(); spTandaiBerubah();
+  const hari = spIsoLokal(new Date());
+  const m = $('spTglMulai').value;
+  if (m && hari >= m) return alert('Hari ini sudah sama dengan atau melewati tanggal kegiatan. Tanggal Sprin harus lebih awal dari kegiatan.');
+  $('spTglSprin').value = hari;
+  spSyncNomor(); spSyncTanggal(); spTandaiBerubah();
 }
 
 function spOnTglKegiatan() {
-  const m = $('spTglMulai').value, s = $('spTglSelesai').value;
-  if (m && (!s || s < m)) $('spTglSelesai').value = m;
+  const m = $('spTglMulai').value;
+  if (m && (!$('spTglSelesai').value || $('spTglSelesai').value < m)) $('spTglSelesai').value = m;
   const sel = $('spTglSelesai').value;
-  spHintTanggal();
+  if (m && sel) $('spLamaHari').value = Math.max(spSelisihHari(m, sel) + 1, 1);
+  if (!spState.bayarManual) $('spTglBayar').value = sel || '';
+  const s = $('spTglSprin').value;
+  if (m && s && s >= m) {
+    $('spTglSprin').value = spTambahHari(m, -1);
+    spSyncNomor(); spSyncTanggal();
+    $('spHintTgl').textContent = 'Tanggal Sprin otomatis disesuaikan menjadi sehari sebelum kegiatan. Ubah bila perlu.';
+    $('spHintTgl').style.color = '#b45309';
+  } else spSyncTanggal();
+  spHitungSppd();
   spAutoTeks();
 }
 
@@ -6128,54 +6127,59 @@ function spAutoTeks() {
     if (m) $('spTanggalTeks').value = spRentang(m, $('spTglSelesai').value || m);
   }
   const tgl = $('spTanggalTeks').value.trim();
-  if (!spState.pertManual) {
-    $('spPertimbangan').value = 'bahwa dalam rangka ' + (keg || '...') + ', maka dipandang perlu mengeluarkan surat perintah.';
-  }
+  if (!spState.pertManual) $('spPertIsi').value = keg;
   if (!spState.untukManual) {
-    let s = SP_UNTUK_AWAL + ' ' + keg;
-    if (tmp) s += ', bertempat di ' + tmp;
-    if (tgl) s += ', tanggal ' + tgl;
-    $('spUntuk1').value = keg ? s + ';' : '';
+    let s = keg ? 'Melaksanakan ' + keg : '';
+    if (s && tmp) s += ', bertempat di ' + tmp;
+    if (s && tgl) s += ', tanggal ' + tgl;
+    $('spUntukIsi').value = s;
   }
 }
 
-/* ---- Personel ---- */
+/* ---- Personel: dua slot tetap (Personil 1 & 2) + tambahan ---- */
 function spBuatPerson(p) {
   let jab = String(p.jabatan || '').toUpperCase().trim();
   if (jab && jab.indexOf('POLRES') < 0) jab += ' POLRES TABANAN';
   return { nama: p.nama || '', pangkat: String(p.pangkat || '').toUpperCase(), nrp: p.nrp || '', jabatan: jab };
 }
 
-function spTambahPersonDariDaftar() {
-  const v = $('spPick').value;
-  if (v === '' || !sppdPeopleCache[v]) return alert('Pilih anggota SiKeu terlebih dahulu.');
-  const p = sppdPeopleCache[v];
-  if (spState.personel.some(x => x.nrp && x.nrp === p.nrp)) return alert('Anggota ini sudah ada pada daftar.');
-  spState.personel.push(spBuatPerson(p));
-  $('spPick').value = '';
+function spOpsiPerson(nrp) {
+  return '<option value="">-- Pilih dari daftar SiKeu --</option>' + sppdPeopleCache.map((p, i) =>
+    `<option value="${i}" ${p.nrp && p.nrp === nrp ? 'selected' : ''}>${esc(p.pangkat)} ${esc(p.nama)} — NRP ${esc(p.nrp)}</option>`).join('');
+}
+
+function spPilihPerson(i, v) {
+  spState.personel[i] = v === '' ? {} : spBuatPerson(sppdPeopleCache[v]);
   spRenderPerson();
   spTandaiBerubah();
+  spHitungSppd();
+}
+
+function spLabelPerson(i) {
+  return i === 0 ? 'Personil 1 (pelaksana utama SPPD)' : i === 1 ? 'Personil 2 (pengikut SPPD, boleh kosong)' : 'Personil ' + (i + 1) + ' (hanya di Sprin)';
 }
 
 function spRenderPerson() {
-  const box = $('spPersonList');
-  if (!spState.personel.length) {
-    box.innerHTML = '<div class="muted" style="font-size:11.5px;margin-top:6px;">Belum ada personel. Pilih dari daftar lalu klik + Tambah.</div>';
-    return;
-  }
-  box.innerHTML = spState.personel.map((p, i) => `
+  const L = spState.personel;
+  $('spPersonList').innerHTML = L.map((p, i) => `
     <div class="sp-person">
-      <div class="sp-person-head"><span>${i + 1}.</span>
+      <div class="sp-person-head"><span>${esc(spLabelPerson(i))}</span>
         <button type="button" onclick="spGeser(${i},-1)" ${i === 0 ? 'disabled' : ''} aria-label="Naik">↑</button>
-        <button type="button" onclick="spGeser(${i},1)" ${i === spState.personel.length - 1 ? 'disabled' : ''} aria-label="Turun">↓</button>
-        <button type="button" onclick="spHapusPerson(${i})" aria-label="Hapus">✕</button></div>
+        <button type="button" onclick="spGeser(${i},1)" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">↓</button>
+        <button type="button" onclick="spHapusPerson(${i})" aria-label="Kosongkan">✕</button></div>
+      <select onchange="spPilihPerson(${i},this.value)">${spOpsiPerson(p.nrp)}</select>
       <div class="surat-mini-grid">
-        <div><label>Pangkat</label><input value="${esc(p.pangkat)}" oninput="spState.personel[${i}].pangkat=this.value.toUpperCase()"></div>
-        <div><label>NRP</label><input value="${esc(p.nrp)}" oninput="spState.personel[${i}].nrp=this.value"></div>
+        <div><label>Pangkat</label><input value="${esc(p.pangkat || '')}" oninput="spState.personel[${i}].pangkat=this.value.toUpperCase()"></div>
+        <div><label>NRP</label><input value="${esc(p.nrp || '')}" oninput="spState.personel[${i}].nrp=this.value"></div>
       </div>
-      <div><label>Nama</label><input value="${esc(p.nama)}" oninput="spState.personel[${i}].nama=this.value"></div>
-      <div><label>Jabatan</label><input value="${esc(p.jabatan)}" oninput="spState.personel[${i}].jabatan=this.value.toUpperCase()"></div>
+      <div><label>Nama</label><input value="${esc(p.nama || '')}" oninput="spState.personel[${i}].nama=this.value;spHitungSppd()"></div>
+      <div><label>Jabatan</label><input value="${esc(p.jabatan || '')}" oninput="spState.personel[${i}].jabatan=this.value.toUpperCase()"></div>
     </div>`).join('');
+}
+
+function spTambahBaris() {
+  spState.personel.push({});
+  spRenderPerson();
 }
 
 function spGeser(i, arah) {
@@ -6189,9 +6193,11 @@ function spGeser(i, arah) {
 }
 
 function spHapusPerson(i) {
-  spState.personel.splice(i, 1);
+  if (i < 2) spState.personel[i] = {};
+  else spState.personel.splice(i, 1);
   spRenderPerson();
   spTandaiBerubah();
+  spHitungSppd();
 }
 
 function spSimpanAnggotaBaru() {
@@ -6204,18 +6210,12 @@ function spSimpanAnggotaBaru() {
   if (!p.nama || !p.nrp) return alert('Nama dan NRP wajib diisi.');
   call('upsertSppdPersonel', [p], r => {
     msg(r.message, 'success');
-    if (!spState.personel.some(x => x.nrp === p.nrp)) spState.personel.push(spBuatPerson(p));
     ['spQNama', 'spQPangkat', 'spQNrp', 'spQJabatan'].forEach(id => { $(id).value = ''; });
-    spRenderPerson();
-    spTandaiBerubah();
-    loadSppdWorkspace(d => {
-      $('spPick').innerHTML = ['<option value="">-- Pilih anggota SiKeu --</option>'].concat(
-        sppdPeopleCache.map((x, i) => `<option value="${i}">${esc(x.pangkat)} ${esc(x.nama)} — NRP ${esc(x.nrp)}</option>`)).join('');
-    });
+    loadSppdWorkspace(() => spRenderPerson());
   });
 }
 
-/* ---- Penanda tangan & SPD ---- */
+/* ---- Penanda tangan & SPPD ---- */
 function spOnPejabat() {
   const kode = $('spPejKode').value;
   const pj = ((sprinMeta && sprinMeta.pejabat) || {})[kode] || {};
@@ -6228,33 +6228,61 @@ function spOnPejabat() {
   spTandaiBerubah();
 }
 
+function spToggleSppd() {
+  $('spSppdBox').classList.toggle('hidden', !$('spBuatSppd').checked);
+  $('spTabSppd').classList.toggle('hidden', !$('spBuatSppd').checked);
+  if (!$('spBuatSppd').checked && spState.tab === 'sppd') spPilihTab('sprin');
+}
+
+function spHitungSppd() {
+  const hari = Math.max(parseInt($('spLamaHari').value, 10) || 1, 1);
+  const tarif = Math.max(parseInt(String($('spUangHarian').value).replace(/\D/g, ''), 10) || 0, 0);
+  const org = spState.personel.slice(0, 2).filter(p => p && p.nama && p.nama.trim()).length || 1;
+  $('spEstimasi').textContent = 'Estimasi: ' + org + ' orang × ' + hari + ' hari × Rp ' + tarif.toLocaleString('id-ID') + ' = Rp ' + (org * hari * tarif).toLocaleString('id-ID');
+}
+
 /* ---- Kirim ke server ---- */
 function spKumpulkanPayload() {
+  const kap = $('spPejKode').value === 'KAPOLRES'
+    ? { nama: $('spPejNama').value.trim(), pangkat: $('spPejPangkat').value.trim(), nrp: $('spPejNrp').value.trim() }
+    : null;
   return {
     nomorUrut: $('spNomorUrut').value.trim(),
     nomorSprin: $('spNomorSprin').value,
     tglSprin: $('spTglSprin').value,
     tempatDikeluarkan: $('spTempatDikeluarkan').value.trim(),
-    pertimbangan: $('spPertimbangan').value.trim(),
+    pertimbanganIsi: $('spPertIsi').value.trim(),
+    untukIsi: $('spUntukIsi').value.trim(),
     dasar: $('spDasar').value,
-    personel: spState.personel.map(p => ({ nama: p.nama, pangkat: p.pangkat, nrp: p.nrp, jabatan: p.jabatan })),
+    personel: spState.personel.filter(p => p && p.nama && p.nama.trim())
+      .map(p => ({ nama: p.nama, pangkat: p.pangkat || '', nrp: p.nrp || '', jabatan: p.jabatan || '' })),
     kegiatan: $('spKegiatan').value.trim(),
     tempat: $('spTempat').value.trim(),
     tglMulai: $('spTglMulai').value,
-    tglSelesai: $('spTglSelesai').value,
+    tglSelesai: $('spTglSelesai').value || $('spTglMulai').value,
     tanggalTeks: $('spTanggalTeks').value.trim(),
-    untuk1: $('spUntuk1').value.trim(),
     pejabatKode: $('spPejKode').value,
     pejabatJabatan: $('spPejJabatan').value.trim(),
     pejabatNama: $('spPejNama').value.trim(),
     pejabatPangkat: $('spPejPangkat').value.trim(),
     pejabatNrp: $('spPejNrp').value.trim(),
-    draftId: spState.draftId
+    buatSppd: $('spBuatSppd').checked,
+    noSpd: $('spNoSpd').value.trim(),
+    akun: $('spAkun').value.trim(),
+    uangHarian: String($('spUangHarian').value).replace(/\D/g, ''),
+    lamaHari: $('spLamaHari').value,
+    tglBayar: $('spTglBayar').value,
+    tempatBerangkat: $('spTempatBerangkat').value.trim(),
+    alatAngkut: $('spAlatAngkut').value.trim(),
+    kapolres: kap,
+    ppk: { nama: $('spPpkNama').value.trim(), pangkat: $('spPpkPangkat').value.trim(), nrp: $('spPpkNrp').value.trim() },
+    kasikeu: { nama: $('spKasNama').value.trim(), pangkat: $('spKasPangkat').value.trim(), nrp: $('spKasNrp').value.trim() },
+    draftSprinId: spState.draftSprinId,
+    draftSppdId: spState.draftSppdId
   };
 }
 
-function spBusy(on, teks) {
-  $('spBusy').textContent = teks || 'Menyusun Sprin dari template...';
+function spBusy(on) {
   $('spBusy').classList.toggle('hidden', !on);
   if (on) {
     $('spContent').classList.add('hidden');
@@ -6274,7 +6302,7 @@ function spError(err) {
 }
 
 function spTandaiBerubah() {
-  if (!spState.draftId || spState.loading) return;
+  if ((!spState.draftSprinId && !spState.draftSppdId) || spState.loading) return;
   $('btnSpApprove').disabled = true;
   $('spStale').classList.remove('hidden');
 }
@@ -6287,11 +6315,50 @@ function spPdfKeBlob(b64) {
 }
 
 function spValidasiLokal(p) {
-  if (!p.personel.length || !p.personel.some(x => x.nama)) return 'Tambahkan minimal satu personel yang diperintahkan.';
+  if (!p.kegiatan) return 'Isi kegiatan yang akan dilaksanakan (panel 1).';
+  if (!p.tempat) return 'Isi tempat pelaksanaan kegiatan (panel 1).';
+  if (!p.tglMulai) return 'Isi tanggal kegiatan (panel 1).';
+  if (p.tglSelesai < p.tglMulai) return 'Tanggal selesai kegiatan tidak boleh sebelum tanggal mulai.';
+  if (!p.personel.length) return 'Pilih minimal Personil 1 (panel 2).';
   if (!p.tglSprin) return 'Pilih tanggal Sprin.';
-  if (!p.untuk1 && !p.kegiatan) return 'Isi kegiatan apa yang dilaksanakan.';
+  if (p.tglSprin >= p.tglMulai) return 'Tanggal Sprin harus lebih awal dari tanggal kegiatan.';
   if (!p.dasar.trim()) return 'Dasar Sprin minimal satu baris.';
   return '';
+}
+
+// Menampilkan satu dokumen (PDF bila ada; bila tidak, teks isinya) pada tab-nya.
+function spTampilDokumen(kunci, r, awalan) {
+  const frame = $(awalan + 'Frame'), teks = $(awalan + 'Teks'), msg = $(awalan + 'Msg');
+  const tab = $(awalan + 'PdfTab'), dl = $(awalan + 'DraftLink');
+  const nama = kunci === 'sprin' ? 'Sprin' : 'SPPD';
+  [tab, dl, teks].forEach(e => e.classList.add('hidden'));
+  frame.removeAttribute('src');
+  if (!r) { frame.classList.add('hidden'); msg.className = 'notice'; msg.textContent = nama + ' tidak diikutkan.'; return false; }
+  if (!r.ok) {
+    frame.classList.add('hidden');
+    msg.className = 'notice error';
+    msg.innerHTML = '<strong>' + nama + ' gagal dibuat:</strong> ' + esc(r.error || 'penyebab tidak diketahui');
+    return false;
+  }
+  if (r.draftUrl) { dl.href = safeUrl(r.draftUrl); dl.classList.remove('hidden'); }
+  if (r.pdfBase64) {
+    try {
+      spState.blobs[kunci] = spPdfKeBlob(r.pdfBase64);
+      frame.classList.remove('hidden');
+      frame.src = spState.blobs[kunci];
+      tab.href = spState.blobs[kunci];
+      tab.classList.remove('hidden');
+      msg.className = 'notice success';
+      msg.textContent = 'Pratinjau ' + nama + ' siap. Periksa isinya, lalu simpan.';
+      return true;
+    } catch (e) { spState.blobs[kunci] = ''; }
+  }
+  frame.classList.add('hidden');
+  teks.textContent = r.teks || '';
+  teks.classList.remove('hidden');
+  msg.className = 'notice';
+  msg.textContent = 'Pratinjau PDF ' + nama + ' tidak tampil di peramban ini. Isi dokumen ditampilkan sebagai teks; buka draf untuk melihat tata letaknya.';
+  return true;
 }
 
 function buatPratinjauSprin() {
@@ -6301,401 +6368,104 @@ function buatPratinjauSprin() {
   if (salah) return spError(new Error(salah));
   spState.loading = true;
   spBusy(true);
-  runGasApi('previewSprin', [payload, authToken])
+  runGasApi('previewSprinSppd', [payload, authToken])
     .then(r => {
       spState.loading = false;
       spBusy(false);
-      if (!r || !r.ok) throw new Error('Gagal menyusun pratinjau Sprin.');
-      spState.draftId = r.draftId;
+      if (!r || !r.ok) throw new Error('Gagal menyusun pratinjau.');
+      spRevokeBlobs();
+      spState.draftSprinId = r.sprin && r.sprin.ok ? r.sprin.draftId : '';
+      spState.draftSppdId = r.sppd && r.sppd.ok ? r.sppd.draftId : '';
+      const okSprin = spTampilDokumen('sprin', r.sprin, 'sp');
+      const okSppd = payload.buatSppd ? spTampilDokumen('sppd', r.sppd, 'sd') : true;
+
+      const semua = [].concat(r.warnings || [], r.sprin && r.sprin.warnings ? r.sprin.warnings.map(w => 'Sprin: ' + w) : [],
+        r.sppd && r.sppd.warnings ? r.sppd.warnings.map(w => 'SPPD: ' + w) : []);
       const wb = $('spWarn');
-      if (r.warnings && r.warnings.length) {
-        wb.innerHTML = '<strong>Perhatian:</strong><ul style="margin:4px 0 0 16px;padding:0;">' + r.warnings.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>';
+      if (semua.length) {
+        wb.innerHTML = '<strong>Perhatian:</strong><ul style="margin:4px 0 0 16px;padding:0;">' + semua.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>';
         wb.classList.remove('hidden');
       } else wb.classList.add('hidden');
 
-      spRevokeBlob();
-      let ok = false;
-      if (r.pdfBase64) {
-        try {
-          spState.blobUrl = spPdfKeBlob(r.pdfBase64);
-          $('spFrame').classList.remove('hidden');
-          $('spFrame').src = spState.blobUrl;
-          $('spNoPdf').classList.add('hidden');
-          $('spPdfTab').href = spState.blobUrl;
-          $('spPdfTab').classList.remove('hidden');
-          $('btnSpPrint').disabled = false;
-          ok = true;
-        } catch (e) { spState.blobUrl = ''; }
-      }
-      if (!ok) {
-        $('spFrame').removeAttribute('src');
-        $('spFrame').classList.add('hidden');
-        $('spPdfTab').classList.add('hidden');
-        $('spNoPdf').innerHTML = 'Pratinjau PDF tidak tersedia. Buka tautan <strong>Buka Draf di Docs</strong> untuk memeriksa isi surat.';
-        $('spNoPdf').classList.remove('hidden');
-      }
-      const dl = $('spDraftLink');
-      dl.href = safeUrl(r.draftUrl);
-      dl.classList.remove('hidden');
       $('spStale').classList.add('hidden');
       $('spContent').classList.remove('hidden');
-      $('btnSpApprove').disabled = false;
+      spPilihTab(okSprin ? 'sprin' : 'sppd');
+      $('btnSpApprove').disabled = !(okSprin && okSppd);
+      if (!(okSprin && okSppd)) {
+        const gagal = [];
+        if (!okSprin) gagal.push('Sprin');
+        if (!okSppd) gagal.push('SPPD');
+        spError(new Error(gagal.join(' dan ') + ' belum berhasil dibuat. Lihat pesan pada tab terkait, perbaiki template/isian, lalu coba lagi.'));
+      }
     })
     .catch(err => { spState.loading = false; spError(err); });
 }
 
 function cetakSprin() {
-  if (!spState.blobUrl) return;
+  const t = spState.tab;
+  const url = spState.blobs[t];
+  if (!url) return;
   try {
-    const f = $('spFrame');
+    const f = $(t === 'sprin' ? 'spFrame' : 'sdFrame');
     f.contentWindow.focus();
     f.contentWindow.print();
   } catch (e) {
-    window.open(spState.blobUrl, '_blank');
+    window.open(url, '_blank');
   }
 }
 
 function setujuiSprin() {
-  if (!spState.draftId) return;
+  if (!spState.draftSprinId) return;
   const btn = $('btnSpApprove');
   const payload = spKumpulkanPayload();
   btn.disabled = true;
   btn.textContent = 'Menyimpan...';
-  runGasApi('finalisasiSprin', [payload, authToken])
+  runGasApi('finalisasiSprinSppd', [payload, authToken])
     .then(r => {
-      btn.textContent = '✔ Data Benar — Simpan Sprin';
-      try { localStorage.setItem('sprinLastNrp', JSON.stringify(spState.personel.map(p => p.nrp).filter(Boolean))); } catch (e) {}
-      sprinTerakhir = {
-        nomorUrut: payload.nomorUrut, noSprin: payload.nomorSprin, kegiatan: payload.kegiatan, tempat: payload.tempat,
-        tglMulai: payload.tglMulai, tglSelesai: payload.tglSelesai, personel: payload.personel, tglSprin: payload.tglSprin
-      };
-      spRevokeBlob();
-      spState.draftId = '';
+      btn.textContent = '✔ Data Benar — Simpan Sprin & SPPD';
+      try { localStorage.setItem('sprinLastNrp', JSON.stringify(payload.personel.map(p => p.nrp).filter(Boolean))); } catch (e) {}
+      spRevokeBlobs();
+      spState.draftSprinId = '';
+      spState.draftSppdId = '';
       $('sprinModal').classList.add('hidden');
-      const e = $('message');
-      e.className = 'notice success';
-      e.classList.remove('hidden');
-      e.innerHTML = 'Sprin tersimpan: <a href="' + safeUrl(r.sprinUrl) + '" target="_blank" rel="noopener"><strong>' + esc(r.sprinName) + '</strong></a>' +
-        ' &nbsp; <button type="button" class="secondary" style="padding:3px 10px;font-size:12px;" onclick="mulaiSppd(true)">Lanjut buat SPPD dari Sprin ini →</button>' +
+      const html = '<strong>Tersimpan.</strong> Sprin: <a href="' + safeUrl(r.sprin.url) + '" target="_blank" rel="noopener"><strong>' + esc(r.sprin.name) + '</strong></a>' +
+        (r.sppd ? ' &nbsp;|&nbsp; SPPD: <a href="' + safeUrl(r.sppd.url) + '" target="_blank" rel="noopener"><strong>' + esc(r.sppd.name) + '</strong></a>' : '') +
         ((r.warnings || []).length ? '<br>Perhatian: ' + r.warnings.map(esc).join(' | ') : '');
+      ['sprinHasil', 'message'].forEach(id => {
+        const e = $(id);
+        e.className = 'notice success';
+        e.classList.remove('hidden');
+        e.innerHTML = html;
+      });
+      window.scrollTo(0, 0);
       loadSppdWorkspace();
     })
     .catch(err => {
-      btn.textContent = '✔ Data Benar — Simpan Sprin';
+      btn.textContent = '✔ Data Benar — Simpan Sprin & SPPD';
       btn.disabled = false;
       spError(err);
     });
 }
 
-/* ---- Cek template ---- */
-function spTampilDiag(box, r) {
-  const li = arr => (arr || []).map(t => `<li>${esc(t)}</li>`).join('');
-  box.className = 'notice ' + (r.ok && !(r.masalah || []).length ? 'success' : 'error');
-  box.innerHTML = '<strong>Hasil pemeriksaan template Sprin:</strong><ul style="margin:4px 0 0 16px;padding:0;">' + li(r.langkah) + li(r.masalah) + '</ul>';
-}
-
-function spCekTemplate(box) {
+/* ---- Cek template (Sprin & SPPD) ---- */
+function cekTemplateSprinSppd(idKotak) {
+  const box = $(idKotak);
   box.className = 'notice';
-  box.textContent = 'Memeriksa template Sprin & izin Google Drive/Docs...';
-  runGasApi('cekTemplateSprin', [authToken])
-    .then(r => spTampilDiag(box, r))
-    .catch(err => { box.className = 'notice error'; box.textContent = 'Pemeriksaan gagal: ' + (err && err.message ? err.message : String(err)); });
-}
-function cekTemplateSprinLuar() { spCekTemplate($('sprinDiagOuter')); }
-function cekTemplateSprinDalam() { spCekTemplate($('spDiag')); }
-
-document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape' && $('sprinModal') && !$('sprinModal').classList.contains('hidden')) batalSprin();
-});
-
-/* ===================== SPPD: SPD, SPD 2, RINCIAN, NOMINATIF ===================== */
-
-let sdState = { draftId: '', loading: false, blobUrl: '', nomorManual: false, bayarManual: false, noSprin: '' };
-
-function sdOrangDariList(slot, p) {
-  p = p || { nama: '', pangkat: '', nrp: '', jabatan: '' };
-  let jab = String(p.jabatan || '').toUpperCase().trim();
-  if (jab && jab.indexOf('POLRES') < 0) jab += ' POLRES TABANAN';
-  $('sd' + slot + 'Nama').value = p.nama || '';
-  $('sd' + slot + 'Pangkat').value = String(p.pangkat || '').toUpperCase();
-  $('sd' + slot + 'Nrp').value = p.nrp || '';
-  $('sd' + slot + 'Jabatan').value = jab;
-}
-
-function sdPilihOrang(slot) {
-  const v = $('sdPick' + slot).value;
-  sdOrangDariList(slot, v === '' ? null : sppdPeopleCache[v]);
-  sdTandaiBerubah();
-  sdHitung();
-}
-
-function sdIsiPilihan() {
-  const opsi = sppdPeopleCache.map((p, i) => `<option value="${i}">${esc(p.pangkat)} ${esc(p.nama)} — NRP ${esc(p.nrp)}</option>`).join('');
-  $('sdPickUtama').innerHTML = '<option value="">-- Pilih anggota SiKeu --</option>' + opsi;
-  $('sdPickPengikut').innerHTML = '<option value="">-- Tanpa pengikut --</option>' + opsi;
-}
-
-function sdCariIdx(nrp) {
-  return sppdPeopleCache.findIndex(x => x.nrp === nrp);
-}
-
-function mulaiSppd(dariSprin) {
-  loadSppdWorkspace(data => {
-    sdBatalDraf();
-    sdState = { draftId: '', loading: false, blobUrl: '', nomorManual: false, bayarManual: false, noSprin: '' };
-    const nx = data.nextNumbers || {};
-    const s = dariSprin ? sprinTerakhir : null;
-    sdIsiPilihan();
-    $('sdNomorUrut').value = (s && s.nomorUrut) || nx.urut || '';
-    $('sdKegiatan').value = s ? s.kegiatan || '' : '';
-    $('sdTempat').value = s ? s.tempat || '' : '';
-    $('sdTglMulai').value = s ? s.tglMulai || '' : '';
-    $('sdTglSelesai').value = s ? (s.tglSelesai || s.tglMulai || '') : '';
-    $('sdTglBayar').value = $('sdTglSelesai').value || '';
-    $('sdLamaHari').value = 1;
-    $('sdTempatBerangkat').value = data.tempatBerangkatDefault || '';
-    $('sdUangHarian').value = data.uangHarianDefault || 190000;
-    $('sdTempatTtd').value = data.tempatDikeluarkan || 'Singasana';
-    sdState.noSprin = s ? s.noSprin || '' : '';
-
-    const pers = (s && s.personel) || [];
-    const i1 = pers[0] ? sdCariIdx(pers[0].nrp) : -1;
-    const i2 = pers[1] ? sdCariIdx(pers[1].nrp) : -1;
-    $('sdPickUtama').value = i1 >= 0 ? String(i1) : '';
-    $('sdPickPengikut').value = i2 >= 0 ? String(i2) : '';
-    sdOrangDariList('Utama', pers[0] || null);
-    sdOrangDariList('Pengikut', pers[1] || null);
-
-    const pj = data.pejabat || {};
-    [['Kap', 'KAPOLRES'], ['Ppk', 'PPK'], ['Kas', 'KASIKEU']].forEach(a => {
-      const x = pj[a[1]] || {};
-      $('sd' + a[0] + 'Nama').value = x.nama || '';
-      $('sd' + a[0] + 'Pangkat').value = x.pangkat || '';
-      $('sd' + a[0] + 'Nrp').value = x.nrp || '';
-    });
-
-    ['sdErr', 'sdErrActions', 'sdDiag', 'sdBusy', 'sdWarn', 'sdStale', 'sdPdfTab', 'sdDraftLink'].forEach(id => $(id).classList.add('hidden'));
-    $('sdContent').classList.remove('hidden');
-    $('sdFrame').removeAttribute('src');
-    $('sdFrame').classList.remove('hidden');
-    $('sdNoPdf').classList.remove('hidden');
-    $('btnSdApprove').disabled = true;
-    $('btnSdPrint').disabled = true;
-    sdSyncNomor();
-    sdHitung();
-    $('sppdModal').classList.remove('hidden');
-    if (!data.templateSppdDiatur) {
-      sdError(new Error('TEMPLATE_SPD_WORKBOOK di APP_CONFIG belum diisi. Ubah SPPD.xlsx menjadi Google Spreadsheet di Drive, lalu isi ID/URL-nya.'));
-    }
+  box.textContent = 'Memeriksa template Sprin & SPPD serta izin Google Drive/Docs/Sheets...';
+  const li = arr => (arr || []).map(t => `<li>${esc(t)}</li>`).join('');
+  Promise.all([
+    runGasApi('cekTemplateSprin', [authToken]).catch(e => ({ ok: false, langkah: [], masalah: ['Pemeriksaan Sprin gagal: ' + (e && e.message ? e.message : e)] })),
+    runGasApi('cekTemplateSppd', [authToken]).catch(e => ({ ok: false, langkah: [], masalah: ['Pemeriksaan SPPD gagal: ' + (e && e.message ? e.message : e)] }))
+  ]).then(a => {
+    const bagus = a.every(r => r.ok && !(r.masalah || []).length);
+    box.className = 'notice ' + (bagus ? 'success' : 'error');
+    box.innerHTML = '<strong>Template Sprin</strong><ul style="margin:4px 0 6px 16px;padding:0;">' + li(a[0].langkah) + li(a[0].masalah) + '</ul>' +
+      '<strong>Template SPPD</strong><ul style="margin:4px 0 0 16px;padding:0;">' + li(a[1].langkah) + li(a[1].masalah) + '</ul>';
   });
 }
 
-function sdSyncNomor() {
-  if (sdState.nomorManual) return;
-  const m = spParse($('sdTglMulai').value) || spParse(spIsoLokal(new Date()));
-  const urut = $('sdNomorUrut').value.trim() || '1';
-  $('sdNoSpd').value = 'SPD/' + urut + '/' + SP_ROMAWI[m.mo - 1] + '/HUK.6.6./' + m.y;
-}
-
-function sdOnTanggal() {
-  const m = $('sdTglMulai').value;
-  if (m && (!$('sdTglSelesai').value || $('sdTglSelesai').value < m)) $('sdTglSelesai').value = m;
-  const sel = $('sdTglSelesai').value;
-  if (m && sel) $('sdLamaHari').value = Math.max(spSelisihHari(m, sel) + 1, 1);
-  if (!sdState.bayarManual) $('sdTglBayar').value = sel || '';
-  sdSyncNomor();
-  sdHitung();
-}
-
-function sdHitung() {
-  const hari = Math.max(parseInt($('sdLamaHari').value, 10) || 1, 1);
-  const tarif = Math.max(parseInt(String($('sdUangHarian').value).replace(/\D/g, ''), 10) || 0, 0);
-  const org = $('sdPengikutNama').value.trim() ? 2 : 1;
-  $('sdEstimasi').textContent = 'Estimasi: ' + org + ' orang × ' + hari + ' hari × Rp ' + tarif.toLocaleString('id-ID') + ' = Rp ' + (org * hari * tarif).toLocaleString('id-ID');
-}
-
-function sdKumpulkan() {
-  const orang = slot => ({ nama: $('sd' + slot + 'Nama').value.trim(), pangkat: $('sd' + slot + 'Pangkat').value.trim(), nrp: $('sd' + slot + 'Nrp').value.trim(), jabatan: $('sd' + slot + 'Jabatan').value.trim() });
-  const pej = k => ({ nama: $('sd' + k + 'Nama').value.trim(), pangkat: $('sd' + k + 'Pangkat').value.trim(), nrp: $('sd' + k + 'Nrp').value.trim() });
-  return {
-    nomorUrut: $('sdNomorUrut').value.trim(),
-    noSpd: $('sdNoSpd').value.trim(),
-    noSprin: sdState.noSprin,
-    utama: orang('Utama'),
-    pengikut: orang('Pengikut'),
-    kegiatan: $('sdKegiatan').value.trim(),
-    tempat: $('sdTempat').value.trim(),
-    tempatBerangkat: $('sdTempatBerangkat').value.trim(),
-    alatAngkut: $('sdAlatAngkut').value.trim(),
-    akun: $('sdAkun').value.trim(),
-    tglMulai: $('sdTglMulai').value,
-    tglSelesai: $('sdTglSelesai').value,
-    lamaHari: $('sdLamaHari').value,
-    uangHarian: String($('sdUangHarian').value).replace(/\D/g, ''),
-    tglBayar: $('sdTglBayar').value,
-    tempatDikeluarkan: $('sdTempatTtd').value.trim(),
-    kapolres: pej('Kap'), ppk: pej('Ppk'), kasikeu: pej('Kas'),
-    draftId: sdState.draftId
-  };
-}
-
-function sdBusy(on, teks) {
-  $('sdBusy').textContent = teks || 'Menyusun SPPD dari template...';
-  $('sdBusy').classList.toggle('hidden', !on);
-  if (on) {
-    $('sdContent').classList.add('hidden');
-    $('sdErr').classList.add('hidden');
-    $('sdErrActions').classList.add('hidden');
-  }
-  $('btnSdApprove').disabled = true;
-  $('btnSdPrint').disabled = true;
-}
-
-function sdError(err) {
-  sdBusy(false);
-  $('sdContent').classList.remove('hidden');
-  $('sdErr').textContent = err && err.message ? err.message : String(err);
-  $('sdErr').classList.remove('hidden');
-  $('sdErrActions').classList.remove('hidden');
-}
-
-function sdTandaiBerubah() {
-  if (!sdState.draftId || sdState.loading) return;
-  $('btnSdApprove').disabled = true;
-  $('sdStale').classList.remove('hidden');
-}
-
-function sdRevokeBlob() {
-  if (sdState && sdState.blobUrl) { try { URL.revokeObjectURL(sdState.blobUrl); } catch (e) {} }
-  if (sdState) sdState.blobUrl = '';
-}
-
-function sdBatalDraf() {
-  if (sdState && sdState.draftId) {
-    const id = sdState.draftId;
-    sdState.draftId = '';
-    runGasApi('batalkanDrafSppd', [id, authToken]).catch(() => {});
-  }
-  sdRevokeBlob();
-}
-
-function batalSppd() {
-  sdBatalDraf();
-  $('sppdModal').classList.add('hidden');
-}
-
-function sdValidasi(p) {
-  if (!p.utama.nama) return 'Pilih pelaksana utama dari daftar SiKeu.';
-  if (!p.kegiatan) return 'Isi maksud perjalanan dinas.';
-  if (!p.tempat) return 'Isi tempat tujuan.';
-  if (!p.tglMulai) return 'Pilih tanggal berangkat.';
-  if (p.tglSelesai && p.tglSelesai < p.tglMulai) return 'Tanggal kembali tidak boleh sebelum tanggal berangkat.';
-  return '';
-}
-
-function buatPratinjauSppd() {
-  if (sdState.loading) return;
-  const payload = sdKumpulkan();
-  const salah = sdValidasi(payload);
-  if (salah) return sdError(new Error(salah));
-  sdState.loading = true;
-  sdBusy(true);
-  runGasApi('previewSppd', [payload, authToken])
-    .then(r => {
-      sdState.loading = false;
-      sdBusy(false);
-      if (!r || !r.ok) throw new Error('Gagal menyusun pratinjau SPPD.');
-      sdState.draftId = r.draftId;
-      const wb = $('sdWarn');
-      if (r.warnings && r.warnings.length) {
-        wb.innerHTML = '<strong>Perhatian:</strong><ul style="margin:4px 0 0 16px;padding:0;">' + r.warnings.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>';
-        wb.classList.remove('hidden');
-      } else wb.classList.add('hidden');
-
-      sdRevokeBlob();
-      let ok = false;
-      if (r.pdfBase64) {
-        try {
-          sdState.blobUrl = spPdfKeBlob(r.pdfBase64);
-          $('sdFrame').classList.remove('hidden');
-          $('sdFrame').src = sdState.blobUrl;
-          $('sdNoPdf').classList.add('hidden');
-          $('sdPdfTab').href = sdState.blobUrl;
-          $('sdPdfTab').classList.remove('hidden');
-          $('btnSdPrint').disabled = false;
-          ok = true;
-        } catch (e) { sdState.blobUrl = ''; }
-      }
-      if (!ok) {
-        $('sdFrame').removeAttribute('src');
-        $('sdFrame').classList.add('hidden');
-        $('sdPdfTab').classList.add('hidden');
-        $('sdNoPdf').innerHTML = 'Pratinjau PDF tidak tersedia. Buka tautan <strong>Buka Draf di Sheets</strong> untuk memeriksa isinya.';
-        $('sdNoPdf').classList.remove('hidden');
-      }
-      const dl = $('sdDraftLink');
-      dl.href = safeUrl(r.draftUrl);
-      dl.classList.remove('hidden');
-      $('sdStale').classList.add('hidden');
-      $('sdContent').classList.remove('hidden');
-      $('btnSdApprove').disabled = false;
-    })
-    .catch(err => { sdState.loading = false; sdError(err); });
-}
-
-function cetakSppd() {
-  if (!sdState.blobUrl) return;
-  try {
-    const f = $('sdFrame');
-    f.contentWindow.focus();
-    f.contentWindow.print();
-  } catch (e) {
-    window.open(sdState.blobUrl, '_blank');
-  }
-}
-
-function setujuiSppd() {
-  if (!sdState.draftId) return;
-  const btn = $('btnSdApprove');
-  const payload = sdKumpulkan();
-  btn.disabled = true;
-  btn.textContent = 'Menyimpan...';
-  runGasApi('finalisasiSppd', [payload, authToken])
-    .then(r => {
-      btn.textContent = '✔ Data Benar — Simpan SPPD';
-      sdRevokeBlob();
-      sdState.draftId = '';
-      $('sppdModal').classList.add('hidden');
-      const e = $('message');
-      e.className = 'notice success';
-      e.classList.remove('hidden');
-      e.innerHTML = 'SPPD tersimpan: <a href="' + safeUrl(r.spdUrl) + '" target="_blank" rel="noopener"><strong>' + esc(r.spdName) + '</strong></a>' +
-        ((r.warnings || []).length ? '<br>Perhatian: ' + r.warnings.map(esc).join(' | ') : '');
-      loadSppdWorkspace();
-    })
-    .catch(err => {
-      btn.textContent = '✔ Data Benar — Simpan SPPD';
-      btn.disabled = false;
-      sdError(err);
-    });
-}
-
-function sdCek(box) {
-  box.className = 'notice';
-  box.textContent = 'Memeriksa template SPPD & izin Google Drive/Sheets...';
-  runGasApi('cekTemplateSppd', [authToken])
-    .then(r => {
-      const li = arr => (arr || []).map(t => `<li>${esc(t)}</li>`).join('');
-      box.className = 'notice ' + (r.ok && !(r.masalah || []).length ? 'success' : 'error');
-      box.innerHTML = '<strong>Hasil pemeriksaan template SPPD:</strong><ul style="margin:4px 0 0 16px;padding:0;">' + li(r.langkah) + li(r.masalah) + '</ul>';
-    })
-    .catch(err => { box.className = 'notice error'; box.textContent = 'Pemeriksaan gagal: ' + (err && err.message ? err.message : String(err)); });
-}
-function cekTemplateSppdLuar() { sdCek($('sprinDiagOuter')); }
-function cekTemplateSppdDalam() { sdCek($('sdDiag')); }
-
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape' && $('sppdModal') && !$('sppdModal').classList.contains('hidden')) batalSppd();
+  if (ev.key === 'Escape' && $('sprinModal') && !$('sprinModal').classList.contains('hidden')) batalSprin();
 });
 
 /* ===================== MODUL PERHITUNGAN PAJAK (POLRES TABANAN & POLSEK JAJARAN) ===================== */
