@@ -1367,6 +1367,26 @@
     .surat-sum-table td:last-child { text-align: right; font-family: 'Consolas', monospace; font-weight: 700; }
     .surat-sum-table tr.tot td { background: var(--sakti-navy); color: #fff; }
     .surat-busy { text-align: center; padding: 60px 10px; color: var(--sakti-muted); font-weight: 600; }
+    /* Dialog pilihan jenis surat */
+    .surat-pilih-box { max-width: 780px; }
+    .surat-pilih-body { padding: 18px 20px 20px; }
+    .surat-pilih-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    .surat-pilih-card { text-align: left; font: inherit; color: var(--sakti-text); background: #fff; border: 2px solid var(--sakti-border); border-radius: 12px; padding: 16px 16px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: border-color .15s, box-shadow .15s, transform .15s; }
+    .surat-pilih-card:hover, .surat-pilih-card:focus-visible { border-color: var(--sakti-blue); box-shadow: 0 8px 20px rgba(13, 71, 161, .16); transform: translateY(-2px); outline: none; }
+    .surat-pilih-card.susulan:hover, .surat-pilih-card.susulan:focus-visible { border-color: #d97706; box-shadow: 0 8px 20px rgba(217, 119, 6, .18); }
+    .spc-title { font-size: 16px; font-weight: 700; color: var(--sakti-navy); }
+    .spc-sub { font-size: 12px; color: var(--sakti-muted); margin-top: -4px; }
+    .spc-perihal { font-size: 11.5px; line-height: 1.4; background: #f1f5f9; border-left: 3px solid var(--sakti-blue); border-radius: 4px; padding: 6px 8px; color: #334155; }
+    .surat-pilih-card.susulan .spc-perihal { border-left-color: #d97706; background: #fffbeb; }
+    .spc-list { margin: 0; padding-left: 17px; font-size: 12px; color: #334155; display: flex; flex-direction: column; gap: 3px; }
+    .spc-go { margin-top: auto; padding-top: 6px; font-weight: 700; font-size: 12.5px; color: var(--sakti-blue); }
+    .surat-pilih-card.susulan .spc-go { color: #b45309; }
+    .surat-badge { font-size: 11.5px; padding: 6px 9px; border-radius: 6px; line-height: 1.4; }
+    .surat-badge.rutin { background: #e8f0fe; color: #0a2540; border-left: 3px solid var(--sakti-blue); }
+    .surat-badge.susulan { background: #fff7e6; color: #7c4a03; border-left: 3px solid #d97706; }
+    .surat-info { font-size: 11.5px; padding: 7px 9px; border-radius: 6px; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; line-height: 1.4; }
+    .surat-stale { font-size: 11.5px; padding: 6px 9px; border-radius: 6px; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    @media (max-width: 640px) { .surat-pilih-grid { grid-template-columns: 1fr; } }
     @media (max-width: 900px) { .surat-prev-grid { grid-template-columns: 1fr; } .surat-prev-frame { height: 55vh; } }
     @media print {
       body.mg-printing * { visibility: hidden; }
@@ -1753,7 +1773,7 @@
                 <div class="field" style="justify-content:end;max-width:220px;"><button type="button" class="primary" id="createSnapshotBtn" onclick="createTunkin()">Buat Snapshot TUNKIN</button></div>
               </div>
               <div class="actions" id="suratActionWrap" style="margin-top:6px;display:none;">
-                <button type="button" class="primary" id="buatSuratBtn" onclick="buatSuratTunkin()">Buat Surat Pengantar Pencairan (Docs)</button>
+                <button type="button" class="primary" id="buatSuratBtn" onclick="buatSuratTunkin()">Buat Surat Pengantar Tunkin (Rutin / Susulan)</button>
                 <button type="button" class="success-btn" onclick="buatRekapPencairan()">Buat File Bayar Tunkin &amp; Surat Bank (4 Sheet)</button>
                 <button type="button" class="gold-btn" onclick="openMonitoringImportShortcut()">📋 Import / Copas Monitoring Gaji</button>
                 <button type="button" class="gold-btn" onclick="showSubSection('import-excel')">📥 Import Excel Gaji (POLRI &amp; PNS)</button>
@@ -2435,11 +2455,46 @@
     </footer>
   </div>
 
+  <!-- DIALOG PILIHAN JENIS SURAT PENGANTAR TUNKIN (RUTIN / SUSULAN) -->
+  <div id="suratPilihModal" class="modal-backdrop hidden" onclick="if(event.target===this)tutupPilihSurat()">
+    <div class="modal-box surat-pilih-box" role="dialog" aria-modal="true" aria-labelledby="suratPilihJudul">
+      <div class="modal-head">
+        <strong id="suratPilihJudul">📄 Buat Surat Pengantar Pencairan Tunkin</strong>
+        <button type="button" onclick="tutupPilihSurat()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;" aria-label="Tutup">✕</button>
+      </div>
+      <div class="surat-pilih-body">
+        <div class="muted" style="font-size:12.5px;">Bulan tunkin: <strong id="suratPilihPeriode">-</strong> (ubah pada kolom Periode di dashboard). Pilih jenis surat; perihal dan isi surat akan menyesuaikan otomatis.</div>
+        <div class="surat-pilih-grid">
+          <button type="button" class="surat-pilih-card" id="suratPilihRutin" onclick="pilihJenisSurat('BULANAN')">
+            <span class="spc-title">📅 Tunkin Rutin</span>
+            <span class="spc-sub">Pencairan tunkin bulanan seluruh personel</span>
+            <span class="spc-perihal" id="suratPilihPerihalBulanan"></span>
+            <ul class="spc-list">
+              <li>Nominal otomatis dari snapshot (POLRI Umum, Tipikor, PPPK)</li>
+              <li>Berisi transfer ke rekening <strong>dan penarikan tunai</strong></li>
+            </ul>
+            <span class="spc-go">Pilih Tunkin Rutin →</span>
+          </button>
+          <button type="button" class="surat-pilih-card susulan" id="suratPilihSusulan" onclick="pilihJenisSurat('SUSULAN')">
+            <span class="spc-title">➕ Tunkin Susulan</span>
+            <span class="spc-sub">Pencairan tunkin tambahan untuk sebagian personel</span>
+            <span class="spc-perihal" id="suratPilihPerihalSusulan"></span>
+            <ul class="spc-list">
+              <li>Nominal susulan diisi manual</li>
+              <li>Seluruhnya masuk rekening, <strong>tanpa penarikan tunai</strong></li>
+            </ul>
+            <span class="spc-go">Pilih Tunkin Susulan →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- POPUP PRATINJAU & PENGATURAN SURAT PENCAIRAN TUNKIN -->
   <div id="suratPreviewModal" class="modal-backdrop hidden">
     <div class="modal-box surat-modal-box">
       <div class="modal-head">
-        <strong>📄 Surat Pengantar Pencairan Tunkin (Bulanan &amp; Susulan)</strong>
+        <strong>📄 Surat Pengantar Pencairan — <span id="suratJudulJenis">Tunkin Rutin</span></strong>
         <button type="button" onclick="batalSuratTunkin()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;" aria-label="Tutup">✕</button>
       </div>
       <div class="surat-modal-body">
@@ -2460,55 +2515,52 @@
             </div>
           </div>
 
-          <div class="surat-prev-side">
-            <!-- 1. Jenis & Sumber Nominal -->
+          <div class="surat-prev-side" oninput="suratTandaiBerubah()" onchange="suratTandaiBerubah()">
+            <!-- 1. Jenis Surat & Nominal -->
             <div class="surat-box-card">
-              <div class="surat-box-title">1. Jenis Pengajuan &amp; Nominal Tunkin</div>
+              <div class="surat-box-title">1. Jenis Surat &amp; Nominal Tunkin</div>
+              <div id="suratBadgeJenis" class="surat-badge rutin"></div>
               <div class="surat-mini-grid">
                 <div>
-                  <label for="suratJenisTunkin">Jenis Pengajuan</label>
+                  <label for="suratJenisTunkin">Jenis Surat</label>
                   <select id="suratJenisTunkin" onchange="onChangeJenisSuratTunkin()">
-                    <option value="BULANAN">Tunkin Bulanan</option>
+                    <option value="BULANAN">Tunkin Rutin (Bulanan)</option>
                     <option value="SUSULAN">Tunkin Susulan</option>
                   </select>
                 </div>
-                <div>
+                <div id="suratWrapSumber">
                   <label for="suratSumberNominal">Sumber Nominal</label>
                   <select id="suratSumberNominal" onchange="onChangeSumberNominalSuratTunkin()">
-                    <option value="OTOMATIS">Otomatis (Non-PNS)</option>
-                    <option value="MANUAL">Input Manual (Susulan)</option>
+                    <option value="OTOMATIS">Otomatis dari snapshot</option>
+                    <option value="MANUAL">Input manual</option>
                   </select>
                 </div>
               </div>
 
-              <div id="suratBoxOtomatis">
-                <div class="surat-mini-grid">
-                  <div>
-                    <label for="suratNominalTambahan">Tambahan Susulan (Rp)</label>
-                    <input id="suratNominalTambahan" type="text" placeholder="0 (opsional)" oninput="formatInputRupiahSurat(this)">
-                  </div>
-                  <div>
-                    <label for="suratKetSusulanAuto">Ket. Tambahan</label>
-                    <input id="suratKetSusulanAuto" type="text" placeholder="Opsional">
-                  </div>
-                </div>
+              <div id="suratBoxOtomatis" class="muted" style="font-size:11.5px;">
+                Nominal dihitung otomatis dari snapshot tunkin bulan ini (POLRI Umum, POLRI Tipikor, PPPK).
               </div>
 
-              <div id="suratBoxManual" class="hidden" style="border-top:1px dashed #f59e0b;padding-top:7px;">
+              <div id="suratBoxManual" class="hidden">
                 <div class="surat-mini-grid">
                   <div>
-                    <label for="suratNominalManual">Nominal Susulan (Rp) *</label>
-                    <input id="suratNominalManual" type="text" placeholder="Contoh: 12.500.000" oninput="formatInputRupiahSurat(this)">
+                    <label for="suratNominalManual" id="suratLblNominalManual">Nominal Pencairan (Rp) *</label>
+                    <input id="suratNominalManual" type="text" inputmode="numeric" placeholder="Contoh: 13.979.000" oninput="formatInputRupiahSurat(this)" onkeydown="if(event.key==='Enter')generateSuratPreview()">
                   </div>
                   <div>
                     <label for="suratJmlPersonelManual">Jml Personel (Opsional)</label>
                     <input id="suratJmlPersonelManual" type="number" min="0" placeholder="Contoh: 3">
                   </div>
                 </div>
-                <div style="margin-top:6px;">
-                  <label for="suratKetSusulanManual">Keterangan Susulan (Opsional)</label>
-                  <input id="suratKetSusulanManual" type="text" placeholder="Misal: Susulan Tunkin Bulan Oktober 2026">
-                </div>
+              </div>
+
+              <div id="suratBoxTarik">
+                <label for="suratTarikTunai">Penarikan Tunai (Rp)</label>
+                <input id="suratTarikTunai" type="text" inputmode="numeric" placeholder="Kosong = otomatis dari total potongan" oninput="formatInputRupiahSurat(this)">
+              </div>
+
+              <div id="suratInfoSusulan" class="surat-info hidden">
+                Surat susulan <strong>tidak memuat penarikan tunai</strong>: seluruh nominal masuk ke rekening masing-masing personil.
               </div>
             </div>
 
@@ -2537,8 +2589,8 @@
               </div>
               <div class="surat-mini-grid">
                 <div>
-                  <label for="suratBulanTtd">Bulan pada Tanda Tangan</label>
-                  <input id="suratBulanTtd" type="month">
+                  <label for="suratBulanTtd">Bulan Surat (nomor &amp; TTD)</label>
+                  <input id="suratBulanTtd" type="month" onchange="onChangeBulanSurat()">
                 </div>
                 <div>
                   <label>Nomor Terpasang</label>
@@ -2546,8 +2598,8 @@
                 </div>
               </div>
               <div>
-                <label for="suratPerihal">Perihal Surat</label>
-                <input id="suratPerihal" type="text" placeholder="Permohonan Pencairan Tunjangan Kinerja Bulan NOVEMBER 2026">
+                <label for="suratPerihal">Perihal Surat (otomatis mengikuti jenis surat)</label>
+                <input id="suratPerihal" type="text" placeholder="permintaan Payroll dan pembayaran Tunkin Bulan November Tahun 2026.">
               </div>
             </div>
 
@@ -2585,10 +2637,12 @@
               </div>
             </div>
 
-            <button type="button" class="primary" style="width:100%;font-weight:700;" onclick="generateSuratPreview()">🔄 Perbarui Pratinjau Surat</button>
+            <button type="button" class="primary" style="width:100%;font-weight:700;" onclick="generateSuratPreview()">🔄 Buat / Perbarui Pratinjau Surat</button>
+
+            <div id="suratStaleHint" class="surat-stale hidden">Isian berubah. Klik <strong>Buat / Perbarui Pratinjau Surat</strong> agar surat sesuai sebelum disimpan.</div>
 
             <table class="surat-sum-table" id="suratSumTable"></table>
-            <div class="muted" style="font-size:11px;">Catatan: Perhitungan otomatis hanya mencakup POLRI Umum, Tipikor &amp; PPPK (PNS dibayar langsung via SPAN).</div>
+            <div class="muted" style="font-size:11px;">Catatan: Perhitungan otomatis hanya mencakup POLRI Umum, Tipikor &amp; PPPK (PNS dibayar langsung via SPAN). Nama file hasil: &quot;&lt;nomor urut&gt;_SURAT PENCAIRAN TUNKIN [SUSULAN] &lt;BULAN&gt; &lt;TAHUN&gt; BNI&quot;.</div>
             <div id="suratWarnBox" class="notice hidden" style="margin:0;background:#fffbeb;border-left-color:#f59e0b;color:#92400e;font-size:12px;"></div>
           </div>
         </div>
@@ -4512,19 +4566,35 @@ function arsipkanGajiBulanIni() {
   });
 }
 
-let suratState = {
-  draftId: '',
-  nomorSurat: '',
-  nomorUrut: '',
-  totalBayar: 0,
-  blobUrl: '',
-  draftUrl: '',
-  loading: false,
-  formMeta: null
-};
+/* ===================== SURAT PENGANTAR PENCAIRAN TUNKIN (RUTIN & SUSULAN) ===================== */
+/*
+ * Alur: tombol "Buat Surat Pengantar Tunkin" -> dialog pilihan jenis (Rutin / Susulan)
+ *       -> jendela surat dengan perihal, isi surat, dan form yang sudah menyesuaikan jenis yang dipilih.
+ * - Rutin   : nominal otomatis dari snapshot (atau manual), berisi transfer rekening + penarikan tunai.
+ * - Susulan : nominal manual, TANPA penarikan tunai.
+ * Bulan pada perihal = bulan tunkin (Periode di dashboard). Nomor (angka Romawi), tanggal, dan bulan tanda tangan
+ * mengikuti bulan surat. Susulan memakai bulan berjalan sebagai bulan surat, rutin memakai bulan tunkin.
+ */
+
+function suratStateKosong() {
+  return {
+    draftId: '',
+    nomorSurat: '',
+    nomorUrut: '',
+    totalBayar: 0,
+    blobUrl: '',
+    draftUrl: '',
+    loading: false,
+    formMeta: null,
+    jenis: 'BULANAN'
+  };
+}
+
+let suratState = suratStateKosong();
 
 const SURAT_BULAN_TITLE = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const SURAT_ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const SURAT_PERIHAL_DASAR = 'permintaan Payroll dan pembayaran';
 
 function formatInputRupiahSurat(el) {
   if (!el) return;
@@ -4537,61 +4607,117 @@ function parseAngkaRupiahSurat(val) {
   return digits ? Number(digits) : 0;
 }
 
-function syncNomorSuratDariUrut() {
-  const period = ($('periodDash')?.value || '').trim();
-  const urut = ($('suratNomorUrut')?.value || '').trim() || '19';
-  const m = period.match(/^(\d{4})-(\d{2})$/);
-  if (!m) return;
-  const yr = m[1];
+function suratYmParts(ym) {
+  const m = String(ym || '').match(/^(\d{4})-(\d{2})/);
+  if (!m) return null;
   const mo = parseInt(m[2], 10);
-  const rom = SURAT_ROMAWI[mo - 1] || 'XI';
-  const full = 'B/ ' + urut + '/' + rom + '/' + yr + '/Res Tbn';
+  if (mo < 1 || mo > 12) return null;
+  return { ym: m[1] + '-' + m[2], year: m[1], month: mo, bulan: SURAT_BULAN_TITLE[mo - 1], romawi: SURAT_ROMAWI[mo - 1] };
+}
+
+function suratBulanBerjalan() {
+  const n = new Date();
+  return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0');
+}
+
+// Perihal otomatis; kalimatnya sama dengan surat asli (dan dengan default di Code.gs).
+function suratPerihalDefault(jenis, periodTunkin) {
+  const p = suratYmParts(periodTunkin) || suratYmParts(suratBulanBerjalan());
+  return SURAT_PERIHAL_DASAR + ' ' + (jenis === 'SUSULAN'
+    ? 'Tunkin susulan Bulan ' + p.bulan + ' ' + p.year + '.'
+    : 'Tunkin Bulan ' + p.bulan + ' Tahun ' + p.year + '.');
+}
+
+// Bulan surat: tanggal surat (bila dipilih) -> bulan tanda tangan -> bulan tunkin.
+function suratBulanSuratYm() {
+  const iso = ($('suratTanggalIso')?.value || '').trim().match(/^(\d{4}-\d{2})-\d{2}$/);
+  if (iso) return iso[1];
+  const b = ($('suratBulanTtd')?.value || '').trim();
+  if (/^\d{4}-\d{2}$/.test(b)) return b;
+  return ($('periodDash')?.value || '').trim();
+}
+
+function syncNomorSuratDariUrut() {
+  const p = suratYmParts(suratBulanSuratYm());
+  if (!p) return;
+  const urut = ($('suratNomorUrut')?.value || '').trim() || '19';
+  const full = 'B/ ' + urut + '/' + p.romawi + '/' + p.year + '/Res Tbn';
   if ($('suratNomorSurat')) $('suratNomorSurat').value = full;
   if ($('suratNomorFull')) $('suratNomorFull').textContent = full;
 }
 
 function onChangeTanggalSuratIso() {
-  const iso = ($('suratTanggalIso')?.value || '').trim();
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const m = ($('suratTanggalIso')?.value || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (m && $('suratTanggalText')) {
-    const yr = Number(m[1]);
-    const mo = Number(m[2]);
-    const dy = Number(m[3]);
-    $('suratTanggalText').value = 'Tabanan, ' + dy + ' ' + (SURAT_BULAN_TITLE[mo - 1] || '') + ' ' + yr;
+    $('suratTanggalText').value = 'Tabanan, ' + Number(m[3]) + ' ' + (SURAT_BULAN_TITLE[Number(m[2]) - 1] || '') + ' ' + m[1];
   }
+  syncNomorSuratDariUrut();
+}
+
+// Bulan surat diganti: tanggal (bila belum dipilih manual) dan nomor surat mengikuti.
+function onChangeBulanSurat() {
+  const p = suratYmParts(($('suratBulanTtd')?.value || '').trim());
+  if (p && !($('suratTanggalIso')?.value || '').trim() && $('suratTanggalText')) {
+    $('suratTanggalText').value = 'Tabanan,          ' + p.bulan + ' ' + p.year;
+  }
+  syncNomorSuratDariUrut();
+}
+
+// Menampilkan / menyembunyikan bagian form sesuai jenis surat dan sumber nominal.
+function tampilkanBagianSurat() {
+  const susulan = ($('suratJenisTunkin')?.value || 'BULANAN') === 'SUSULAN';
+  const manual = susulan || ($('suratSumberNominal')?.value || 'OTOMATIS') === 'MANUAL';
+  const period = ($('periodDash')?.value || '').trim();
+  const p = suratYmParts(period);
+  const bulanTunkin = p ? p.bulan + ' ' + p.year : period;
+
+  $('suratWrapSumber').classList.toggle('hidden', susulan);
+  $('suratBoxOtomatis').classList.toggle('hidden', manual);
+  $('suratBoxManual').classList.toggle('hidden', !manual);
+  $('suratBoxTarik').classList.toggle('hidden', susulan);
+  $('suratInfoSusulan').classList.toggle('hidden', !susulan);
+
+  $('suratLblNominalManual').textContent = susulan ? 'Nominal Susulan (Rp) *' : 'Nominal Pencairan (Rp) *';
+  $('suratTarikTunai').placeholder = manual ? 'Kosong / 0 = tanpa penarikan tunai' : 'Kosong = otomatis dari total potongan';
+
+  const badge = $('suratBadgeJenis');
+  badge.className = 'surat-badge ' + (susulan ? 'susulan' : 'rutin');
+  badge.innerHTML = susulan
+    ? '<strong>Tunkin Susulan</strong> &middot; bulan tunkin ' + esc(bulanTunkin) + ' &middot; tanpa penarikan tunai'
+    : '<strong>Tunkin Rutin</strong> &middot; bulan tunkin ' + esc(bulanTunkin) + ' &middot; transfer rekening + penarikan tunai';
+  $('suratJudulJenis').textContent = susulan ? 'Tunkin Susulan' : 'Tunkin Rutin';
+}
+
+/*
+ * Menerapkan jenis surat: perihal otomatis berganti, bulan surat, tanggal, nomor, sumber nominal,
+ * dan bagian form (tarik tunai hanya untuk rutin) menyesuaikan.
+ */
+function terapkanJenisSurat(jenis) {
+  jenis = jenis === 'SUSULAN' ? 'SUSULAN' : 'BULANAN';
+  const susulan = jenis === 'SUSULAN';
+  const period = ($('periodDash')?.value || '').trim();
+  const meta = suratState.formMeta;
+  const adaData = !!(meta && meta.rincianOtomatis && meta.rincianOtomatis.tersedia);
+
+  suratState.jenis = jenis;
+  $('suratJenisTunkin').value = jenis;
+  $('suratPerihal').value = suratPerihalDefault(jenis, period);
+  $('suratBulanTtd').value = susulan ? suratBulanBerjalan() : period;
+  $('suratTanggalIso').value = '';
+  $('suratSumberNominal').value = (susulan || !adaData) ? 'MANUAL' : 'OTOMATIS';
+  if (susulan) $('suratTarikTunai').value = '';
+
+  onChangeBulanSurat();
+  tampilkanBagianSurat();
 }
 
 function onChangeJenisSuratTunkin() {
-  const jenis = ($('suratJenisTunkin')?.value || 'BULANAN').toUpperCase();
-  const period = ($('periodDash')?.value || '').trim();
-  const m = period.match(/^(\d{4})-(\d{2})$/);
-  const yr = m ? m[1] : new Date().getFullYear();
-  const mo = m ? parseInt(m[2], 10) : (new Date().getMonth() + 1);
-  const bUpper = (SURAT_BULAN_TITLE[mo - 1] || 'NOVEMBER').toUpperCase();
-
-  if ($('suratPerihal')) {
-    $('suratPerihal').value = jenis === 'SUSULAN'
-      ? ('Permohonan Pencairan Tunjangan Kinerja Susulan Bulan ' + bUpper + ' ' + yr)
-      : ('Permohonan Pencairan Tunjangan Kinerja Bulan ' + bUpper + ' ' + yr);
-  }
-
-  if (jenis === 'SUSULAN' && suratState.formMeta && !suratState.formMeta.rincianOtomatis?.tersedia) {
-    if ($('suratSumberNominal')) $('suratSumberNominal').value = 'MANUAL';
-    onChangeSumberNominalSuratTunkin();
-  }
+  terapkanJenisSurat($('suratJenisTunkin').value);
+  suratTandaiBerubah();
 }
 
 function onChangeSumberNominalSuratTunkin() {
-  const sumber = ($('suratSumberNominal')?.value || 'OTOMATIS').toUpperCase();
-  const boxAuto = $('suratBoxOtomatis');
-  const boxMan = $('suratBoxManual');
-  if (sumber === 'MANUAL') {
-    if (boxAuto) boxAuto.classList.add('hidden');
-    if (boxMan) boxMan.classList.remove('hidden');
-  } else {
-    if (boxAuto) boxAuto.classList.remove('hidden');
-    if (boxMan) boxMan.classList.add('hidden');
-  }
+  tampilkanBagianSurat();
 }
 
 function onChangePejabatSuratTunkin() {
@@ -4649,42 +4775,79 @@ function suratTampilkanError(err) {
   $('suratErrActions').classList.remove('hidden');
 }
 
+// Panel pratinjau kiri: pesan petunjuk tanpa PDF.
+function suratTampilkanPetunjuk(html) {
+  suratRevokeBlob();
+  $('suratPreviewFrame').removeAttribute('src');
+  $('suratPreviewFrame').classList.add('hidden');
+  $('suratPdfTab').classList.add('hidden');
+  $('suratNoPdf').innerHTML = html;
+  $('suratNoPdf').classList.remove('hidden');
+}
+
+// Setelah isian diubah, pratinjau lama tidak boleh disimpan: tombol simpan dikunci sampai pratinjau diperbarui.
+function suratTandaiBerubah() {
+  if (!suratState.draftId || suratState.loading) return;
+  $('btnSuratApprove').disabled = true;
+  $('suratStaleHint').classList.remove('hidden');
+}
+
+/* ---------- Langkah 1: dialog pilihan jenis surat ---------- */
+
 function buatSuratTunkin() {
   const period = $('periodDash').value;
   if (!period) return msg('Pilih periode terlebih dahulu.', 'error');
-  suratState = { draftId: '', nomorSurat: '', nomorUrut: '', totalBayar: 0, blobUrl: '', draftUrl: '', loading: false, formMeta: null };
+  const p = suratYmParts(period);
+  $('suratPilihPeriode').textContent = p ? p.bulan + ' ' + p.year : period;
+  $('suratPilihPerihalBulanan').textContent = suratPerihalDefault('BULANAN', period);
+  $('suratPilihPerihalSusulan').textContent = suratPerihalDefault('SUSULAN', period);
+  $('suratPilihModal').classList.remove('hidden');
+  const kartu = $('suratPilihRutin');
+  if (kartu) kartu.focus();
+}
 
-  if ($('suratJenisTunkin')) $('suratJenisTunkin').value = 'BULANAN';
-  if ($('suratSumberNominal')) $('suratSumberNominal').value = 'OTOMATIS';
-  if ($('suratNominalTambahan')) $('suratNominalTambahan').value = '';
-  if ($('suratKetSusulanAuto')) $('suratKetSusulanAuto').value = '';
-  if ($('suratNominalManual')) $('suratNominalManual').value = '';
-  if ($('suratJmlPersonelManual')) $('suratJmlPersonelManual').value = '';
-  if ($('suratKetSusulanManual')) $('suratKetSusulanManual').value = '';
-  if ($('suratNomorUrut')) $('suratNomorUrut').value = '';
-  if ($('suratNomorSurat')) $('suratNomorSurat').value = '';
-  if ($('suratTanggalIso')) $('suratTanggalIso').value = '';
-  if ($('suratTanggalText')) $('suratTanggalText').value = '';
-  if ($('suratBulanTtd')) $('suratBulanTtd').value = period;
-  if ($('suratPerihal')) $('suratPerihal').value = '';
+function tutupPilihSurat() {
+  $('suratPilihModal').classList.add('hidden');
+}
 
-  onChangeSumberNominalSuratTunkin();
+function pilihJenisSurat(jenis) {
+  tutupPilihSurat();
+  mulaiSuratTunkin(jenis);
+}
+
+/* ---------- Langkah 2: jendela surat ---------- */
+
+function resetFormSuratTunkin() {
+  ['suratNominalManual', 'suratJmlPersonelManual', 'suratTarikTunai', 'suratNomorUrut', 'suratNomorSurat',
+   'suratTanggalIso', 'suratTanggalText', 'suratPerihal'].forEach(id => { if ($(id)) $(id).value = ''; });
+  $('suratNomorFull').textContent = '-';
+  $('suratSumTable').innerHTML = '';
+  $('suratWarnBox').classList.add('hidden');
+  $('suratStaleHint').classList.add('hidden');
   $('suratPreviewErr').classList.add('hidden');
   $('suratErrActions').classList.add('hidden');
   $('suratDiagBox').classList.add('hidden');
   $('suratDraftLink').classList.add('hidden');
+  suratTampilkanPetunjuk('');
+  $('suratNoPdf').classList.add('hidden');
+}
+
+function mulaiSuratTunkin(jenis) {
+  const period = $('periodDash').value;
+  if (!period) return msg('Pilih periode terlebih dahulu.', 'error');
+  suratRevokeBlob();
+  suratState = suratStateKosong();
+  suratState.jenis = jenis;
+
+  resetFormSuratTunkin();
+  terapkanJenisSurat(jenis);
   $('suratPreviewModal').classList.remove('hidden');
 
   setSuratBusy(true, 'Memuat data pejabat & konfigurasi surat...');
   runGasApi('getSuratTunkinFormData', [period, authToken])
     .then(meta => {
       suratState.formMeta = meta || {};
-      if ($('suratNomorUrut')) $('suratNomorUrut').value = meta.nomorUrut || '19';
-      if ($('suratNomorSurat')) $('suratNomorSurat').value = meta.nomorSurat || '';
-      if ($('suratNomorFull')) $('suratNomorFull').textContent = meta.nomorSurat || '-';
-      if ($('suratTanggalText')) $('suratTanggalText').value = meta.tanggalSuratDefault || '';
-      if ($('suratBulanTtd')) $('suratBulanTtd').value = meta.bulanTtdDefault || period;
-      if ($('suratPerihal')) $('suratPerihal').value = meta.perihalBulananDefault || '';
+      $('suratNomorUrut').value = meta.nomorUrut || '19';
 
       const selPej = $('suratPejabatKode');
       if (selPej && Array.isArray(meta.pejabatList) && meta.pejabatList.length) {
@@ -4695,59 +4858,45 @@ function buatSuratTunkin() {
       }
       onChangePejabatSuratTunkin();
 
-      // Jika data otomatis periode ini kosong, alihkan ke mode Susulan Manual agar admin bisa langsung isi nominal
-      if (!meta.rincianOtomatis || !meta.rincianOtomatis.tersedia) {
-        setSuratBusy(false);
-        if ($('suratJenisTunkin')) $('suratJenisTunkin').value = 'SUSULAN';
-        if ($('suratSumberNominal')) $('suratSumberNominal').value = 'MANUAL';
-        onChangeJenisSuratTunkin();
-        onChangeSumberNominalSuratTunkin();
-        $('suratPreviewContent').classList.remove('hidden');
-        $('suratNoPdf').classList.remove('hidden');
-        $('suratNoPdf').innerHTML = 'Data permintaan Tunkin otomatis pada periode <strong>' + esc(period) + '</strong> belum tersedia. Formulir dialihkan ke <strong>Tunkin Susulan (Input Manual)</strong> — silakan isi nominal susulan di sebelah kanan lalu klik <strong>🔄 Perbarui Pratinjau Surat</strong>.';
-        return;
-      }
+      terapkanJenisSurat(jenis);
+      setSuratBusy(false);
+      $('suratPreviewContent').classList.remove('hidden');
 
-      generateSuratPreview();
+      const adaData = !!(meta.rincianOtomatis && meta.rincianOtomatis.tersedia);
+      if (jenis === 'BULANAN' && adaData) {
+        generateSuratPreview();
+      } else if (jenis === 'SUSULAN') {
+        suratTampilkanPetunjuk('Isi <strong>Nominal Susulan</strong> (dan jumlah personel bila perlu) pada panel kanan, lalu klik <strong>🔄 Buat / Perbarui Pratinjau Surat</strong>. Surat susulan tidak memuat penarikan tunai.');
+      } else {
+        suratTampilkanPetunjuk('Data snapshot TUNKIN periode <strong>' + esc(period) + '</strong> (POLRI Umum, Tipikor, PPPK) belum tersedia. Buat snapshot terlebih dahulu, atau isi <strong>Nominal Pencairan</strong> dan <strong>Tarik Tunai</strong> secara manual di panel kanan, lalu klik <strong>🔄 Buat / Perbarui Pratinjau Surat</strong>.');
+      }
     })
-    .catch(() => {
-      // Fallback jika getSuratTunkinFormData gagal, tetap jalankan pratinjau standar
-      generateSuratPreview();
+    .catch(err => {
+      terapkanJenisSurat(jenis);
+      suratTampilkanError(new Error('Gagal memuat data awal surat: ' + (err && err.message ? err.message : String(err))));
     });
 }
 
 function kumpulkanPayloadSuratTunkin_() {
   const period = ($('periodDash')?.value || '').trim();
   const jenisTunkin = ($('suratJenisTunkin')?.value || 'BULANAN').toUpperCase();
-  const sumberNominal = ($('suratSumberNominal')?.value || 'OTOMATIS').toUpperCase();
-  const nomorUrut = ($('suratNomorUrut')?.value || '').trim();
-  const nomorSurat = ($('suratNomorSurat')?.value || '').trim();
+  const susulan = jenisTunkin === 'SUSULAN';
   const tanggalIso = ($('suratTanggalIso')?.value || '').trim();
   const tanggalText = ($('suratTanggalText')?.value || '').trim();
-  const tanggalSurat = tanggalIso || tanggalText;
-  const bulanTtd = ($('suratBulanTtd')?.value || period).trim();
-  const perihal = ($('suratPerihal')?.value || '').trim();
-
-  const nominalManual = parseAngkaRupiahSurat($('suratNominalManual')?.value);
-  const jumlahPersonelManual = Number($('suratJmlPersonelManual')?.value || 0) || 0;
-  const nominalTambahanSusulan = parseAngkaRupiahSurat($('suratNominalTambahan')?.value);
-  const keteranganSusulan = sumberNominal === 'MANUAL'
-    ? ($('suratKetSusulanManual')?.value || '').trim()
-    : ($('suratKetSusulanAuto')?.value || '').trim();
 
   return {
     periode: period,
     jenisTunkin: jenisTunkin,
-    sumberNominal: sumberNominal,
-    nomorUrut: nomorUrut,
-    nomorSurat: nomorSurat,
-    tanggalSurat: tanggalSurat,
-    bulanTtd: bulanTtd,
-    perihal: perihal,
-    nominalManual: nominalManual,
-    jumlahPersonelManual: jumlahPersonelManual,
-    nominalTambahanSusulan: nominalTambahanSusulan,
-    keteranganSusulan: keteranganSusulan,
+    sumberNominal: susulan ? 'MANUAL' : ($('suratSumberNominal')?.value || 'OTOMATIS').toUpperCase(),
+    nomorUrut: ($('suratNomorUrut')?.value || '').trim(),
+    nomorSurat: ($('suratNomorSurat')?.value || '').trim(),
+    tanggalSurat: tanggalIso || tanggalText,
+    bulanTtd: ($('suratBulanTtd')?.value || period).trim(),
+    perihal: ($('suratPerihal')?.value || '').trim(),
+    nominalManual: parseAngkaRupiahSurat($('suratNominalManual')?.value),
+    jumlahPersonelManual: Number($('suratJmlPersonelManual')?.value || 0) || 0,
+    // Kosong = otomatis (rutin dari snapshot). Susulan: tidak pernah ada tarik tunai.
+    nominalTarikTunaiManual: susulan ? '' : String($('suratTarikTunai')?.value || '').replace(/\D/g, ''),
     pejabatKode: ($('suratPejabatKode')?.value || 'KASIKEU').toUpperCase(),
     pejabatJabatan: ($('suratPejabatJabatan')?.value || '').trim(),
     pejabatNama: ($('suratPejabatNama')?.value || '').trim(),
@@ -4757,11 +4906,35 @@ function kumpulkanPayloadSuratTunkin_() {
   };
 }
 
+function suratRingkasanHtml(r) {
+  const ttd = r.penandaTangan || {};
+  const pj = r.perJenis || {};
+  const susulan = r.jenisTunkin === 'SUSULAN';
+  const baris = r.sumberNominal === 'OTOMATIS'
+    ? ['POLRI UMUM', 'POLRI TIPIKOR', 'PPPK'].map(j =>
+        `<tr><td>${esc(j)} (${(pj[j] && pj[j].jumlah) || 0} org)</td><td>Rp ${formatMoney((pj[j] && pj[j].nominal) || 0)}</td></tr>`).join('')
+    : `<tr><td>Pencairan ${susulan ? 'Susulan ' : ''}(input manual)</td><td>Rp ${formatMoney(r.totalBayar)}</td></tr>`;
+  const jmlLabel = r.jumlahPersonel > 0 ? ` (${r.jumlahPersonel} org)` : '';
+
+  return `<tr><td>Jenis Surat</td><td>${susulan ? 'TUNKIN SUSULAN' : 'TUNKIN RUTIN'}</td></tr>` +
+    `<tr><td>Bulan Tunkin</td><td>${esc(r.bulanTahun)}</td></tr>` +
+    `<tr><td>Nomor Surat</td><td>${esc(r.nomorSurat || '-')}</td></tr>` +
+    `<tr><td>Tanggal Surat</td><td>${esc(r.tanggalSurat || '-')}</td></tr>` +
+    `<tr><td colspan="2" style="text-align:left;font-family:inherit;font-weight:600;">Perihal: ${esc(r.perihal || '-')}</td></tr>` +
+    baris +
+    `<tr class="tot"><td>Jumlah Pencairan${jmlLabel}</td><td>Rp ${formatMoney(r.totalBayar)}</td></tr>` +
+    (r.tanpaTarikTunai
+      ? `<tr><td>Penarikan Tunai</td><td>— tidak ada</td></tr>`
+      : `<tr><td>Penarikan Tunai</td><td>Rp ${formatMoney(r.totalPotongan)}</td></tr>`) +
+    `<tr><td colspan="2" style="text-align:left;font-family:inherit;font-weight:600;">Terbilang: ${esc(r.terbilang)}</td></tr>` +
+    `<tr><td colspan="2" style="text-align:left;font-family:inherit;">Penanda Tangan: <strong>${esc(ttd.jabatan || '-')}</strong> — ${esc(ttd.nama || '-')}</td></tr>`;
+}
+
 function generateSuratPreview() {
   const payload = kumpulkanPayloadSuratTunkin_();
   if (!payload.periode) return suratTampilkanError(new Error('Pilih periode terlebih dahulu.'));
   if (payload.sumberNominal === 'MANUAL' && payload.nominalManual <= 0) {
-    return suratTampilkanError(new Error('Isi Nominal Susulan (Rp) terlebih dahulu pada panel sebelah kanan.'));
+    return suratTampilkanError(new Error('Isi ' + (payload.jenisTunkin === 'SUSULAN' ? 'Nominal Susulan' : 'Nominal Pencairan') + ' (Rp) terlebih dahulu pada panel sebelah kanan.'));
   }
   if (suratState.loading) return;
   suratState.loading = true;
@@ -4781,39 +4954,16 @@ function generateSuratPreview() {
       if ($('suratNomorUrut')) $('suratNomorUrut').value = r.nomorUrut || '';
       if ($('suratNomorSurat')) $('suratNomorSurat').value = r.nomorSurat || '';
       if ($('suratNomorFull')) $('suratNomorFull').textContent = r.nomorSurat || '-';
-      if ($('suratTanggalText') && r.tanggalSurat && !$('suratTanggalIso')?.value) {
-        $('suratTanggalText').value = r.tanggalSurat;
-      }
+      if ($('suratTanggalText') && r.tanggalSurat && !$('suratTanggalIso')?.value) $('suratTanggalText').value = r.tanggalSurat;
       if ($('suratPerihal') && r.perihal) $('suratPerihal').value = r.perihal;
 
       const ttd = r.penandaTangan || {};
-      if ($('suratPejabatJabatan') && ttd.jabatan) $('suratPejabatJabatan').value = ttd.jabatan;
-      if ($('suratPejabatNama') && ttd.nama) $('suratPejabatNama').value = ttd.nama;
-      if ($('suratPejabatPangkat') && ttd.pangkat) $('suratPejabatPangkat').value = ttd.pangkat;
-      if ($('suratPejabatNrp') && ttd.nrp) $('suratPejabatNrp').value = ttd.nrp;
+      if (ttd.jabatan) $('suratPejabatJabatan').value = ttd.jabatan;
+      if (ttd.nama) $('suratPejabatNama').value = ttd.nama;
+      if (ttd.pangkat) $('suratPejabatPangkat').value = ttd.pangkat;
+      if (ttd.nrp) $('suratPejabatNrp').value = ttd.nrp;
 
-      const pj = r.perJenis || {};
-      let baris = '';
-      if (r.sumberNominal === 'OTOMATIS') {
-        baris = ['POLRI UMUM', 'POLRI TIPIKOR', 'PPPK'].map(j =>
-          `<tr><td>${esc(j)} (${(pj[j] && pj[j].jumlah) || 0} org)</td><td>Rp ${formatMoney((pj[j] && pj[j].nominal) || 0)}</td></tr>`
-        ).join('');
-        if (r.nominalTambahanSusulan > 0) {
-          baris += `<tr><td>Tambahan Susulan</td><td>Rp ${formatMoney(r.nominalTambahanSusulan)}</td></tr>`;
-        }
-      } else {
-        baris = `<tr><td>Pencairan Susulan (Manual)</td><td>Rp ${formatMoney(r.totalBayar)}</td></tr>`;
-      }
-
-      const jmlLabel = r.jumlahPersonel > 0 ? ` (${r.jumlahPersonel} org)` : '';
-      $('suratSumTable').innerHTML =
-        `<tr><td>Jenis / Bulan</td><td>${esc(r.jenisTunkin || 'BULANAN')} — ${esc(r.bulanTahun)}</td></tr>` +
-        `<tr><td>Tanggal Surat</td><td>${esc(r.tanggalSurat || '-')}</td></tr>` +
-        `<tr><td>Bulan TTD</td><td>${esc(r.bulanTtd || r.bulanTahun)}</td></tr>` +
-        baris +
-        `<tr class="tot"><td>Jumlah Pencairan${jmlLabel}</td><td>Rp ${formatMoney(r.totalBayar)}</td></tr>` +
-        `<tr><td colspan="2" style="text-align:left;font-family:inherit;font-weight:600;">Terbilang: ${esc(r.terbilang)}</td></tr>` +
-        `<tr><td colspan="2" style="text-align:left;font-family:inherit;">Penanda Tangan: <strong>${esc(ttd.jabatan || '-')}</strong> — ${esc(ttd.nama || '-')}</td></tr>`;
+      $('suratSumTable').innerHTML = suratRingkasanHtml(r);
 
       const wb = $('suratWarnBox');
       if (r.warnings && r.warnings.length) {
@@ -4825,6 +4975,7 @@ function generateSuratPreview() {
 
       suratRevokeBlob();
       const tabLink = $('suratPdfTab');
+      let pdfOk = false;
       if (r.pdfBase64) {
         try {
           suratState.blobUrl = suratBase64ToBlobUrl(r.pdfBase64);
@@ -4834,23 +4985,20 @@ function generateSuratPreview() {
           tabLink.href = suratState.blobUrl;
           tabLink.classList.remove('hidden');
           $('btnSuratPrint').disabled = false;
+          pdfOk = true;
         } catch (e) {
           suratState.blobUrl = '';
-          $('suratPreviewFrame').classList.add('hidden');
-          $('suratNoPdf').classList.remove('hidden');
-          tabLink.classList.add('hidden');
         }
-      } else {
-        $('suratPreviewFrame').removeAttribute('src');
-        $('suratPreviewFrame').classList.add('hidden');
-        $('suratNoPdf').classList.remove('hidden');
-        tabLink.classList.add('hidden');
+      }
+      if (!pdfOk) {
+        suratTampilkanPetunjuk('Pratinjau PDF tidak tersedia. Buka tautan <strong>Buka Draf di Docs</strong> untuk memeriksa isi surat.');
       }
 
       const dl = $('suratDraftLink');
       dl.href = safeUrl(r.draftUrl);
       dl.classList.remove('hidden');
 
+      $('suratStaleHint').classList.add('hidden');
       $('suratPreviewContent').classList.remove('hidden');
       $('btnSuratApprove').disabled = false;
     })
@@ -4879,7 +5027,10 @@ function cekTemplateSurat() {
 }
 
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape' && $('suratPreviewModal') && !$('suratPreviewModal').classList.contains('hidden')) {
+  if (ev.key !== 'Escape') return;
+  if ($('suratPilihModal') && !$('suratPilihModal').classList.contains('hidden')) {
+    tutupPilihSurat();
+  } else if ($('suratPreviewModal') && !$('suratPreviewModal').classList.contains('hidden')) {
     batalSuratTunkin();
   }
 });
@@ -4898,24 +5049,30 @@ function cetakPreviewSurat() {
 function setujuiSuratTunkin() {
   if (!suratState.draftId) return;
   const btn = $('btnSuratApprove');
+  const payload = kumpulkanPayloadSuratTunkin_();
   btn.disabled = true;
   btn.textContent = 'Menyimpan...';
   runGasApi('finalisasiSuratPencairanTunkin', [{
       draftId: suratState.draftId,
-      nomorUrut: ($('suratNomorUrut')?.value || suratState.nomorUrut || '').trim(),
-      nomorSurat: ($('suratNomorSurat')?.value || suratState.nomorSurat || '').trim(),
+      periode: payload.periode,
+      jenisTunkin: payload.jenisTunkin,
+      nomorUrut: payload.nomorUrut || suratState.nomorUrut || '',
+      nomorSurat: payload.nomorSurat || suratState.nomorSurat || '',
+      perihal: payload.perihal,
+      pejabatNama: payload.pejabatNama,
       totalBayar: suratState.totalBayar
     }, authToken])
     .then(r => {
       btn.textContent = '✔ Data Benar — Simpan Surat';
-      const savedNo = ($('suratNomorSurat')?.value || suratState.nomorSurat || '').trim();
+      const savedNo = (payload.nomorSurat || suratState.nomorSurat || '').trim();
+      const jenisTeks = payload.jenisTunkin === 'SUSULAN' ? 'Surat pencairan tunkin susulan' : 'Surat pencairan tunkin rutin';
       suratRevokeBlob();
       suratState.draftId = '';
       $('suratPreviewModal').classList.add('hidden');
       const e = $('message');
       e.className = 'notice success';
       e.classList.remove('hidden');
-      e.innerHTML = 'Surat pencairan tunkin disimpan (' + esc(savedNo) + '): <a href="' + safeUrl(r.url) + '" target="_blank" rel="noopener"><strong>' + esc(r.name) + '</strong></a>';
+      e.innerHTML = esc(jenisTeks) + ' disimpan (' + esc(savedNo) + '): <a href="' + safeUrl(r.url) + '" target="_blank" rel="noopener"><strong>' + esc(r.name) + '</strong></a>';
     })
     .catch(err => {
       btn.disabled = false;
