@@ -1394,6 +1394,49 @@
       body.mg-printing #monitor-grade .no-print { display: none !important; }
       body.mg-printing #monitor-grade .tablewrap { overflow: visible !important; max-height: none !important; }
     }
+
+    /* ================= MODUL MONITORING KAS SIKEU ================= */
+    :root { --kas-in: #1565c0; --kas-out: #d97706; --kas-grid: #e2e8f0; }
+    .kas-seg { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+    .kas-seg button { border: 0; background: #f8fafc; padding: 9px 18px; font: inherit; font-weight: 700; cursor: pointer; color: var(--sakti-muted); }
+    .kas-seg button.on-in { background: var(--kas-in); color: #fff; }
+    .kas-seg button.on-out { background: var(--kas-out); color: #fff; }
+    .kas-filterbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .kas-filterbar .field { min-width: 130px; max-width: 200px; margin-bottom: 0; }
+    .kas-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 12px; margin: 12px 0; }
+    .kas-kpi { background: #fff; border: 1px solid var(--sakti-border); border-radius: 6px; padding: 11px 13px; border-left: 4px solid var(--sakti-blue); }
+    .kas-kpi.in { border-left-color: var(--kas-in); }
+    .kas-kpi.out { border-left-color: var(--kas-out); }
+    .kas-kpi .v { font-size: 17px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--sakti-text); }
+    .kas-kpi .v.neg { color: var(--sakti-red); }
+    .kas-charts { display: grid; grid-template-columns: repeat(2, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+    .kas-chart-card h4 { margin: 0 0 2px; font-size: 13.5px; color: var(--sakti-navy); }
+    .kas-legend { display: flex; gap: 14px; font-size: 12px; margin: 6px 0; color: var(--sakti-text); flex-wrap: wrap; }
+    .kas-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    .kas-svg { width: 100%; height: auto; display: block; }
+    .kas-svg text { font: 10.5px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+    .kas-empty { padding: 26px 10px; text-align: center; color: var(--sakti-muted); font-size: 12.5px; }
+    .kas-tip { position: fixed; z-index: 9999; pointer-events: none; background: #0f172a; color: #fff; border-radius: 6px; padding: 7px 10px; font-size: 12px; line-height: 1.5; box-shadow: 0 4px 14px rgba(0,0,0,.25); max-width: 260px; }
+    .kas-tip b { color: #fff; }
+    .kas-comp-row { display: grid; grid-template-columns: minmax(80px, 130px) 1fr auto; gap: 8px; align-items: center; margin: 6px 0; font-size: 12.5px; }
+    .kas-comp-bar { height: 12px; background: #eef2f6; border-radius: 3px; overflow: hidden; }
+    .kas-comp-bar span { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+    .kas-comp-val { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .kas-badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 800; }
+    .kas-badge.in { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .kas-badge.out { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .kas-badge.off { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+    .kas-jenis-grid { display: grid; grid-template-columns: repeat(2, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+    .kas-jenis-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #eef2f6; font-size: 13px; }
+    .kas-saldo-neg { color: var(--sakti-red); font-weight: 700; }
+    @media (max-width: 860px) {
+      .kas-kpi-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+      .kas-charts, .kas-jenis-grid { grid-template-columns: 1fr; }
+    }
+    .kas-hit { fill: transparent; cursor: crosshair; }
+    .kas-hit:hover { fill: rgba(15, 23, 42, 0.06); }
+    .kas-g .kas-dot { opacity: 0; pointer-events: none; }
+    .kas-g:hover .kas-dot { opacity: 1; }
   </style>
 </head>
 <body>
@@ -1477,6 +1520,9 @@
       </button>
       <button type="button" class="sakti-mod-btn hidden" id="tab-pajak" onclick="switchTopMenu('pajak')">
         🧾 Perhitungan Pajak <span class="sakti-lock-pill">ADMIN / OP</span>
+      </button>
+      <button type="button" class="sakti-mod-btn hidden" id="tab-kas" onclick="switchTopMenu('kas')">
+        💰 Monitoring Kas <span class="sakti-lock-pill">ADMIN / OP</span>
       </button>
     </nav>
 
@@ -2391,6 +2437,205 @@
             </div>
           </section>
 
+          <!-- 5. MODUL MONITORING KAS SIKEU (ADMIN / OPERATOR) -->
+          <section id="lock-kas" class="view-section hidden">
+            <div class="card lock-card">
+              <div style="font-size:38px;margin-bottom:10px;">🔒</div>
+              <h3 style="margin:0 0 8px;color:var(--sakti-navy);">Otorisasi Diperlukan: Modul Monitoring Kas</h3>
+              <p class="muted">Modul ini khusus untuk <strong>ADMIN</strong> dan <strong>OPERATOR</strong>.</p>
+            </div>
+          </section>
+
+          <div id="kasTip" class="kas-tip hidden"></div>
+
+          <!-- 5a. DASHBOARD & GRAFIK -->
+          <section id="kas-dashboard" class="view-section hidden">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>📈 Dashboard Kas Sikeu Polres Tabanan</h3>
+                  <div class="muted" id="kasDashSub">Ringkasan pemasukan, pengeluaran &amp; saldo kas.</div>
+                </div>
+                <div class="actions" style="margin-bottom:0;">
+                  <button type="button" class="secondary" onclick="showSubSection('kas-input')">✍️ Input Transaksi</button>
+                </div>
+              </div>
+              <div class="kas-filterbar" id="kasFilterBar1"></div>
+              <div class="kas-kpi-grid">
+                <div class="kas-kpi"><div class="label">Saldo Awal Periode</div><div class="v" id="kasKpiAwal">Rp 0</div></div>
+                <div class="kas-kpi in"><div class="label">Total Pemasukan</div><div class="v" id="kasKpiIn">Rp 0</div></div>
+                <div class="kas-kpi out"><div class="label">Total Pengeluaran</div><div class="v" id="kasKpiOut">Rp 0</div></div>
+                <div class="kas-kpi"><div class="label">Saldo Akhir Periode</div><div class="v" id="kasKpiAkhir">Rp 0</div></div>
+              </div>
+              <div id="kasWarn" class="notice hidden" style="background:#fef2f2;border-left-color:#dc2626;color:#991b1b;"></div>
+            </div>
+
+            <div class="kas-charts">
+              <div class="card kas-chart-card">
+                <h4 id="kasChartATitle">Pemasukan vs Pengeluaran</h4>
+                <div class="muted" id="kasChartASub"></div>
+                <div class="kas-legend"><span><i style="background:var(--kas-in)"></i>Pemasukan</span><span><i style="background:var(--kas-out)"></i>Pengeluaran</span></div>
+                <div id="kasChartA"></div>
+              </div>
+              <div class="card kas-chart-card">
+                <h4 id="kasChartBTitle">Tren Saldo Kas</h4>
+                <div class="muted" id="kasChartBSub"></div>
+                <div class="kas-legend"><span><i style="background:var(--sakti-navy)"></i>Saldo akhir</span></div>
+                <div id="kasChartB"></div>
+              </div>
+              <div class="card kas-chart-card">
+                <h4>Komposisi Pemasukan per Jenis</h4>
+                <div class="muted" id="kasCompInSub"></div>
+                <div id="kasCompIn"></div>
+              </div>
+              <div class="card kas-chart-card">
+                <h4>Komposisi Pengeluaran per Jenis</h4>
+                <div class="muted" id="kasCompOutSub"></div>
+                <div id="kasCompOut"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5b. INPUT TRANSAKSI & BUKU KAS -->
+          <section id="kas-input" class="view-section hidden">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>✍️ Input Transaksi Kas</h3>
+                  <div class="muted">Pilih jenis pencatatan, isi tanggal, lalu simpan. Data tersimpan permanen di sheet <b>APP_KAS</b>.</div>
+                </div>
+              </div>
+              <div class="kas-seg">
+                <button type="button" id="kasTabIn" onclick="kasSetTipe('PEMASUKAN')">⬇️ Pemasukan</button>
+                <button type="button" id="kasTabOut" onclick="kasSetTipe('PENGELUARAN')">⬆️ Pengeluaran</button>
+              </div>
+              <input type="hidden" id="kasEditId">
+              <div class="row">
+                <div class="field" style="max-width:170px;">
+                  <label for="kasTanggal">Tanggal *</label>
+                  <input id="kasTanggal" type="date">
+                </div>
+                <div class="field" style="max-width:240px;">
+                  <label for="kasJenis" id="kasJenisLabel">Jenis Pemasukan *</label>
+                  <select id="kasJenis"></select>
+                  <a href="#" onclick="showSubSection('kas-jenis');return false;" class="muted" style="text-decoration:underline;">➕ Tambah jenis baru</a>
+                </div>
+                <div class="field" style="max-width:220px;">
+                  <label for="kasNominal">Nominal (Rp) *</label>
+                  <input id="kasNominal" type="text" inputmode="numeric" placeholder="0" oninput="kasFmtNominal(this)" autocomplete="off">
+                </div>
+                <div class="field" style="min-width:260px;">
+                  <label for="kasUraian">Uraian *</label>
+                  <input id="kasUraian" type="text" maxlength="200" placeholder="Contoh: Pencairan UP bulan Desember / Makan siang piket">
+                </div>
+              </div>
+              <div class="row">
+                <div class="field" style="max-width:220px;">
+                  <label for="kasNoBukti">No. Bukti / Kwitansi (opsional)</label>
+                  <input id="kasNoBukti" type="text" maxlength="60">
+                </div>
+                <div class="field" style="min-width:260px;">
+                  <label for="kasKet">Keterangan (opsional)</label>
+                  <input id="kasKet" type="text" maxlength="200">
+                </div>
+              </div>
+              <div class="actions">
+                <button type="button" class="primary" id="btnKasSave" onclick="kasSave()">💾 Simpan Transaksi</button>
+                <button type="button" class="secondary" onclick="kasResetForm()">Bersihkan Form</button>
+              </div>
+            </div>
+
+            <div class="card panel">
+              <div class="card-head">
+                <div>
+                  <h3>📒 Buku Kas</h3>
+                  <div class="muted" id="kasBukuSub">—</div>
+                </div>
+                <div class="actions" style="margin-bottom:0;">
+                  <button type="button" class="secondary" onclick="kasExportExcel()">📥 Unduh Excel</button>
+                  <button type="button" class="gold-btn" onclick="kasPrint()">🖨️ Cetak Laporan Kas</button>
+                </div>
+              </div>
+              <div class="kas-filterbar" id="kasFilterBar2"></div>
+              <div class="row" style="margin-top:10px;">
+                <div class="field" style="max-width:170px;">
+                  <label for="kasFTipe">Tipe</label>
+                  <select id="kasFTipe" onchange="kasRenderBuku()">
+                    <option value="">Semua</option><option value="PEMASUKAN">Pemasukan</option><option value="PENGELUARAN">Pengeluaran</option>
+                  </select>
+                </div>
+                <div class="field" style="max-width:200px;">
+                  <label for="kasFJenis">Jenis</label>
+                  <select id="kasFJenis" onchange="kasRenderBuku()"></select>
+                </div>
+                <div class="field" style="min-width:220px;">
+                  <label for="kasFCari">Cari uraian / no. bukti</label>
+                  <input id="kasFCari" type="text" placeholder="Ketik untuk mencari..." oninput="kasRenderBuku()">
+                </div>
+              </div>
+              <div class="table-scroll-hint"><span>👉 Geser tabel ke kanan untuk melihat kolom saldo &amp; aksi</span></div>
+              <div class="tablewrap">
+                <table id="kasTable">
+                  <thead>
+                    <tr>
+                      <th style="width:42px;text-align:center;">NO</th>
+                      <th>TANGGAL</th>
+                      <th>TIPE</th>
+                      <th>JENIS</th>
+                      <th>URAIAN</th>
+                      <th>NO. BUKTI</th>
+                      <th style="text-align:right;">PEMASUKAN</th>
+                      <th style="text-align:right;">PENGELUARAN</th>
+                      <th style="text-align:right;">SALDO</th>
+                      <th>AKSI</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kasRows"></tbody>
+                  <tfoot id="kasFoot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5c. KELOLA JENIS & SALDO AWAL -->
+          <section id="kas-jenis" class="view-section hidden">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>🏷️ Saldo Awal Kas</h3>
+                  <div class="muted">Saldo kas sebelum transaksi pertama yang dicatat di aplikasi (dasar perhitungan saldo berjalan).</div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field" style="max-width:240px;">
+                  <label for="kasSaldoAwal">Saldo Awal (Rp)</label>
+                  <input id="kasSaldoAwal" type="text" inputmode="numeric" oninput="kasFmtNominal(this)">
+                </div>
+                <div class="field" style="max-width:160px;justify-content:flex-end;">
+                  <button type="button" class="primary" onclick="kasSaveSaldoAwal()">💾 Simpan Saldo Awal</button>
+                </div>
+              </div>
+            </div>
+            <div class="kas-jenis-grid">
+              <div class="card">
+                <div class="card-head"><h3>⬇️ Jenis Pemasukan</h3></div>
+                <div class="row" style="flex-wrap:nowrap;align-items:flex-end;">
+                  <div class="field"><label for="kasNewIn">Tambah jenis pemasukan</label><input id="kasNewIn" type="text" maxlength="40" placeholder="Contoh: HIBAH" onkeydown="if(event.key==='Enter')kasAddJenis('PEMASUKAN')"></div>
+                  <div class="field" style="flex:0 0 auto;min-width:0;"><button type="button" class="primary" onclick="kasAddJenis('PEMASUKAN')">➕ Tambah</button></div>
+                </div>
+                <div id="kasListIn"></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>⬆️ Jenis Pengeluaran</h3></div>
+                <div class="row" style="flex-wrap:nowrap;align-items:flex-end;">
+                  <div class="field"><label for="kasNewOut">Tambah jenis pengeluaran</label><input id="kasNewOut" type="text" maxlength="40" placeholder="Contoh: ATK" onkeydown="if(event.key==='Enter')kasAddJenis('PENGELUARAN')"></div>
+                  <div class="field" style="flex:0 0 auto;min-width:0;"><button type="button" class="primary" onclick="kasAddJenis('PENGELUARAN')">➕ Tambah</button></div>
+                </div>
+                <div id="kasListOut"></div>
+              </div>
+            </div>
+          </section>
+
         </div>
       </div>
     </div>
@@ -2925,6 +3170,21 @@ const SUB_GROUPS = {
         { id: 'pajak-bulanan', label: '🧾 Input & Rekap Pajak Bulanan', title: 'Perhitungan Pajak Polres Tabanan & Polsek Jajaran (Cash & CMS Transfer)', crumb: 'Perhitungan Pajak / Rekapitulasi Bulanan' }
       ]
     }
+  ],
+  'kas': [
+    {
+      group: 'Monitoring Kas Sikeu',
+      items: [
+        { id: 'kas-dashboard', label: '📈 Dashboard & Grafik', title: 'Dashboard Kas Sikeu Polres Tabanan', crumb: 'Monitoring Kas / Dashboard & Grafik' },
+        { id: 'kas-input', label: '✍️ Input Transaksi & Buku Kas', title: 'Pencatatan Pemasukan & Pengeluaran Kas', crumb: 'Monitoring Kas / Input Transaksi & Buku Kas' }
+      ]
+    },
+    {
+      group: 'Pengaturan Kas',
+      items: [
+        { id: 'kas-jenis', label: '🏷️ Kelola Jenis & Saldo Awal', title: 'Kelola Jenis Pemasukan / Pengeluaran & Saldo Awal Kas', crumb: 'Monitoring Kas / Pengaturan / Jenis & Saldo Awal' }
+      ]
+    }
   ]
 };
 
@@ -3167,7 +3427,7 @@ function switchTopMenu(topKey) {
     $('sideHeading').innerHTML = '<span>OTORISASI MODUL</span>';
     $('sideDynamicArea').innerHTML = '<div style="padding:8px;font-size:12px;color:#cbd5e1;">KASATKER hanya dapat melihat personel bawahannya (Kapolres, Wakapolres, Kasipropam &amp; Kasikeu: seluruh personel) tanpa hak edit. PERSONIL hanya dapat melihat data miliknya sendiri.</div>';
     $('lock-' + topKey).classList.remove('hidden');
-    $('pageTitle').textContent = topKey === 'req-tunkin' ? 'Modul Permintaan Tunkin' : (topKey === 'sppd' ? 'Modul Pembuatan SPPD' : 'Modul Perhitungan Pajak');
+    $('pageTitle').textContent = topKey === 'req-tunkin' ? 'Modul Permintaan Tunkin' : (topKey === 'sppd' ? 'Modul Pembuatan SPPD' : (topKey === 'kas' ? 'Modul Monitoring Kas' : 'Modul Perhitungan Pajak'));
     $('subTitle').textContent = 'Beranda / Khusus Admin & Operator';
     return;
   }
@@ -3175,7 +3435,8 @@ function switchTopMenu(topKey) {
   const sideLabels = {
     'req-tunkin': 'MODUL PERMINTAAN TUNKIN',
     'sppd': 'MODUL PEMBUATAN SPPD',
-    'pajak': 'MODUL PERHITUNGAN PAJAK'
+    'pajak': 'MODUL PERHITUNGAN PAJAK',
+    'kas': 'MODUL MONITORING KAS'
   };
   $('sideHeading').innerHTML = '<span>' + (sideLabels[topKey] || 'MENU MODUL') + '</span>';
   const groups = SUB_GROUPS[topKey] || [];
@@ -3228,6 +3489,7 @@ function showSubSection(sectionId) {
   if (sectionId === 'pajak-bulanan') {
     initPajakSection();
   }
+  if (sectionId.indexOf('kas-') === 0) kasInitSection(sectionId);
 }
 
 /* ===================== LOGIN & UBAH PASSWORD ===================== */
@@ -3272,10 +3534,11 @@ function submitLoginForm(e) {
 
 // Menampilkan / menyembunyikan seluruh elemen khusus ADMIN & OPERATOR (satu tempat, tidak diulang-ulang).
 function setAdminUi(show) {
-  ['tab-req-tunkin', 'tab-sppd', 'tab-pajak', 'adminOperatorMonBar'].forEach(id => {
+  ['tab-req-tunkin', 'tab-sppd', 'tab-pajak', 'tab-kas', 'adminOperatorMonBar'].forEach(id => {
     if ($(id)) $(id).classList.toggle('hidden', !show);
   });
   if (!show) {
+    if (typeof kasReset === 'function') kasReset();
     ['petikanGajiPanel', 'importMonitoringPanel', 'suratPreviewModal'].forEach(id => {
       if ($(id)) $(id).classList.add('hidden');
     });
@@ -6919,6 +7182,492 @@ function printLaporanPajak() {
     </html>
   `);
   printWin.document.close();
+}
+
+/* ===================== MODUL MONITORING KAS SIKEU (ADMIN / OPERATOR) ===================== */
+
+const KAS_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const KAS_C_IN = '#1565c0';
+const KAS_C_OUT = '#d97706';
+const kasState = { loaded: false, jenis: [], items: [], saldoAwal: 0, tipe: 'PEMASUKAN', cur: '' };
+const kasF = { tahun: '', bulan: '' };
+let kasTipsBound = false;
+
+function kasReset() { kasState.loaded = false; kasState.items = []; kasState.jenis = []; kasState.saldoAwal = 0; }
+function kasPad(n) { return String(n).padStart(2, '0'); }
+function kasToday() { const d = new Date(); return d.getFullYear() + '-' + kasPad(d.getMonth() + 1) + '-' + kasPad(d.getDate()); }
+function kasNum(n) { return (Math.round(Number(n) || 0)).toLocaleString('id-ID'); }
+function kasRp(n) { n = Math.round(Number(n) || 0); return (n < 0 ? '-' : '') + 'Rp ' + Math.abs(n).toLocaleString('id-ID'); }
+function kasCompact(n) {
+  const a = Math.abs(n), s = n < 0 ? '-' : '';
+  if (a >= 1e9) return s + (a / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' M';
+  if (a >= 1e6) return s + (a / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
+  if (a >= 1e3) return s + (a / 1e3).toLocaleString('id-ID', { maximumFractionDigits: 0 }) + ' rb';
+  return s + a;
+}
+function kasParseNominal(s) { return Number(String(s || '').replace(/\D/g, '')) || 0; }
+function kasFmtNominal(el) {
+  const d = String(el.value || '').replace(/\D/g, '');
+  el.value = d ? Number(d).toLocaleString('id-ID') : '';
+}
+function kasCmp(a, b) {
+  return (a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0) ||
+    (String(a.dicatatPada) < String(b.dicatatPada) ? -1 : String(a.dicatatPada) > String(b.dicatatPada) ? 1 : 0) ||
+    (a.id < b.id ? -1 : 1);
+}
+function kasSigned(it) { return it.tipe === 'PEMASUKAN' ? it.nominal : -it.nominal; }
+function kasPeriodLabel() { return kasF.bulan ? KAS_BULAN[Number(kasF.bulan) - 1] + ' ' + kasF.tahun : 'Tahun ' + kasF.tahun; }
+function kasInPeriod(it) {
+  return it.tanggal.slice(0, 4) === kasF.tahun && (!kasF.bulan || it.tanggal.slice(5, 7) === kasF.bulan);
+}
+
+/* ---------- muat data & navigasi ---------- */
+function kasLoad(done) {
+  call('getKasData', [], d => {
+    kasState.jenis = d.jenis || [];
+    kasState.saldoAwal = Number(d.saldoAwal) || 0;
+    kasState.items = (d.items || []).filter(it => /^\d{4}-\d{2}-\d{2}$/.test(it.tanggal) && (it.tipe === 'PEMASUKAN' || it.tipe === 'PENGELUARAN'));
+    kasState.loaded = true;
+    if (done) done();
+  });
+}
+
+function kasInitSection(id) {
+  kasState.cur = id;
+  if (!kasF.tahun) kasF.tahun = String(new Date().getFullYear());
+  if (kasState.loaded) kasRenderCurrent();
+  kasLoad(kasRenderCurrent);
+}
+
+function kasRenderCurrent() {
+  kasRenderFilterBars();
+  if (kasState.cur === 'kas-dashboard') kasRenderDash();
+  else if (kasState.cur === 'kas-input') { kasPrepForm(); kasRenderBuku(); }
+  else if (kasState.cur === 'kas-jenis') kasRenderJenis();
+}
+
+function kasRenderFilterBars() {
+  const ys = new Set([String(new Date().getFullYear()), kasF.tahun]);
+  kasState.items.forEach(i => ys.add(i.tanggal.slice(0, 4)));
+  const yl = Array.from(ys).filter(Boolean).sort().reverse();
+  const html = `
+    <div class="field"><label>Tahun</label><select data-kf="tahun" onchange="kasOnFilter(this)">${yl.map(y => `<option value="${esc(y)}">${esc(y)}</option>`).join('')}</select></div>
+    <div class="field"><label>Bulan</label><select data-kf="bulan" onchange="kasOnFilter(this)"><option value="">Semua Bulan</option>${KAS_BULAN.map((b, i) => `<option value="${kasPad(i + 1)}">${b}</option>`).join('')}</select></div>`;
+  ['kasFilterBar1', 'kasFilterBar2'].forEach(id => { if ($(id)) $(id).innerHTML = html; });
+  kasSyncFilterUi();
+}
+function kasSyncFilterUi() {
+  document.querySelectorAll('[data-kf]').forEach(el => { el.value = kasF[el.dataset.kf] || ''; });
+}
+function kasOnFilter(el) {
+  kasF[el.dataset.kf] = el.value;
+  kasSyncFilterUi();
+  kasRenderCurrent();
+}
+
+/* ---------- perhitungan ---------- */
+function kasCalc() {
+  const start = kasF.tahun + '-' + (kasF.bulan || '01') + '-01';
+  const sorted = kasState.items.slice().sort(kasCmp);
+  let awal = kasState.saldoAwal;
+  sorted.forEach(it => { if (it.tanggal < start) awal += kasSigned(it); });
+  let saldo = awal, inT = 0, outT = 0;
+  const list = [];
+  sorted.forEach(it => {
+    if (!kasInPeriod(it)) return;
+    saldo += kasSigned(it);
+    if (it.tipe === 'PEMASUKAN') inT += it.nominal; else outT += it.nominal;
+    list.push(Object.assign({}, it, { saldo: saldo }));
+  });
+  return { awal: awal, inT: inT, outT: outT, akhir: saldo, list: list };
+}
+
+/* ---------- DASHBOARD & GRAFIK ---------- */
+function kasRenderDash() {
+  kasBindTips();
+  const c = kasCalc();
+  $('kasDashSub').textContent = 'Periode: ' + kasPeriodLabel() + ' · ' + c.list.length + ' transaksi';
+  $('kasKpiAwal').textContent = kasRp(c.awal);
+  $('kasKpiIn').textContent = kasRp(c.inT);
+  $('kasKpiOut').textContent = kasRp(c.outT);
+  $('kasKpiAkhir').textContent = kasRp(c.akhir);
+  $('kasKpiAkhir').classList.toggle('neg', c.akhir < 0);
+  const minSaldo = c.list.reduce((m, r) => Math.min(m, r.saldo), Infinity);
+  const warn = $('kasWarn');
+  if (c.akhir < 0) {
+    warn.textContent = '⚠️ Saldo kas akhir periode NEGATIF (' + kasRp(c.akhir) + '). Periksa kembali pencatatan pengeluaran atau saldo awal.';
+    warn.classList.remove('hidden');
+  } else if (minSaldo < 0) {
+    warn.textContent = '⚠️ Pada periode ini saldo kas sempat negatif (terendah ' + kasRp(minSaldo) + '). Periksa urutan tanggal pencatatan.';
+    warn.classList.remove('hidden');
+  } else warn.classList.add('hidden');
+
+  // deret waktu: per hari (bila satu bulan dipilih) atau per bulan (satu tahun)
+  const now = new Date(), ny = String(now.getFullYear()), nm = kasPad(now.getMonth() + 1);
+  let n, labels, last;
+  if (kasF.bulan) {
+    n = new Date(Number(kasF.tahun), Number(kasF.bulan), 0).getDate();
+    labels = Array.from({ length: n }, (_, i) => String(i + 1));
+    const cmp = kasF.tahun + kasF.bulan, curp = ny + nm;
+    last = cmp === curp ? now.getDate() - 1 : (cmp > curp ? -1 : n - 1);
+  } else {
+    n = 12;
+    labels = KAS_BULAN.map(b => b.slice(0, 3));
+    last = kasF.tahun === ny ? now.getMonth() : (kasF.tahun > ny ? -1 : 11);
+  }
+  const ins = new Array(n).fill(0), outs = new Array(n).fill(0);
+  c.list.forEach(it => {
+    const idx = kasF.bulan ? Number(it.tanggal.slice(8, 10)) - 1 : Number(it.tanggal.slice(5, 7)) - 1;
+    if (idx < 0 || idx >= n) return;
+    if (it.tipe === 'PEMASUKAN') ins[idx] += it.nominal; else outs[idx] += it.nominal;
+  });
+  const saldoSeries = [];
+  let run = c.awal;
+  for (let i = 0; i <= last; i++) { run += ins[i] - outs[i]; saldoSeries.push(run); }
+  const unit = kasF.bulan ? 'Hari' : 'Bulan';
+  const fullLabel = i => kasF.bulan ? (i + 1) + ' ' + KAS_BULAN[Number(kasF.bulan) - 1] + ' ' + kasF.tahun : KAS_BULAN[i] + ' ' + kasF.tahun;
+  $('kasChartATitle').textContent = 'Pemasukan vs Pengeluaran per ' + unit;
+  $('kasChartASub').textContent = kasPeriodLabel();
+  $('kasChartBTitle').textContent = 'Tren Saldo Kas per ' + unit;
+  $('kasChartBSub').textContent = 'Saldo akhir setiap ' + unit.toLowerCase() + ' · ' + kasPeriodLabel();
+  kasBarChart($('kasChartA'), labels, ins, outs, fullLabel);
+  kasLineChart($('kasChartB'), labels, saldoSeries, ins, outs, fullLabel);
+  $('kasCompInSub').textContent = kasPeriodLabel() + ' · total ' + kasRp(c.inT);
+  $('kasCompOutSub').textContent = kasPeriodLabel() + ' · total ' + kasRp(c.outT);
+  kasComp('PEMASUKAN', $('kasCompIn'), KAS_C_IN, c);
+  kasComp('PENGELUARAN', $('kasCompOut'), KAS_C_OUT, c);
+}
+
+function kasScale(min, max, ticks) {
+  if (max <= min) max = min + 1;
+  const raw = (max - min) / ticks, mag = Math.pow(10, Math.floor(Math.log10(raw))), nr = raw / mag;
+  const step = (nr <= 1 ? 1 : nr <= 2 ? 2 : nr <= 5 ? 5 : 10) * mag;
+  return { lo: Math.floor(min / step) * step, hi: Math.ceil(max / step) * step, step: step };
+}
+
+function kasAxis(M, W, H, sc, y, labels, n, pw) {
+  let s = '';
+  for (let v = sc.lo; v <= sc.hi + sc.step / 1000; v += sc.step) {
+    const yy = y(v).toFixed(1);
+    s += `<line x1="${M.l}" x2="${W - M.r}" y1="${yy}" y2="${yy}" stroke="${Math.abs(v) < sc.step / 1000 ? '#94a3b8' : '#e2e8f0'}" stroke-width="1"/>`;
+    s += `<text x="${M.l - 6}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end">${kasCompact(v)}</text>`;
+  }
+  const k = Math.max(1, Math.ceil(n / Math.floor(pw / 30)));
+  labels.forEach((lb, i) => {
+    if (i % k !== 0) return;
+    s += `<text x="${(M.l + (i + 0.5) * pw / n).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(lb)}</text>`;
+  });
+  return s;
+}
+
+function kasBarChart(el, labels, a, b, fullLabel) {
+  if (a.every(v => !v) && b.every(v => !v)) { el.innerHTML = '<div class="kas-empty">Belum ada transaksi pada periode ini.</div>'; return; }
+  const W = 720, H = 250, M = { l: 58, r: 10, t: 10, b: 26 }, pw = W - M.l - M.r, ph = H - M.t - M.b, n = labels.length;
+  const sc = kasScale(0, Math.max(1, ...a, ...b), 4);
+  const y = v => M.t + (sc.hi - v) / (sc.hi - sc.lo) * ph;
+  const gw = pw / n, bw = Math.max(2, Math.min(16, (gw - 4) / 2 - 1));
+  let s = kasAxis(M, W, H, sc, y, labels, n, pw);
+  const bar = (x, v, col) => {
+    if (!v) return '';
+    const yt = y(v), h = y(0) - yt, r = Math.min(3, bw / 2, h);
+    return `<path d="M${x.toFixed(1)},${(yt + h).toFixed(1)} L${x.toFixed(1)},${(yt + r).toFixed(1)} Q${x.toFixed(1)},${yt.toFixed(1)} ${(x + r).toFixed(1)},${yt.toFixed(1)} L${(x + bw - r).toFixed(1)},${yt.toFixed(1)} Q${(x + bw).toFixed(1)},${yt.toFixed(1)} ${(x + bw).toFixed(1)},${(yt + r).toFixed(1)} L${(x + bw).toFixed(1)},${(yt + h).toFixed(1)} Z" fill="${col}"/>`;
+  };
+  for (let i = 0; i < n; i++) {
+    const cx = M.l + (i + 0.5) * gw;
+    s += bar(cx - bw - 1, a[i], KAS_C_IN) + bar(cx + 1, b[i], KAS_C_OUT);
+    const tip = `<b>${esc(fullLabel(i))}</b><br>Pemasukan: ${kasRp(a[i])}<br>Pengeluaran: ${kasRp(b[i])}<br>Selisih: ${kasRp(a[i] - b[i])}`;
+    s += `<rect class="kas-hit" x="${(M.l + i * gw).toFixed(1)}" y="${M.t}" width="${gw.toFixed(1)}" height="${ph}" data-tip="${esc(tip)}"/>`;
+  }
+  el.innerHTML = `<svg class="kas-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik batang pemasukan dan pengeluaran">${s}</svg>`;
+}
+
+function kasLineChart(el, labels, vals, ins, outs, fullLabel) {
+  if (!vals.length || (ins.every(v => !v) && outs.every(v => !v) && vals.every(v => !v))) {
+    el.innerHTML = '<div class="kas-empty">Belum ada data saldo pada periode ini.</div>'; return;
+  }
+  const W = 720, H = 250, M = { l: 58, r: 10, t: 10, b: 26 }, pw = W - M.l - M.r, ph = H - M.t - M.b, n = labels.length;
+  const sc = kasScale(Math.min(0, ...vals), Math.max(0, ...vals), 4);
+  const y = v => M.t + (sc.hi - v) / (sc.hi - sc.lo) * ph;
+  const x = i => M.l + (i + 0.5) * pw / n;
+  let s = kasAxis(M, W, H, sc, y, labels, n, pw);
+  s += `<polyline fill="none" stroke="#0a2540" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${vals.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}"/>`;
+  if (n <= 12) vals.forEach((v, i) => { s += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="#0a2540" stroke="#fff" stroke-width="2"/>`; });
+  vals.forEach((v, i) => {
+    const tip = `<b>${esc(fullLabel(i))}</b><br>Saldo akhir: ${kasRp(v)}<br>Pemasukan: ${kasRp(ins[i])}<br>Pengeluaran: ${kasRp(outs[i])}`;
+    s += `<g class="kas-g"><rect class="kas-hit" x="${(M.l + i * pw / n).toFixed(1)}" y="${M.t}" width="${(pw / n).toFixed(1)}" height="${ph}" data-tip="${esc(tip)}"/><circle class="kas-dot" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="5" fill="#0a2540" stroke="#fff" stroke-width="2"/></g>`;
+  });
+  el.innerHTML = `<svg class="kas-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik garis tren saldo kas">${s}</svg>`;
+}
+
+function kasComp(tipe, el, color, c) {
+  const map = {};
+  c.list.forEach(it => { if (it.tipe === tipe) map[it.jenis] = (map[it.jenis] || 0) + it.nominal; });
+  const arr = Object.keys(map).map(k => ({ j: k, v: map[k] })).sort((p, q) => q.v - p.v);
+  const total = arr.reduce((t, r) => t + r.v, 0);
+  if (!total) { el.innerHTML = '<div class="kas-empty">Belum ada data pada periode ini.</div>'; return; }
+  el.innerHTML = arr.map(r => {
+    const pct = r.v / total * 100;
+    return `<div class="kas-comp-row" data-tip="${esc('<b>' + r.j + '</b><br>' + kasRp(r.v) + '<br>' + pct.toFixed(1).replace('.', ',') + '% dari total')}">
+      <span>${esc(r.j)}</span>
+      <div class="kas-comp-bar"><span style="width:${pct.toFixed(1)}%;background:${color};"></span></div>
+      <span class="kas-comp-val">${kasRp(r.v)} · ${pct.toFixed(1).replace('.', ',')}%</span></div>`;
+  }).join('');
+}
+
+function kasBindTips() {
+  if (kasTipsBound) return;
+  kasTipsBound = true;
+  const root = $('kas-dashboard'), tip = $('kasTip');
+  const show = e => {
+    const t = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (!t) { tip.classList.add('hidden'); return; }
+    tip.innerHTML = t.getAttribute('data-tip');
+    tip.classList.remove('hidden');
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let left = e.clientX + 14, top = e.clientY + 14;
+    if (left + w > window.innerWidth - 8) left = e.clientX - w - 14;
+    if (top + h > window.innerHeight - 8) top = e.clientY - h - 14;
+    tip.style.left = Math.max(4, left) + 'px';
+    tip.style.top = Math.max(4, top) + 'px';
+  };
+  root.addEventListener('mousemove', show);
+  root.addEventListener('click', show);
+  root.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+}
+
+/* ---------- FORM INPUT ---------- */
+function kasJenisAktif(tipe, keep) {
+  return kasState.jenis.filter(j => j.tipe === tipe && (j.aktif || (keep && j.jenis.toUpperCase() === String(keep).toUpperCase()))).map(j => j.jenis);
+}
+function kasSetTipe(t, keepJenis) {
+  kasState.tipe = t;
+  $('kasTabIn').className = t === 'PEMASUKAN' ? 'on-in' : '';
+  $('kasTabOut').className = t === 'PENGELUARAN' ? 'on-out' : '';
+  $('kasJenisLabel').textContent = 'Jenis ' + (t === 'PEMASUKAN' ? 'Pemasukan' : 'Pengeluaran') + ' *';
+  const prev = keepJenis || $('kasJenis').value;
+  const list = kasJenisAktif(t, keepJenis);
+  $('kasJenis').innerHTML = list.map(j => `<option value="${esc(j)}">${esc(j)}</option>`).join('') || '<option value="">(belum ada jenis)</option>';
+  if (prev && list.indexOf(prev) >= 0) $('kasJenis').value = prev;
+}
+function kasPrepForm() {
+  if (!$('kasTanggal').value) $('kasTanggal').value = kasToday();
+  kasSetTipe(kasState.tipe, $('kasEditId').value ? $('kasJenis').value : '');
+}
+function kasResetForm() {
+  $('kasEditId').value = '';
+  $('kasNominal').value = '';
+  $('kasUraian').value = '';
+  $('kasNoBukti').value = '';
+  $('kasKet').value = '';
+  $('btnKasSave').textContent = '💾 Simpan Transaksi';
+  kasSetTipe(kasState.tipe);
+}
+
+function kasSave() {
+  const id = $('kasEditId').value, tipe = kasState.tipe, tanggal = $('kasTanggal').value;
+  const jenis = $('kasJenis').value, nominal = kasParseNominal($('kasNominal').value), uraian = $('kasUraian').value.trim();
+  if (!tanggal) return msg('Tanggal transaksi wajib diisi.', 'error');
+  if (!jenis) return msg('Pilih jenis ' + tipe.toLowerCase() + ' terlebih dahulu (atau tambahkan di Kelola Jenis).', 'error');
+  if (!(nominal > 0)) return msg('Nominal harus lebih besar dari 0.', 'error');
+  if (!uraian) return msg('Uraian transaksi wajib diisi.', 'error');
+  if (tipe === 'PENGELUARAN') {
+    let s = kasState.saldoAwal;
+    kasState.items.forEach(it => { if (it.id !== id && it.tanggal <= tanggal) s += kasSigned(it); });
+    if (s - nominal < 0 && !confirm('Saldo kas per ' + tanggal + ' hanya ' + kasRp(s) + '. Pengeluaran ' + kasRp(nominal) + ' akan membuat saldo menjadi ' + kasRp(s - nominal) + '. Tetap simpan?')) return;
+  }
+  const btn = $('btnKasSave');
+  btn.disabled = true;
+  btn.textContent = 'Menyimpan...';
+  call('saveKasTransaksi', [{ id: id, tipe: tipe, tanggal: tanggal, jenis: jenis, nominal: nominal, uraian: uraian, noBukti: $('kasNoBukti').value, keterangan: $('kasKet').value }], res => {
+    btn.disabled = false;
+    msg(res.message || 'Transaksi kas tersimpan.', 'success');
+    // arahkan filter ke bulan transaksi yang baru disimpan agar langsung terlihat
+    if (tanggal.slice(0, 4) !== kasF.tahun) kasF.tahun = tanggal.slice(0, 4);
+    if (kasF.bulan && tanggal.slice(5, 7) !== kasF.bulan) kasF.bulan = tanggal.slice(5, 7);
+    kasResetForm();
+    kasLoad(kasRenderCurrent);
+  }, () => { btn.disabled = false; btn.textContent = id ? '💾 Simpan Perubahan' : '💾 Simpan Transaksi'; });
+}
+
+function kasEdit(id) {
+  const it = kasState.items.find(x => x.id === id);
+  if (!it) return;
+  kasSetTipe(it.tipe, it.jenis);
+  $('kasEditId').value = it.id;
+  $('kasTanggal').value = it.tanggal;
+  $('kasJenis').value = it.jenis;
+  $('kasNominal').value = it.nominal ? Number(it.nominal).toLocaleString('id-ID') : '';
+  $('kasUraian').value = it.uraian;
+  $('kasNoBukti').value = it.noBukti;
+  $('kasKet').value = it.keterangan;
+  $('btnKasSave').textContent = '💾 Simpan Perubahan';
+  $('kasTanggal').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function kasDelete(id) {
+  const it = kasState.items.find(x => x.id === id);
+  if (!it) return;
+  if (!confirm('Hapus transaksi ' + it.tipe.toLowerCase() + ' tanggal ' + it.tanggal + ' "' + it.uraian + '" sebesar ' + kasRp(it.nominal) + '?')) return;
+  call('deleteKasTransaksi', [id], res => {
+    msg(res.message || 'Transaksi dihapus.', 'success');
+    if ($('kasEditId').value === id) kasResetForm();
+    kasLoad(kasRenderCurrent);
+  });
+}
+
+/* ---------- BUKU KAS ---------- */
+function kasGetRows() {
+  const c = kasCalc();
+  const ft = $('kasFTipe') ? $('kasFTipe').value : '';
+  const fj = $('kasFJenis') ? $('kasFJenis').value : '';
+  const q = ($('kasFCari') ? $('kasFCari').value : '').trim().toLowerCase();
+  const rows = c.list.filter(r =>
+    (!ft || r.tipe === ft) && (!fj || r.jenis === fj) &&
+    (!q || (r.uraian + ' ' + r.noBukti + ' ' + r.keterangan).toLowerCase().indexOf(q) >= 0));
+  return { c: c, rows: rows, filtered: !!(ft || fj || q) };
+}
+
+function kasRenderBuku() {
+  // isi pilihan filter jenis (pertahankan pilihan terakhir)
+  const prev = $('kasFJenis').value;
+  const names = new Set();
+  kasState.jenis.forEach(j => names.add(j.jenis));
+  kasState.items.forEach(i => names.add(i.jenis));
+  $('kasFJenis').innerHTML = '<option value="">Semua Jenis</option>' + Array.from(names).sort().map(j => `<option value="${esc(j)}">${esc(j)}</option>`).join('');
+  $('kasFJenis').value = prev;
+
+  const g = kasGetRows(), c = g.c;
+  $('kasBukuSub').textContent = 'Periode ' + kasPeriodLabel() + ' · menampilkan ' + g.rows.length + ' dari ' + c.list.length + ' transaksi';
+  let html = `<tr><td colspan="8" style="background:#f1f5f9;font-weight:700;">SALDO AWAL PERIODE</td><td class="num-col" style="background:#f1f5f9;font-weight:700;">${kasNum(c.awal)}</td><td style="background:#f1f5f9;"></td></tr>`;
+  let tin = 0, tout = 0;
+  g.rows.forEach((r, i) => {
+    if (r.tipe === 'PEMASUKAN') tin += r.nominal; else tout += r.nominal;
+    html += `<tr>
+      <td style="text-align:center;">${i + 1}</td>
+      <td style="white-space:nowrap;">${esc(r.tanggal.split('-').reverse().join('/'))}</td>
+      <td><span class="kas-badge ${r.tipe === 'PEMASUKAN' ? 'in' : 'out'}">${r.tipe === 'PEMASUKAN' ? 'MASUK' : 'KELUAR'}</span></td>
+      <td>${esc(r.jenis)}</td>
+      <td>${esc(r.uraian)}${r.keterangan ? `<div class="muted">${esc(r.keterangan)}</div>` : ''}</td>
+      <td>${esc(r.noBukti)}</td>
+      <td class="num-col">${r.tipe === 'PEMASUKAN' ? kasNum(r.nominal) : ''}</td>
+      <td class="num-col">${r.tipe === 'PENGELUARAN' ? kasNum(r.nominal) : ''}</td>
+      <td class="num-col ${r.saldo < 0 ? 'kas-saldo-neg' : ''}">${kasNum(r.saldo)}</td>
+      <td style="white-space:nowrap;"><button type="button" class="secondary" style="padding:4px 8px;" onclick="kasEdit('${esc(r.id)}')" title="Ubah">✏️</button> <button type="button" class="danger-btn" onclick="kasDelete('${esc(r.id)}')" title="Hapus">🗑️</button></td>
+    </tr>`;
+  });
+  if (!g.rows.length) html += '<tr><td colspan="10" class="kas-empty">Belum ada transaksi pada periode / filter ini.</td></tr>';
+  $('kasRows').innerHTML = html;
+  $('kasFoot').innerHTML = `<tr style="font-weight:800;background:#f8fafc;"><td colspan="6" style="text-align:right;">JUMLAH${g.filtered ? ' (sesuai filter)' : ''}</td><td class="num-col">${kasNum(tin)}</td><td class="num-col">${kasNum(tout)}</td><td class="num-col ${c.akhir < 0 ? 'kas-saldo-neg' : ''}" title="Saldo akhir periode">${kasNum(c.akhir)}</td><td></td></tr>`;
+}
+
+/* ---------- KELOLA JENIS & SALDO AWAL ---------- */
+function kasRenderJenis() {
+  if (document.activeElement !== $('kasSaldoAwal')) {
+    $('kasSaldoAwal').value = kasState.saldoAwal ? Number(kasState.saldoAwal).toLocaleString('id-ID') : '';
+  }
+  const cnt = {};
+  kasState.items.forEach(i => { const k = i.tipe + '|' + i.jenis.toUpperCase(); cnt[k] = (cnt[k] || 0) + 1; });
+  [['PEMASUKAN', 'kasListIn'], ['PENGELUARAN', 'kasListOut']].forEach(([tipe, el]) => {
+    const list = kasState.jenis.filter(j => j.tipe === tipe);
+    $(el).innerHTML = list.map(j => `
+      <div class="kas-jenis-item">
+        <div><b>${esc(j.jenis)}</b> <span class="muted">· ${cnt[tipe + '|' + j.jenis.toUpperCase()] || 0} transaksi</span> ${j.aktif ? '' : '<span class="kas-badge off">NONAKTIF</span>'}</div>
+        <button type="button" class="secondary" style="padding:4px 10px;" data-t="${esc(tipe)}" data-j="${esc(j.jenis)}" data-a="${j.aktif ? '0' : '1'}" onclick="kasToggleJenis(this)">${j.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
+      </div>`).join('') || '<div class="kas-empty">Belum ada jenis.</div>';
+  });
+}
+function kasAddJenis(tipe) {
+  const inp = $(tipe === 'PEMASUKAN' ? 'kasNewIn' : 'kasNewOut');
+  const v = inp.value.trim();
+  if (!v) return msg('Nama jenis wajib diisi.', 'error');
+  call('saveKasJenis', [{ tipe: tipe, jenis: v }], res => {
+    msg(res.message, 'success');
+    inp.value = '';
+    kasLoad(kasRenderCurrent);
+  });
+}
+function kasToggleJenis(btn) {
+  const aktif = btn.dataset.a === '1';
+  if (!aktif && !confirm('Nonaktifkan jenis "' + btn.dataset.j + '"? Transaksi lama tetap tersimpan; jenis ini hanya tidak muncul lagi di form input.')) return;
+  call('setKasJenisAktif', [{ tipe: btn.dataset.t, jenis: btn.dataset.j, aktif: aktif }], res => {
+    msg(res.message, 'success');
+    kasLoad(kasRenderCurrent);
+  });
+}
+function kasSaveSaldoAwal() {
+  call('saveKasSaldoAwal', [kasParseNominal($('kasSaldoAwal').value)], res => {
+    msg(res.message, 'success');
+    kasLoad(kasRenderCurrent);
+  });
+}
+
+/* ---------- EXPORT & CETAK ---------- */
+function kasExportExcel() {
+  if (typeof XLSX === 'undefined') return msg('Pustaka Excel belum termuat. Periksa koneksi internet lalu coba lagi.', 'error');
+  const g = kasGetRows();
+  if (!g.rows.length) return msg('Tidak ada transaksi untuk diunduh pada periode / filter ini.', 'error');
+  const data = [['TANGGAL', 'TIPE', 'JENIS', 'URAIAN', 'NO BUKTI', 'KETERANGAN', 'PEMASUKAN', 'PENGELUARAN', 'SALDO']];
+  data.push(['', '', '', 'SALDO AWAL PERIODE', '', '', '', '', g.c.awal]);
+  g.rows.forEach(r => data.push([r.tanggal, r.tipe, r.jenis, r.uraian, r.noBukti, r.keterangan,
+    r.tipe === 'PEMASUKAN' ? r.nominal : '', r.tipe === 'PENGELUARAN' ? r.nominal : '', r.saldo]));
+  const rekap = {};
+  g.rows.forEach(r => { const k = r.tipe + '|' + r.jenis; rekap[k] = (rekap[k] || 0) + r.nominal; });
+  const data2 = [['TIPE', 'JENIS', 'TOTAL']].concat(Object.keys(rekap).sort().map(k => [k.split('|')[0], k.split('|')[1], rekap[k]]));
+  const ws = XLSX.utils.aoa_to_sheet(data), ws2 = XLSX.utils.aoa_to_sheet(data2);
+  ws['!cols'] = [{ wch: 12 }, { wch: 13 }, { wch: 16 }, { wch: 42 }, { wch: 16 }, { wch: 28 }, { wch: 15 }, { wch: 15 }, { wch: 15 }];
+  ws2['!cols'] = [{ wch: 14 }, { wch: 18 }, { wch: 16 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Buku Kas');
+  XLSX.utils.book_append_sheet(wb, ws2, 'Rekap Jenis');
+  XLSX.writeFile(wb, 'Kas_Sikeu_' + kasF.tahun + (kasF.bulan ? '-' + kasF.bulan : '') + '.xlsx');
+}
+
+function kasPrint() {
+  const g = kasGetRows(), c = g.c;
+  if (!g.rows.length) return msg('Tidak ada transaksi pada periode / filter ini untuk dicetak.', 'error');
+  const ksk = (typeof pajakPejabatCache !== 'undefined' && pajakPejabatCache && pajakPejabatCache.KASIKEU) || {
+    jabatanResmi: 'PS KASIKEU', nama: 'I KOMANG TRI ARNADA, S.H.', pangkat: 'AJUN INSPEKTUR POLISI SATU', nrp: '83100522'
+  };
+  const per = kasPeriodLabel().toUpperCase();
+  let tin = 0, tout = 0;
+  const body = g.rows.map((r, i) => {
+    if (r.tipe === 'PEMASUKAN') tin += r.nominal; else tout += r.nominal;
+    return `<tr><td style="text-align:center;">${i + 1}</td><td style="text-align:center;">${esc(r.tanggal.split('-').reverse().join('/'))}</td><td>${esc(r.jenis)}</td><td>${esc(r.uraian)}</td><td>${esc(r.noBukti)}</td><td class="num">${r.tipe === 'PEMASUKAN' ? kasNum(r.nominal) : ''}</td><td class="num">${r.tipe === 'PENGELUARAN' ? kasNum(r.nominal) : ''}</td><td class="num">${kasNum(r.saldo)}</td></tr>`;
+  }).join('');
+  const w = window.open('', '_blank', 'width=1120,height=800');
+  if (!w) return msg('Pop-up cetak diblokir browser. Izinkan pop-up lalu klik Cetak kembali.', 'error');
+  w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Laporan Kas Sikeu ${esc(per)}</title>
+<style>
+@page { size: A4 landscape; margin: 10mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; color: #000; margin: 0; }
+.kop { text-align: center; font-weight: bold; line-height: 1.3; border-bottom: 1.5px solid #000; padding-bottom: 4px; margin-bottom: 8px; }
+.judul { text-align: center; font-weight: bold; font-size: 11.5pt; margin-bottom: 8px; text-transform: uppercase; }
+.ringkas { width: auto; margin: 0 0 10px; border-collapse: collapse; }
+.ringkas td { border: 0; padding: 1px 12px 1px 0; }
+table.t { width: 100%; border-collapse: collapse; }
+table.t th, table.t td { border: 1px solid #000; padding: 4px 5px; vertical-align: top; }
+table.t th { background: #e2e8f0; text-align: center; }
+.num { text-align: right; white-space: nowrap; }
+tr.tot td { font-weight: bold; background: #f1f5f9; }
+.ttd { margin-top: 22px; width: 300px; margin-left: auto; text-align: center; page-break-inside: avoid; }
+</style></head><body>
+<div class="kop">POLRES TABANAN<br>SI KEUANGAN</div>
+<div class="judul">Laporan Kas Sikeu — ${esc(per)}</div>
+<table class="ringkas">
+<tr><td>Saldo awal periode</td><td>: Rp ${kasNum(c.awal)}</td></tr>
+<tr><td>Total pemasukan</td><td>: Rp ${kasNum(c.inT)}</td></tr>
+<tr><td>Total pengeluaran</td><td>: Rp ${kasNum(c.outT)}</td></tr>
+<tr><td><b>Saldo akhir periode</b></td><td>: <b>Rp ${kasNum(c.akhir)}</b></td></tr>
+</table>
+<table class="t"><thead><tr><th style="width:30px;">NO</th><th style="width:70px;">TANGGAL</th><th>JENIS</th><th>URAIAN</th><th>NO. BUKTI</th><th>PEMASUKAN</th><th>PENGELUARAN</th><th>SALDO</th></tr></thead>
+<tbody><tr class="tot"><td colspan="7" style="text-align:right;">SALDO AWAL PERIODE</td><td class="num">${kasNum(c.awal)}</td></tr>${body}
+<tr class="tot"><td colspan="5" style="text-align:right;">JUMLAH</td><td class="num">${kasNum(tin)}</td><td class="num">${kasNum(tout)}</td><td class="num">${kasNum(c.akhir)}</td></tr></tbody></table>
+<div class="ttd"><div>Tabanan, ${esc(kasToday().split('-').reverse().join('-'))}</div><div>${esc(ksk.jabatanResmi || 'PS KASIKEU')}</div><div style="height:56px;"></div>
+<div style="font-weight:bold;text-decoration:underline;">${esc(ksk.nama || '')}</div><div>${esc((ksk.pangkat || '') + (ksk.nrp ? ' NRP ' + ksk.nrp : ''))}</div></div>
+<script>window.onload = function() { setTimeout(function() { window.print(); }, 250); };<\/script>
+</body></html>`);
+  w.document.close();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
