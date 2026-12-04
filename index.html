@@ -2728,7 +2728,7 @@
               </div>
 
               <div id="suratBoxOtomatis" class="muted" style="font-size:11.5px;">
-                Nominal dihitung otomatis dari snapshot tunkin bulan ini (POLRI Umum, POLRI Tipikor, PPPK).
+                Pencairan dihitung otomatis dari snapshot tunkin bulan ini (POLRI Umum, POLRI Tipikor, PPPK). Penarikan tunai = seluruh potongan personil (termasuk PNS), sama dengan File Bayar Tunkin.
               </div>
 
               <div id="suratBoxManual" class="hidden">
@@ -2746,7 +2746,7 @@
 
               <div id="suratBoxTarik">
                 <label for="suratTarikTunai">Penarikan Tunai (Rp)</label>
-                <input id="suratTarikTunai" type="text" inputmode="numeric" placeholder="Kosong = otomatis dari total potongan" oninput="formatInputRupiahSurat(this)">
+                <input id="suratTarikTunai" type="text" inputmode="numeric" placeholder="Kosong = otomatis dari total potongan seluruh personil" oninput="formatInputRupiahSurat(this)">
               </div>
 
               <div id="suratInfoSusulan" class="surat-info hidden">
@@ -2833,7 +2833,7 @@
             <div id="suratStaleHint" class="surat-stale hidden">Isian berubah. Klik <strong>Buat / Perbarui Pratinjau Surat</strong> agar surat sesuai sebelum disimpan.</div>
 
             <table class="surat-sum-table" id="suratSumTable"></table>
-            <div class="muted" style="font-size:11px;">Catatan: Perhitungan otomatis hanya mencakup POLRI Umum, Tipikor &amp; PPPK (PNS dibayar langsung via SPAN). Nama file hasil: &quot;&lt;nomor urut&gt;_SURAT PENCAIRAN TUNKIN [SUSULAN] &lt;BULAN&gt; &lt;TAHUN&gt; BNI&quot;.</div>
+            <div class="muted" style="font-size:11px;">Catatan: Pencairan otomatis hanya mencakup POLRI Umum, Tipikor &amp; PPPK (PNS dibayar langsung via SPAN); penarikan tunai mencakup potongan seluruh personil termasuk PNS. Nama file hasil: &quot;&lt;nomor urut&gt;_SURAT PENCAIRAN TUNKIN [SUSULAN] &lt;BULAN&gt; &lt;TAHUN&gt; BNI&quot;.</div>
             <div id="suratWarnBox" class="notice hidden" style="margin:0;background:#fffbeb;border-left-color:#f59e0b;color:#92400e;font-size:12px;"></div>
           </div>
         </div>
@@ -2843,6 +2843,144 @@
         <button type="button" class="secondary" onclick="batalSuratTunkin()">Batal</button>
         <button type="button" class="secondary" id="btnSuratPrint" onclick="cetakPreviewSurat()" disabled>🖨️ Cetak</button>
         <button type="button" class="success-btn" id="btnSuratApprove" onclick="setujuiSuratTunkin()" disabled>✔ Data Benar — Simpan Surat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP PRATINJAU FILE BAYAR TUNKIN & SURAT BANK BNI (4 SHEET) -->
+  <div id="bayarModal" class="modal-backdrop hidden">
+    <div class="modal-box surat-modal-box">
+      <div class="modal-head">
+        <strong>🏦 File Bayar Tunkin &amp; Surat Bank BNI (4 Sheet) — <span id="byrJudulPeriode">-</span></strong>
+        <button type="button" onclick="batalBayarTunkin()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;" aria-label="Tutup">✕</button>
+      </div>
+      <div class="surat-modal-body">
+        <div id="byrErr" class="notice error hidden"></div>
+        <div id="byrErrActions" class="actions hidden" style="margin-bottom:10px;">
+          <button type="button" class="primary" onclick="generateBayarPreview()">↻ Coba Lagi</button>
+        </div>
+        <div id="byrBusy" class="surat-busy hidden">Menyusun file bayar tunkin...</div>
+        <div id="byrContent" class="surat-prev-grid">
+          <div>
+            <iframe id="byrFrame" class="surat-prev-frame" title="Pratinjau File Bayar Tunkin"></iframe>
+            <div id="byrNoPdf" class="notice hidden" style="margin:8px 0 0;"></div>
+            <div style="margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;">
+              <a id="byrPdfTab" href="#" target="_blank" rel="noopener" class="hidden" style="font-size:12px;">↗ Buka PDF di tab baru (bila pratinjau kosong di HP / Safari)</a>
+            </div>
+          </div>
+
+          <div class="surat-prev-side" oninput="bayarTandaiBerubah()" onchange="bayarTandaiBerubah()">
+            <!-- 1. Data pencairan & tarik tunai (otomatis, sama dengan Surat Pencairan Tunkin) -->
+            <div class="surat-box-card">
+              <div class="surat-box-title">1. Jumlah Pencairan &amp; Tarik Tunai (Otomatis)</div>
+              <div class="surat-info" style="background:#e8f0fe;border-color:#93b4f0;color:#0a2540;">
+                <strong>Sheet1 (daftar bayar):</strong> POLRI Umum, POLRI Tipikor &amp; PPPK.<br>
+                <strong>Sheet2-4 (potongan &amp; tarik tunai):</strong> seluruh potongan personil — POLRI, Tipikor, PNS &amp; PPPK.<br>
+                Angka diambil dari data yang sama dengan Surat Pencairan Tunkin.
+              </div>
+              <table class="surat-sum-table" id="byrSumTable"></table>
+              <div id="byrCekBox" class="hidden" style="font-size:11.5px;padding:7px 9px;border-radius:6px;line-height:1.4;"></div>
+            </div>
+
+            <!-- 2. Nomor & tanggal surat potongan -->
+            <div class="surat-box-card">
+              <div class="surat-box-title">2. Nomor &amp; Tanggal Surat Potongan BNI</div>
+              <div class="surat-mini-grid">
+                <div>
+                  <label for="byrNomorUrut">Nomor Urut</label>
+                  <input id="byrNomorUrut" type="text" placeholder="mis. 12" oninput="syncNomorBayar()" onkeydown="if(event.key==='Enter')generateBayarPreview()">
+                </div>
+                <div>
+                  <label for="byrNomorSurat">Nomor Surat Lengkap</label>
+                  <input id="byrNomorSurat" type="text" placeholder="B/12/XI/KEU/2026">
+                </div>
+              </div>
+              <div class="surat-mini-grid">
+                <div>
+                  <label for="byrTanggalIso">Pilih Tanggal Surat</label>
+                  <input id="byrTanggalIso" type="date" onchange="onChangeTanggalBayarIso()">
+                </div>
+                <div>
+                  <label for="byrTanggalText">Teks Tanggal (Kanan Atas)</label>
+                  <input id="byrTanggalText" type="text" placeholder="Tabanan, 25 November 2026">
+                </div>
+              </div>
+              <div class="surat-mini-grid">
+                <div>
+                  <label for="byrBulanSurat">Bulan Surat (nomor &amp; tanggal)</label>
+                  <input id="byrBulanSurat" type="month" onchange="onChangeBulanBayar()">
+                </div>
+                <div>
+                  <label>Nomor Terpasang</label>
+                  <div style="font-size:11.5px;font-weight:700;color:var(--sakti-navy);padding-top:6px;" id="byrNomorFull">-</div>
+                </div>
+              </div>
+              <div class="muted" style="font-size:11px;">Tanggal dikosongkan = ditulis tangan setelah dicetak (seperti surat asli).</div>
+            </div>
+
+            <!-- 3. Pejabat penanda tangan -->
+            <div class="surat-box-card">
+              <div class="surat-box-title">3. Pejabat Yang Melakukan Pemotongan</div>
+              <div>
+                <label for="byrPemotongKode">Pilih dari Master Pejabat</label>
+                <select id="byrPemotongKode" onchange="onChangePejabatBayar('pemotong')"></select>
+              </div>
+              <div class="surat-mini-grid">
+                <div>
+                  <label for="byrPemotongNama">Nama</label>
+                  <input id="byrPemotongNama" type="text" placeholder="Nama lengkap & gelar">
+                </div>
+                <div>
+                  <label for="byrPemotongPangkat">Pangkat</label>
+                  <input id="byrPemotongPangkat" type="text" placeholder="BRIGPOL">
+                </div>
+              </div>
+              <div>
+                <label for="byrPemotongNrp">NRP / NIP</label>
+                <input id="byrPemotongNrp" type="text" placeholder="97050430">
+              </div>
+            </div>
+
+            <div class="surat-box-card">
+              <div class="surat-box-title">4. Mengetahui</div>
+              <div>
+                <label for="byrMengetahuiKode">Pilih dari Master Pejabat</label>
+                <select id="byrMengetahuiKode" onchange="onChangePejabatBayar('mengetahui')"></select>
+              </div>
+              <div class="surat-mini-grid">
+                <div>
+                  <label for="byrMengetahuiJabatan">Jabatan</label>
+                  <input id="byrMengetahuiJabatan" type="text" placeholder="PS KASIKEU">
+                </div>
+                <div>
+                  <label for="byrMengetahuiNama">Nama</label>
+                  <input id="byrMengetahuiNama" type="text" placeholder="Nama lengkap & gelar">
+                </div>
+              </div>
+              <div class="surat-mini-grid">
+                <div>
+                  <label for="byrMengetahuiPangkat">Pangkat</label>
+                  <input id="byrMengetahuiPangkat" type="text" placeholder="AIPTU">
+                </div>
+                <div>
+                  <label for="byrMengetahuiNrp">NRP / NIP</label>
+                  <input id="byrMengetahuiNrp" type="text" placeholder="83100522">
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="primary" style="width:100%;font-weight:700;" onclick="generateBayarPreview()">🔄 Buat / Perbarui Pratinjau</button>
+            <div id="byrStaleHint" class="surat-stale hidden">Isian berubah. Klik <strong>Buat / Perbarui Pratinjau</strong> agar file sesuai sebelum disimpan.</div>
+            <div class="muted" style="font-size:11px;">File hasil bernama &quot;2 BAYAR TUNKIN &lt;BULAN&gt; &lt;TAHUN&gt;&quot; (Sheet1 daftar bayar, Sheet2 daftar potongan, Sheet3 surat potongan ke BNI, Sheet4 surat kuasa). Draf dihapus otomatis bila dibatalkan.</div>
+            <div id="byrWarnBox" class="notice hidden" style="margin:0;background:#fffbeb;border-left-color:#f59e0b;color:#92400e;font-size:12px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions" style="padding:12px 16px;margin:0;border-top:1px solid var(--sakti-border);justify-content:flex-end;">
+        <a id="byrDraftLink" href="#" target="_blank" rel="noopener" class="hidden" style="align-self:center;margin-right:auto;font-size:12px;">Buka Draf di Sheets</a>
+        <button type="button" class="secondary" onclick="batalBayarTunkin()">Batal</button>
+        <button type="button" class="secondary" id="btnByrPrint" onclick="cetakBayarTunkin()" disabled>🖨️ Cetak</button>
+        <button type="button" class="success-btn" id="btnByrApprove" onclick="setujuiBayarTunkin()" disabled>✔ Data Benar — Simpan File</button>
       </div>
     </div>
   </div>
@@ -3546,7 +3684,7 @@ function setAdminUi(show) {
   });
   if (!show) {
     if (typeof kasReset === 'function') kasReset();
-    ['petikanGajiPanel', 'importMonitoringPanel', 'suratPreviewModal'].forEach(id => {
+    ['petikanGajiPanel', 'importMonitoringPanel', 'suratPreviewModal', 'bayarModal'].forEach(id => {
       if ($(id)) $(id).classList.add('hidden');
     });
   }
@@ -4954,6 +5092,7 @@ function suratStateKosong() {
     nomorSurat: '',
     nomorUrut: '',
     totalBayar: 0,
+    totalPotongan: 0,
     blobUrl: '',
     draftUrl: '',
     loading: false,
@@ -5050,7 +5189,7 @@ function tampilkanBagianSurat() {
   $('suratInfoSusulan').classList.toggle('hidden', !susulan);
 
   $('suratLblNominalManual').textContent = susulan ? 'Nominal Susulan (Rp) *' : 'Nominal Pencairan (Rp) *';
-  $('suratTarikTunai').placeholder = manual ? 'Kosong / 0 = tanpa penarikan tunai' : 'Kosong = otomatis dari total potongan';
+  $('suratTarikTunai').placeholder = manual ? 'Kosong / 0 = tanpa penarikan tunai' : 'Kosong = otomatis dari total potongan seluruh personil';
 
   const badge = $('suratBadgeJenis');
   badge.className = 'surat-badge ' + (susulan ? 'susulan' : 'rutin');
@@ -5287,6 +5426,12 @@ function suratRingkasanHtml(r) {
         `<tr><td>${esc(j)} (${(pj[j] && pj[j].jumlah) || 0} org)</td><td>Rp ${formatMoney((pj[j] && pj[j].nominal) || 0)}</td></tr>`).join('')
     : `<tr><td>Pencairan ${susulan ? 'Susulan ' : ''}(input manual)</td><td>Rp ${formatMoney(r.totalBayar)}</td></tr>`;
   const jmlLabel = r.jumlahPersonel > 0 ? ` (${r.jumlahPersonel} org)` : '';
+  const pp = r.potonganPerJenis || {};
+  const jenisPot = ['POLRI UMUM', 'POLRI TIPIKOR', 'PNS', 'PPPK'].filter(j => pp[j] && pp[j].total > 0);
+  const sumPot = jenisPot.reduce((t, j) => t + pp[j].total, 0);
+  const rincianPot = (r.sumberNominal === 'OTOMATIS' && !r.tanpaTarikTunai && sumPot === r.totalPotongan)
+    ? jenisPot.map(j => `<tr><td>&nbsp;&nbsp;↳ Potongan ${esc(j)} (${pp[j].jumlah} org)</td><td>Rp ${formatMoney(pp[j].total)}</td></tr>`).join('')
+    : '';
 
   return `<tr><td>Jenis Surat</td><td>${susulan ? 'TUNKIN SUSULAN' : 'TUNKIN RUTIN'}</td></tr>` +
     `<tr><td>Bulan Tunkin</td><td>${esc(r.bulanTahun)}</td></tr>` +
@@ -5297,7 +5442,7 @@ function suratRingkasanHtml(r) {
     `<tr class="tot"><td>Jumlah Pencairan${jmlLabel}</td><td>Rp ${formatMoney(r.totalBayar)}</td></tr>` +
     (r.tanpaTarikTunai
       ? `<tr><td>Penarikan Tunai</td><td>— tidak ada</td></tr>`
-      : `<tr><td>Penarikan Tunai</td><td>Rp ${formatMoney(r.totalPotongan)}</td></tr>`) +
+      : `<tr><td>Penarikan Tunai</td><td>Rp ${formatMoney(r.totalPotongan)}</td></tr>` + rincianPot) +
     `<tr><td colspan="2" style="text-align:left;font-family:inherit;font-weight:600;">Terbilang: ${esc(r.terbilang)}</td></tr>` +
     `<tr><td colspan="2" style="text-align:left;font-family:inherit;">Penanda Tangan: <strong>${esc(ttd.jabatan || '-')}</strong> — ${esc(ttd.nama || '-')}</td></tr>`;
 }
@@ -5321,6 +5466,7 @@ function generateSuratPreview() {
       suratState.nomorSurat = r.nomorSurat;
       suratState.nomorUrut = r.nomorUrut;
       suratState.totalBayar = r.totalBayar;
+      suratState.totalPotongan = r.totalPotongan;
       suratState.draftUrl = r.draftUrl;
 
       if ($('suratNomorUrut')) $('suratNomorUrut').value = r.nomorUrut || '';
@@ -5404,6 +5550,8 @@ document.addEventListener('keydown', ev => {
     tutupPilihSurat();
   } else if ($('suratPreviewModal') && !$('suratPreviewModal').classList.contains('hidden')) {
     batalSuratTunkin();
+  } else if ($('bayarModal') && !$('bayarModal').classList.contains('hidden')) {
+    batalBayarTunkin();
   }
 });
 
@@ -5432,7 +5580,8 @@ function setujuiSuratTunkin() {
       nomorSurat: payload.nomorSurat || suratState.nomorSurat || '',
       perihal: payload.perihal,
       pejabatNama: payload.pejabatNama,
-      totalBayar: suratState.totalBayar
+      totalBayar: suratState.totalBayar,
+      totalPotongan: suratState.totalPotongan
     }, authToken])
     .then(r => {
       btn.textContent = '✔ Data Benar — Simpan Surat';
@@ -5464,17 +5613,384 @@ function batalSuratTunkin() {
   if (id) runGasApi('batalkanDrafSuratPencairanTunkin', [id, authToken]).catch(() => {});
 }
 
+/* ===================== FILE BAYAR TUNKIN & SURAT BANK BNI (4 SHEET): PRATINJAU -> CETAK -> SIMPAN ===================== */
+/*
+ * Alur sama seperti surat lain: tombol membuka jendela -> data & pejabat dimuat -> pratinjau PDF otomatis dibuat
+ * dari draf Sheets -> Cetak -> "Data Benar — Simpan File" (draf diberi nama final, nomor urut dinaikkan).
+ * Batal / tutup jendela = draf dihapus dari Drive.
+ * Sheet1 = daftar bayar POLRI Umum, Tipikor & PPPK. Sheet2-4 = potongan seluruh personil (termasuk PNS).
+ * Jumlah pencairan & tarik tunai sama dengan Surat Pencairan Tunkin (satu sumber data di Code.gs).
+ */
+
+function bayarStateKosong() {
+  return { draftId: '', draftUrl: '', blobUrl: '', nomorUrut: '', nomorSurat: '', totalBayar: 0, totalPotongan: 0, loading: false, formMeta: null };
+}
+
+let bayarState = bayarStateKosong();
+let bayarTimer = null;
+
+function bayarRevokeBlob() {
+  if (bayarState.blobUrl) { try { URL.revokeObjectURL(bayarState.blobUrl); } catch (e) {} }
+  bayarState.blobUrl = '';
+}
+
+function bayarStopTimer() {
+  if (bayarTimer) { clearInterval(bayarTimer); bayarTimer = null; }
+}
+
+function setBayarBusy(busy, text) {
+  bayarStopTimer();
+  const base = text || 'Menyusun file bayar tunkin...';
+  $('byrBusy').textContent = base;
+  $('byrBusy').classList.toggle('hidden', !busy);
+  if (busy) {
+    $('byrContent').classList.add('hidden');
+    $('byrErr').classList.add('hidden');
+    $('byrErrActions').classList.add('hidden');
+    const t0 = Date.now();
+    bayarTimer = setInterval(() => {
+      $('byrBusy').textContent = base + ' (' + Math.round((Date.now() - t0) / 1000) + ' detik)';
+    }, 1000);
+  }
+  $('btnByrApprove').disabled = true;
+  $('btnByrPrint').disabled = true;
+}
+
+function bayarTampilkanError(err) {
+  setBayarBusy(false);
+  $('byrContent').classList.remove('hidden');
+  $('byrErr').textContent = err && err.message ? err.message : String(err);
+  $('byrErr').classList.remove('hidden');
+  $('byrErrActions').classList.remove('hidden');
+}
+
+function bayarTampilkanPetunjuk(html) {
+  bayarRevokeBlob();
+  $('byrFrame').removeAttribute('src');
+  $('byrFrame').classList.add('hidden');
+  $('byrPdfTab').classList.add('hidden');
+  $('byrNoPdf').innerHTML = html;
+  $('byrNoPdf').classList.toggle('hidden', !html);
+}
+
+// Setelah isian diubah, pratinjau lama tidak boleh disimpan: tombol simpan dikunci sampai pratinjau diperbarui.
+function bayarTandaiBerubah() {
+  if (!bayarState.draftId || bayarState.loading) return;
+  $('btnByrApprove').disabled = true;
+  $('byrStaleHint').classList.remove('hidden');
+}
+
+function bayarBulanSuratYm() {
+  const iso = ($('byrTanggalIso')?.value || '').trim().match(/^(\d{4}-\d{2})-\d{2}$/);
+  if (iso) return iso[1];
+  const b = ($('byrBulanSurat')?.value || '').trim();
+  if (/^\d{4}-\d{2}$/.test(b)) return b;
+  return ($('periodDash')?.value || '').trim();
+}
+
+function syncNomorBayar() {
+  const p = suratYmParts(bayarBulanSuratYm());
+  if (!p) return;
+  const urut = ($('byrNomorUrut')?.value || '').trim().replace(/\D/g, '') || '12';
+  const full = 'B/' + urut + '/' + p.romawi + '/KEU/' + p.year;
+  $('byrNomorSurat').value = full;
+  $('byrNomorFull').textContent = full;
+}
+
+function onChangeTanggalBayarIso() {
+  const m = ($('byrTanggalIso')?.value || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) $('byrTanggalText').value = 'Tabanan, ' + Number(m[3]) + ' ' + (SURAT_BULAN_TITLE[Number(m[2]) - 1] || '') + ' ' + m[1];
+  syncNomorBayar();
+}
+
+function onChangeBulanBayar() {
+  const p = suratYmParts(($('byrBulanSurat')?.value || '').trim());
+  if (p && !($('byrTanggalIso')?.value || '').trim()) {
+    $('byrTanggalText').value = 'Tabanan,          ' + p.bulan + ' ' + p.year;
+  }
+  syncNomorBayar();
+}
+
+// awalan: 'pemotong' | 'mengetahui'
+function onChangePejabatBayar(awalan) {
+  const cap = awalan === 'pemotong' ? 'Pemotong' : 'Mengetahui';
+  const kode = ($('byr' + cap + 'Kode')?.value || '').toUpperCase();
+  const map = (bayarState.formMeta && bayarState.formMeta.pejabatMap) || {};
+  const pej = map[kode] || {};
+  if ($('byr' + cap + 'Nama')) $('byr' + cap + 'Nama').value = pej.nama || '';
+  if ($('byr' + cap + 'Pangkat')) $('byr' + cap + 'Pangkat').value = pej.pangkat || '';
+  if ($('byr' + cap + 'Nrp')) $('byr' + cap + 'Nrp').value = pej.nrp || '';
+  if (awalan === 'mengetahui' && $('byrMengetahuiJabatan')) $('byrMengetahuiJabatan').value = pej.jabatan || '';
+}
+
+function bayarIsiPilihanPejabat(meta) {
+  const list = Array.isArray(meta.pejabatList) ? meta.pejabatList : [];
+  const opsi = list.map(p =>
+    `<option value="${esc(p.kode)}">${esc(p.kode)}${p.nama ? ' — ' + esc(p.nama) : ''}</option>`).join('');
+  ['Pemotong', 'Mengetahui'].forEach(cap => { if ($('byr' + cap + 'Kode')) $('byr' + cap + 'Kode').innerHTML = opsi; });
+  const map = meta.pejabatMap || {};
+  $('byrPemotongKode').value = map['PEMOTONG'] ? 'PEMOTONG' : (list[0] ? list[0].kode : '');
+  $('byrMengetahuiKode').value = map['KASIKEU'] ? 'KASIKEU' : (list[0] ? list[0].kode : '');
+  onChangePejabatBayar('pemotong');
+  onChangePejabatBayar('mengetahui');
+}
+
+const BAYAR_JENIS_URUT = ['POLRI UMUM', 'POLRI TIPIKOR', 'PNS', 'PPPK'];
+
+// Tabel ringkasan: daftar bayar (3 jenis) lalu potongan (4 jenis). r = hasil pratinjau ATAU ringkasan awal.
+function bayarRingkasanHtml(r) {
+  const pj = r.perJenis || {};
+  const pp = r.potonganPerJenis || {};
+  const bayar = ['POLRI UMUM', 'POLRI TIPIKOR', 'PPPK'].map(j =>
+    `<tr><td>${esc(j)} (${(pj[j] && pj[j].jumlah) || 0} org)</td><td>Rp ${formatMoney((pj[j] && pj[j].nominal) || 0)}</td></tr>`).join('');
+  const pot = BAYAR_JENIS_URUT.filter(j => pp[j] && pp[j].total > 0).map(j =>
+    `<tr><td>Potongan ${esc(j)} (${pp[j].jumlah} org)</td><td>Rp ${formatMoney(pp[j].total)}</td></tr>`).join('');
+  return `<tr><td colspan="2" style="text-align:left;font-family:inherit;font-weight:700;background:#f1f5f9;">Sheet1 — Daftar Bayar Tunkin</td></tr>` +
+    bayar +
+    `<tr class="tot"><td>Jumlah Pencairan (${r.jumlahBayar || 0} org)</td><td>Rp ${formatMoney(r.totalBayar || 0)}</td></tr>` +
+    `<tr><td colspan="2" style="text-align:left;font-family:inherit;font-weight:700;background:#f1f5f9;">Sheet2-4 — Potongan Seluruh Personil</td></tr>` +
+    (pot || `<tr><td>Tidak ada potongan</td><td>Rp 0</td></tr>`) +
+    `<tr class="tot"><td>Tarik Tunai (${r.jumlahPotongan || 0} org)</td><td>Rp ${formatMoney(r.totalPotongan || 0)}</td></tr>`;
+}
+
+// Kotak pemeriksaan kesamaan dengan Surat Pencairan Tunkin rutin terakhir yang disimpan.
+function bayarTampilkanCek(r) {
+  const box = $('byrCekBox');
+  const b = r.banding || {};
+  box.classList.remove('hidden');
+  if (!b.ada) {
+    box.style.cssText = 'font-size:11.5px;padding:7px 9px;border-radius:6px;line-height:1.4;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;';
+    box.innerHTML = 'Surat Pencairan Tunkin rutin periode ini belum disimpan. File ini memakai data permintaan tunkin otomatis, sehingga <strong>sama</strong> dengan surat yang dibuat dari snapshot.';
+  } else if (b.sama) {
+    box.style.cssText = 'font-size:11.5px;padding:7px 9px;border-radius:6px;line-height:1.4;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;';
+    box.innerHTML = '✔ <strong>Sama</strong> dengan Surat Pencairan Tunkin ' + esc(b.nomor || '') + ': pencairan Rp ' + formatMoney(b.bayar) + ', tarik tunai Rp ' + formatMoney(b.tarik) + '.';
+  } else {
+    box.style.cssText = 'font-size:11.5px;padding:7px 9px;border-radius:6px;line-height:1.4;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;';
+    box.innerHTML = '⚠ <strong>Berbeda</strong> dengan Surat Pencairan Tunkin ' + esc(b.nomor || '') + '. Surat: pencairan Rp ' + formatMoney(b.bayar) + ', tarik tunai Rp ' + formatMoney(b.tarik) +
+      '. File ini: pencairan Rp ' + formatMoney(r.totalBayar || 0) + ', tarik tunai Rp ' + formatMoney(r.totalPotongan || 0) +
+      '. Buat ulang Surat Pencairan Tunkin (Sumber Nominal: Otomatis, kolom Penarikan Tunai dikosongkan) agar angkanya sama.';
+  }
+}
+
+function bayarTampilkanWarnings(list) {
+  const wb = $('byrWarnBox');
+  if (list && list.length) {
+    wb.innerHTML = '<strong>Perhatian:</strong><ul style="margin:4px 0 0 16px;padding:0;">' + list.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>';
+    wb.classList.remove('hidden');
+  } else {
+    wb.classList.add('hidden');
+  }
+}
+
+function resetFormBayarTunkin() {
+  ['byrNomorUrut', 'byrNomorSurat', 'byrTanggalIso', 'byrTanggalText', 'byrBulanSurat',
+   'byrPemotongNama', 'byrPemotongPangkat', 'byrPemotongNrp',
+   'byrMengetahuiJabatan', 'byrMengetahuiNama', 'byrMengetahuiPangkat', 'byrMengetahuiNrp'].forEach(id => { if ($(id)) $(id).value = ''; });
+  $('byrNomorFull').textContent = '-';
+  $('byrSumTable').innerHTML = '';
+  $('byrCekBox').classList.add('hidden');
+  $('byrWarnBox').classList.add('hidden');
+  $('byrStaleHint').classList.add('hidden');
+  $('byrErr').classList.add('hidden');
+  $('byrErrActions').classList.add('hidden');
+  $('byrDraftLink').classList.add('hidden');
+  bayarTampilkanPetunjuk('');
+}
+
+/* ---------- Langkah 1: tombol di dashboard membuka jendela ---------- */
+
 function buatRekapPencairan() {
   const period = $('periodDash').value;
   if (!period) return msg('Pilih periode terlebih dahulu.', 'error');
-  msg('Sedang membuat Spreadsheet Bayar Tunkin (Sheet1-4, siap cetak)...', 'notice');
-  call('buatRekapPencairanBank', [period, ''], r => {
-    const e = $('message');
-    e.className = 'notice success';
-    e.classList.remove('hidden');
-    e.innerHTML = 'Rekap Pencairan Bank berhasil dibuat: <a href="' + safeUrl(r.url) + '" target="_blank" rel="noopener"><strong>' + esc(r.name) + '</strong></a> '
-      + '(Bayar: Rp ' + formatMoney(r.jumlahBayar) + ' | Potongan: Rp ' + formatMoney(r.jumlahPotongan) + ' | Nomor surat potongan: ' + esc(r.nomorSuratDebet || '-') + ')';
-  });
+  bayarStopTimer();
+  bayarRevokeBlob();
+  bayarState = bayarStateKosong();
+  resetFormBayarTunkin();
+
+  const p = suratYmParts(period);
+  $('byrJudulPeriode').textContent = p ? p.bulan + ' ' + p.year : period;
+  $('byrBulanSurat').value = period;
+  $('bayarModal').classList.remove('hidden');
+
+  setBayarBusy(true, 'Memuat data pencairan, potongan & pejabat...');
+  runGasApi('getBayarTunkinFormData', [period, authToken])
+    .then(meta => {
+      bayarState.formMeta = meta || {};
+      $('byrNomorUrut').value = meta.nomorUrut || '12';
+      bayarIsiPilihanPejabat(meta);
+      onChangeBulanBayar();
+      $('byrNomorSurat').value = meta.nomorSurat || $('byrNomorSurat').value;
+      $('byrNomorFull').textContent = $('byrNomorSurat').value || '-';
+
+      const rg = meta.ringkasan || {};
+      setBayarBusy(false);
+      $('byrContent').classList.remove('hidden');
+      $('byrSumTable').innerHTML = bayarRingkasanHtml(rg);
+      bayarTampilkanWarnings(rg.warnings);
+      if (rg.tersedia) {
+        generateBayarPreview();
+      } else {
+        bayarTampilkanPetunjuk('Data permintaan tunkin periode <strong>' + esc(period) + '</strong> (POLRI Umum, Tipikor, PPPK) belum tersedia. Buat <strong>Snapshot TUNKIN</strong> terlebih dahulu, lalu buka kembali jendela ini.');
+      }
+    })
+    .catch(err => {
+      bayarTampilkanError(new Error('Gagal memuat data awal: ' + (err && err.message ? err.message : String(err))));
+    });
+}
+
+function kumpulkanPayloadBayarTunkin_() {
+  const v = id => ($(id)?.value || '').trim();
+  const tanggalIso = v('byrTanggalIso');
+  return {
+    periode: ($('periodDash')?.value || '').trim(),
+    nomorUrut: v('byrNomorUrut'),
+    nomorSurat: v('byrNomorSurat'),
+    tanggalSurat: tanggalIso || v('byrTanggalText'),
+    bulanTtd: v('byrBulanSurat'),
+    pemotongKode: v('byrPemotongKode').toUpperCase(),
+    pemotongNama: v('byrPemotongNama'),
+    pemotongPangkat: v('byrPemotongPangkat'),
+    pemotongNrp: v('byrPemotongNrp'),
+    mengetahuiKode: v('byrMengetahuiKode').toUpperCase(),
+    mengetahuiJabatan: v('byrMengetahuiJabatan'),
+    mengetahuiNama: v('byrMengetahuiNama'),
+    mengetahuiPangkat: v('byrMengetahuiPangkat'),
+    mengetahuiNrp: v('byrMengetahuiNrp'),
+    draftId: bayarState.draftId
+  };
+}
+
+/* ---------- Langkah 2: pratinjau ---------- */
+
+function generateBayarPreview() {
+  const payload = kumpulkanPayloadBayarTunkin_();
+  if (!payload.periode) return bayarTampilkanError(new Error('Pilih periode terlebih dahulu.'));
+  if (bayarState.loading) return;
+  bayarState.loading = true;
+  setBayarBusy(true, 'Menyusun file bayar tunkin (4 sheet) & pratinjau PDF — bisa memakan waktu hingga satu menit');
+
+  runGasApi('previewBayarTunkin', [payload, authToken])
+    .then(r => {
+      bayarState.loading = false;
+      setBayarBusy(false);
+      if (!r || !r.ok) throw new Error('Gagal menyusun pratinjau file bayar tunkin.');
+      bayarState.draftId = r.draftId;
+      bayarState.draftUrl = r.draftUrl;
+      bayarState.nomorSurat = r.nomorSurat;
+      bayarState.nomorUrut = r.nomorUrut;
+      bayarState.totalBayar = r.totalBayar;
+      bayarState.totalPotongan = r.totalPotongan;
+
+      $('byrNomorUrut').value = r.nomorUrut || '';
+      $('byrNomorSurat').value = r.nomorSurat || '';
+      $('byrNomorFull').textContent = r.nomorSurat || '-';
+      if (r.tanggalSurat && !($('byrTanggalIso')?.value || '').trim()) $('byrTanggalText').value = r.tanggalSurat;
+
+      const pm = r.pemotong || {};
+      if (pm.nama) $('byrPemotongNama').value = pm.nama;
+      if (pm.pangkat) $('byrPemotongPangkat').value = pm.pangkat;
+      if (pm.nrp) $('byrPemotongNrp').value = pm.nrp;
+      const mg = r.mengetahui || {};
+      if (mg.jabatan) $('byrMengetahuiJabatan').value = mg.jabatan;
+      if (mg.nama) $('byrMengetahuiNama').value = mg.nama;
+      if (mg.pangkat) $('byrMengetahuiPangkat').value = mg.pangkat;
+      if (mg.nrp) $('byrMengetahuiNrp').value = mg.nrp;
+
+      $('byrSumTable').innerHTML = bayarRingkasanHtml(r);
+      bayarTampilkanCek(r);
+      bayarTampilkanWarnings(r.warnings);
+
+      bayarRevokeBlob();
+      let pdfOk = false;
+      if (r.pdfBase64) {
+        try {
+          bayarState.blobUrl = suratBase64ToBlobUrl(r.pdfBase64);
+          $('byrFrame').classList.remove('hidden');
+          $('byrFrame').src = bayarState.blobUrl;
+          $('byrNoPdf').classList.add('hidden');
+          $('byrPdfTab').href = bayarState.blobUrl;
+          $('byrPdfTab').classList.remove('hidden');
+          $('btnByrPrint').disabled = false;
+          pdfOk = true;
+        } catch (e) {
+          bayarState.blobUrl = '';
+        }
+      }
+      if (!pdfOk) {
+        bayarTampilkanPetunjuk('Pratinjau PDF tidak tersedia. Buka tautan <strong>Buka Draf di Sheets</strong> untuk memeriksa isi file.');
+      }
+
+      const dl = $('byrDraftLink');
+      dl.href = safeUrl(r.draftUrl);
+      dl.classList.remove('hidden');
+
+      $('byrStaleHint').classList.add('hidden');
+      $('byrContent').classList.remove('hidden');
+      $('btnByrApprove').disabled = false;
+    })
+    .catch(err => {
+      bayarState.loading = false;
+      bayarTampilkanError(err);
+    });
+}
+
+/* ---------- Langkah 3: cetak, simpan, batal ---------- */
+
+function cetakBayarTunkin() {
+  if (!bayarState.blobUrl) return;
+  try {
+    const f = $('byrFrame');
+    f.contentWindow.focus();
+    f.contentWindow.print();
+  } catch (e) {
+    window.open(bayarState.blobUrl, '_blank');
+  }
+}
+
+function setujuiBayarTunkin() {
+  if (!bayarState.draftId) return;
+  const btn = $('btnByrApprove');
+  const payload = kumpulkanPayloadBayarTunkin_();
+  btn.disabled = true;
+  btn.textContent = 'Menyimpan...';
+  runGasApi('finalisasiBayarTunkin', [{
+      draftId: bayarState.draftId,
+      periode: payload.periode,
+      nomorUrut: payload.nomorUrut || bayarState.nomorUrut || '',
+      nomorSurat: payload.nomorSurat || bayarState.nomorSurat || '',
+      totalBayar: bayarState.totalBayar,
+      totalPotongan: bayarState.totalPotongan
+    }, authToken])
+    .then(r => {
+      btn.textContent = '✔ Data Benar — Simpan File';
+      const savedNo = (payload.nomorSurat || bayarState.nomorSurat || '').trim();
+      const jmlBayar = bayarState.totalBayar;
+      const jmlPot = bayarState.totalPotongan;
+      bayarRevokeBlob();
+      bayarState.draftId = '';
+      $('bayarModal').classList.add('hidden');
+      const e = $('message');
+      e.className = 'notice success';
+      e.classList.remove('hidden');
+      e.innerHTML = 'File Bayar Tunkin disimpan: <a href="' + safeUrl(r.url) + '" target="_blank" rel="noopener"><strong>' + esc(r.name) + '</strong></a> '
+        + '(Pencairan: Rp ' + formatMoney(jmlBayar) + ' | Tarik Tunai: Rp ' + formatMoney(jmlPot) + ' | Nomor surat potongan: ' + esc(savedNo || '-') + ')';
+    })
+    .catch(err => {
+      btn.disabled = false;
+      btn.textContent = '✔ Data Benar — Simpan File';
+      $('byrErr').textContent = err && err.message ? err.message : String(err);
+      $('byrErr').classList.remove('hidden');
+    });
+}
+
+function batalBayarTunkin() {
+  const id = bayarState.draftId;
+  bayarStopTimer();
+  bayarState.loading = false;
+  bayarRevokeBlob();
+  bayarState.draftId = '';
+  $('bayarModal').classList.add('hidden');
+  if (id) runGasApi('batalkanDrafBayarTunkin', [id, authToken]).catch(() => {});
 }
 
 function sinkronPotongan() {
