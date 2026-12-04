@@ -2950,7 +2950,7 @@
               <textarea id="spUntukIsi" rows="3" oninput="spState.untukManual=true" aria-label="Kalimat kegiatan pada Untuk butir 1"></textarea>
               <div class="sp-kunci">;</div>
               <button type="button" class="secondary" style="padding:3px 8px;font-size:11px;margin-top:4px;" onclick="spState.untukManual=false;spState.tglManual=false;spAutoTeks()">↺ Susun ulang dari kegiatan, tempat &amp; tanggal</button>
-              <div class="muted" style="font-size:11px;margin-top:4px;">Butir 2 dan 3 pada "Untuk" tetap seperti template.</div>
+              <div class="muted" style="font-size:11px;margin-top:4px;">Butir 2 dan 3 pada "Untuk" tetap seperti template (huruf pertamanya otomatis dirata dengan butir 1).</div>
             </div>
 
             <div class="surat-box-card">
@@ -6397,19 +6397,29 @@ function spOnTglKegiatan() {
   spAutoTeks();
 }
 
+const SP_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+// Hari pelaksanaan kegiatan (dari tanggal kegiatan yang dipilih, bukan tanggal pembuatan Sprin)
+function spHariKegiatan(a, b) {
+  const nama = iso => { const p = spParse(iso); return p ? SP_HARI[new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay()] : ''; };
+  const h1 = nama(a), h2 = nama(b || a);
+  return (!h2 || h1 === h2) ? h1 : h1 + ' s.d. ' + h2;
+}
+
 function spAutoTeks() {
   const keg = $('spKegiatan').value.trim();
   const tmp = $('spTempat').value.trim();
-  if (!spState.tglManual) {
-    const m = $('spTglMulai').value;
-    if (m) $('spTanggalTeks').value = spRentang(m, $('spTglSelesai').value || m);
-  }
+  const mulai = $('spTglMulai').value;
+  if (!spState.tglManual && mulai) $('spTanggalTeks').value = spRentang(mulai, $('spTglSelesai').value || mulai);
   const tgl = $('spTanggalTeks').value.trim();
   if (!spState.pertManual) $('spPertIsi').value = keg;
   if (!spState.untukManual) {
-    let s = keg ? 'Melaksanakan ' + keg : '';
-    if (s && tmp) s += ', bertempat di ' + tmp;
-    if (s && tgl) s += ', tanggal ' + tgl;
+    // kegiatan (huruf awal dikecilkan agar menyambung dengan kata "agar"; singkatan huruf besar tetap)
+    let s = /^[A-Z0-9]{2,}(\s|$)/.test(keg) ? keg : keg.charAt(0).toLowerCase() + keg.slice(1);
+    const hari = mulai ? spHariKegiatan(mulai, $('spTglSelesai').value || mulai) : '';
+    if (s && hari) s += ' pada hari ' + hari;
+    if (s && tgl) s += (hari ? ' tanggal ' : ' pada tanggal ') + tgl;
+    if (s && tmp) s += ' bertempat di ' + tmp;
     $('spUntukIsi').value = s;
   }
 }
@@ -6586,13 +6596,6 @@ function spTandaiBerubah() {
   $('spStale').classList.remove('hidden');
 }
 
-function spPdfKeBlob(b64) {
-  const bin = atob(b64);
-  const arr = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-  return URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
-}
-
 function spValidasiLokal(p) {
   if (!p.kegiatan) return 'Isi kegiatan yang akan dilaksanakan (panel 1).';
   if (!p.tempat) return 'Isi tempat pelaksanaan kegiatan (panel 1).';
@@ -6622,7 +6625,7 @@ function spTampilDokumen(kunci, r, awalan) {
   if (r.draftUrl) { dl.href = safeUrl(r.draftUrl); dl.classList.remove('hidden'); }
   if (r.pdfBase64) {
     try {
-      spState.blobs[kunci] = spPdfKeBlob(r.pdfBase64);
+      spState.blobs[kunci] = suratBase64ToBlobUrl(r.pdfBase64);
       frame.classList.remove('hidden');
       frame.src = spState.blobs[kunci];
       tab.href = spState.blobs[kunci];
@@ -6672,13 +6675,14 @@ function buatPratinjauSprin() {
 
       $('spStale').classList.add('hidden');
       $('spContent').classList.remove('hidden');
-      spPilihTab(okSprin ? 'sprin' : 'sppd');
+      spPilihTab(okSprin ? (okSppd ? 'sprin' : 'sppd') : 'sprin');
       $('btnSpApprove').disabled = !(okSprin && okSppd);
       if (!(okSprin && okSppd)) {
         const gagal = [];
         if (!okSprin) gagal.push('Sprin');
         if (!okSppd) gagal.push('SPPD');
-        spError(new Error(gagal.join(' dan ') + ' belum berhasil dibuat. Lihat pesan pada tab terkait, perbaiki template/isian, lalu coba lagi.'));
+        const rincian = [r.sprin, r.sppd].filter(x => x && !x.ok).map(x => x.error).filter(Boolean).join(' | ');
+        spError(new Error(gagal.join(' dan ') + ' belum berhasil dibuat: ' + (rincian || 'penyebab tidak diketahui') + ' — kirim pesan ini bila perlu bantuan.'));
       }
     })
     .catch(err => { spState.loading = false; spError(err); });
