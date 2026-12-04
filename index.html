@@ -2866,7 +2866,8 @@
           <div>
             <div class="sp-tabs">
               <button type="button" id="spTabSprin" class="aktif" onclick="spPilihTab('sprin')">📄 Sprin</button>
-              <button type="button" id="spTabSppd" onclick="spPilihTab('sppd')">✈️ SPPD (SPD, Rincian, Nominatif)</button>
+              <button type="button" id="spTabSppd" onclick="spPilihTab('sppd')">✈️ SPD, SPD 2 &amp; Rincian (A4 Portrait)</button>
+              <button type="button" id="spTabNom" onclick="spPilihTab('nom')">📊 Nominatif (A4 Landscape)</button>
             </div>
             <div id="spPaneSprin">
               <iframe id="spFrame" class="surat-prev-frame" title="Pratinjau Sprin"></iframe>
@@ -2879,6 +2880,12 @@
               <pre id="sdTeks" class="sp-teks hidden"></pre>
               <div id="sdMsg" class="notice" style="margin:8px 0 0;">Pratinjau SPPD muncul setelah Anda menekan <strong>Buat / Perbarui Pratinjau</strong>.</div>
               <div class="sp-links"><a id="sdPdfTab" href="#" target="_blank" rel="noopener" class="hidden">↗ Buka PDF di tab baru</a><a id="sdDraftLink" href="#" target="_blank" rel="noopener" class="hidden">Buka Draf SPPD di Sheets</a></div>
+            </div>
+            <div id="spPaneNom" class="hidden">
+              <iframe id="nmFrame" class="surat-prev-frame" title="Pratinjau Nominatif"></iframe>
+              <pre id="nmTeks" class="sp-teks hidden"></pre>
+              <div id="nmMsg" class="notice" style="margin:8px 0 0;">Pratinjau Nominatif (kertas A4 landscape) muncul setelah Anda menekan <strong>Buat / Perbarui Pratinjau</strong>.</div>
+              <div class="sp-links"><a id="nmPdfTab" href="#" target="_blank" rel="noopener" class="hidden">↗ Buka PDF di tab baru</a><a id="nmDraftLink" href="#" class="hidden"></a></div>
             </div>
           </div>
 
@@ -2968,7 +2975,7 @@
               </label>
               <div id="spSppdBox">
                 <div class="surat-mini-grid">
-                  <div><label for="spNoSpd">Nomor SPD</label><input id="spNoSpd" oninput="spState.spdManual=true"></div>
+                  <div><label for="spNoSpd">Nomor SPD (register Sikeu)</label><input id="spNoSpd" placeholder="otomatis dari register SPD" oninput="spState.spdManual=this.value.trim()!==''"><div class="muted" style="font-size:11px;">Bukan nomor Sprin. Kosongkan agar nomor berikutnya diambil otomatis dari register; nomor dicatat saat disimpan dan tidak bisa ganda.</div></div>
                   <div><label for="spAkun">Akun</label><input id="spAkun" value="524111"></div>
                   <div><label for="spTempatBerangkat">Tempat berangkat</label><input id="spTempatBerangkat"></div>
                   <div><label for="spAlatAngkut">Alat angkut</label><input id="spAlatAngkut" value="Darat"></div>
@@ -6058,7 +6065,7 @@ function saveNewAuthAccount() {
 let sprinMeta = null;
 let spState = null;
 function spStateBaru() {
-  return { draftSprinId: '', draftSppdId: '', loading: false, blobs: { sprin: '', sppd: '' }, tab: 'sprin', personel: [{}, {}], nomorManual: false, spdManual: false, pertManual: false, untukManual: false, tglManual: false, bayarManual: false };
+  return { draftSprinId: '', draftSppdId: '', loading: false, blobs: { sprin: '', sppd: '', nom: '' }, tab: 'sprin', personel: [{}, {}], nomorManual: false, spdManual: false, pertManual: false, untukManual: false, tglManual: false, bayarManual: false };
 }
 spState = spStateBaru();
 
@@ -6220,6 +6227,7 @@ function spReset(data) {
   const hari = data.hariIni || spIsoLokal(new Date());
   const nx = data.nextNumbers || {};
   $('spNomorUrut').value = nx.urut || '';
+  spState.nextSpd = nx.noSpd || '';   // nomor SPD berikutnya menurut register (untuk bulan berjalan)
   $('spTglSprin').value = hari;
   $('spTglSprin').removeAttribute('max');
   $('spTglMulai').removeAttribute('min');
@@ -6268,8 +6276,10 @@ function spReset(data) {
 }
 
 function spKosongkanPratinjau() {
-  ['spFrame', 'sdFrame'].forEach(id => { $(id).removeAttribute('src'); $(id).classList.remove('hidden'); });
-  ['spTeks', 'sdTeks', 'spPdfTab', 'sdPdfTab', 'spDraftLink', 'sdDraftLink'].forEach(id => $(id).classList.add('hidden'));
+  ['spFrame', 'sdFrame', 'nmFrame'].forEach(id => { $(id).removeAttribute('src'); $(id).classList.remove('hidden'); });
+  ['spTeks', 'sdTeks', 'nmTeks', 'spPdfTab', 'sdPdfTab', 'nmPdfTab', 'spDraftLink', 'sdDraftLink', 'nmDraftLink'].forEach(id => $(id).classList.add('hidden'));
+  $('nmMsg').className = 'notice';
+  $('nmMsg').innerHTML = 'Pratinjau Nominatif (kertas A4 landscape) muncul setelah Anda menekan <strong>Buat / Perbarui Pratinjau</strong>.';
   $('spMsg').className = 'notice';
   $('spMsg').innerHTML = 'Isi data di panel kanan, lalu klik <strong>Buat / Perbarui Pratinjau</strong>.';
   $('sdMsg').className = 'notice';
@@ -6279,7 +6289,7 @@ function spKosongkanPratinjau() {
 }
 
 function spRevokeBlobs() {
-  ['sprin', 'sppd'].forEach(k => {
+  ['sprin', 'sppd', 'nom'].forEach(k => {
     if (spState.blobs[k]) { try { URL.revokeObjectURL(spState.blobs[k]); } catch (e) {} }
     spState.blobs[k] = '';
   });
@@ -6304,6 +6314,8 @@ function spPilihTab(t) {
   spState.tab = t;
   $('spPaneSprin').classList.toggle('hidden', t !== 'sprin');
   $('spPaneSppd').classList.toggle('hidden', t !== 'sppd');
+  $('spPaneNom').classList.toggle('hidden', t !== 'nom');
+  $('spTabNom').classList.toggle('aktif', t === 'nom');
   $('spTabSprin').classList.toggle('aktif', t === 'sprin');
   $('spTabSppd').classList.toggle('aktif', t === 'sppd');
   $('btnSpPrint').disabled = !spState.blobs[t];
@@ -6317,7 +6329,10 @@ function spSyncNomor() {
     $('spNomorSprin').value = 'Sprin/' + (urut || '            ') + '/' + SP_ROMAWI[p.mo - 1] + '/HUK.6.6./' + p.y;
   }
   if (!spState.spdManual) {
-    $('spNoSpd').value = 'SPD/' + (urut || '1') + '/' + SP_ROMAWI[p.mo - 1] + '/HUK.6.6./' + p.y;
+    // Nomor SPD memakai register Sikeu, bukan nomor Sprin. Tampilkan saran hanya bila bulan Sprin = bulan saran server.
+    const ekor = '/' + SP_ROMAWI[p.mo - 1] + '/HUK.6.6./' + p.y;
+    const nx = spState.nextSpd || '';
+    $('spNoSpd').value = (nx && nx.slice(-ekor.length) === ekor) ? nx : '';
   }
 }
 
@@ -6494,7 +6509,8 @@ function spOnPejabat() {
 function spToggleSppd() {
   $('spSppdBox').classList.toggle('hidden', !$('spBuatSppd').checked);
   $('spTabSppd').classList.toggle('hidden', !$('spBuatSppd').checked);
-  if (!$('spBuatSppd').checked && spState.tab === 'sppd') spPilihTab('sprin');
+  $('spTabNom').classList.toggle('hidden', !$('spBuatSppd').checked);
+  if (!$('spBuatSppd').checked && (spState.tab === 'sppd' || spState.tab === 'nom')) spPilihTab('sprin');
 }
 
 function spHitungSppd() {
@@ -6530,7 +6546,7 @@ function spKumpulkanPayload() {
     pejabatPangkat: $('spPejPangkat').value.trim(),
     pejabatNrp: $('spPejNrp').value.trim(),
     buatSppd: $('spBuatSppd').checked,
-    noSpd: $('spNoSpd').value.trim(),
+    noSpd: spState.spdManual ? $('spNoSpd').value.trim() : '',   // kosong = otomatis dari register SPD
     akun: $('spAkun').value.trim(),
     uangHarian: String($('spUangHarian').value).replace(/\D/g, ''),
     lamaHari: $('spLamaHari').value,
@@ -6593,7 +6609,7 @@ function spValidasiLokal(p) {
 function spTampilDokumen(kunci, r, awalan) {
   const frame = $(awalan + 'Frame'), teks = $(awalan + 'Teks'), msg = $(awalan + 'Msg');
   const tab = $(awalan + 'PdfTab'), dl = $(awalan + 'DraftLink');
-  const nama = kunci === 'sprin' ? 'Sprin' : 'SPPD';
+  const nama = kunci === 'sprin' ? 'Sprin' : (kunci === 'nom' ? 'Nominatif' : 'SPPD');
   [tab, dl, teks].forEach(e => e.classList.add('hidden'));
   frame.removeAttribute('src');
   if (!r) { frame.classList.add('hidden'); msg.className = 'notice'; msg.textContent = nama + ' tidak diikutkan.'; return false; }
@@ -6641,6 +6657,10 @@ function buatPratinjauSprin() {
       spState.draftSppdId = r.sppd && r.sppd.ok ? r.sppd.draftId : '';
       const okSprin = spTampilDokumen('sprin', r.sprin, 'sp');
       const okSppd = payload.buatSppd ? spTampilDokumen('sppd', r.sppd, 'sd') : true;
+      if (payload.buatSppd) {
+        spTampilDokumen('nom', r.sppd && r.sppd.ok ? { ok: true, pdfBase64: r.sppd.pdfNominatifBase64, teks: 'Pratinjau PDF Nominatif tidak tersedia. Lihat bagian Perhatian di panel kanan.' } : null, 'nm');
+        if (r.sppd && r.sppd.ok && r.sppd.noSpd && !spState.spdManual) $('spNoSpd').value = r.sppd.noSpd;
+      }
 
       const semua = [].concat(r.warnings || [], r.sprin && r.sprin.warnings ? r.sprin.warnings.map(w => 'Sprin: ' + w) : [],
         r.sppd && r.sppd.warnings ? r.sppd.warnings.map(w => 'SPPD: ' + w) : []);
@@ -6669,7 +6689,7 @@ function cetakSprin() {
   const url = spState.blobs[t];
   if (!url) return;
   try {
-    const f = $(t === 'sprin' ? 'spFrame' : 'sdFrame');
+    const f = $(t === 'sprin' ? 'spFrame' : (t === 'nom' ? 'nmFrame' : 'sdFrame'));
     f.contentWindow.focus();
     f.contentWindow.print();
   } catch (e) {
