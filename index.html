@@ -2975,7 +2975,7 @@
               </label>
               <div id="spSppdBox">
                 <div class="surat-mini-grid">
-                  <div><label for="spNoSpd">Nomor SPD (register Sikeu)</label><input id="spNoSpd" placeholder="otomatis dari register SPD" oninput="spState.spdManual=this.value.trim()!==''"><div class="muted" style="font-size:11px;">Bukan nomor Sprin. Kosongkan agar nomor berikutnya diambil otomatis dari register; nomor dicatat saat disimpan dan tidak bisa ganda.</div></div>
+                  <div><label for="spNoSpd">Nomor SPD (register Sikeu)</label><input id="spNoSpd" placeholder="otomatis dari register SPD" oninput="spState.spdManual=this.value.trim()!==''" onblur="spLengkapiNoSpd()"><div class="muted" style="font-size:11px;">Bukan nomor Sprin. Cukup ketik nomor urut (mis. 12), bagian lainnya (SPD/…/bulan/HUK.6.6./tahun) dilengkapi otomatis. Kosongkan agar diambil otomatis dari register; nomor dicatat saat disimpan dan tidak bisa ganda.</div></div>
                   <div><label for="spAkun">Akun</label><input id="spAkun" value="524111"></div>
                   <div><label for="spTempatBerangkat">Tempat berangkat</label><input id="spTempatBerangkat"></div>
                   <div><label for="spAlatAngkut">Alat angkut</label><input id="spAlatAngkut" value="Darat"></div>
@@ -6322,13 +6322,24 @@ function spPilihTab(t) {
 }
 
 /* ---- Nomor, tanggal & teks otomatis ---- */
+// Ketik "12" -> SPD/12/<bulan Sprin>/HUK.6.6./<tahun>; mengikuti bulan tanggal Sprin bila tanggal diubah
+function spLengkapiNoSpd() {
+  const el = $('spNoSpd'), v = el.value.trim();
+  const m = v.match(/^(?:SPD\s*\/?\s*)?(\d{1,6})\s*\/?$/i);
+  if (m) { spState.spdUrut = String(parseInt(m[1], 10)); spState.spdManual = true; spSyncNomor(); }
+  else if (!v) { spState.spdManual = false; spState.spdUrut = ''; spSyncNomor(); }
+  else spState.spdUrut = '';
+}
 function spSyncNomor() {
   const p = spParse($('spTglSprin').value) || spParse(spIsoLokal(new Date()));
   const urut = $('spNomorUrut').value.trim();
   if (!spState.nomorManual) {
     $('spNomorSprin').value = 'Sprin/' + (urut || '            ') + '/' + SP_ROMAWI[p.mo - 1] + '/HUK.6.6./' + p.y;
   }
-  if (!spState.spdManual) {
+  if (spState.spdManual) {
+    if (spState.spdUrut) $('spNoSpd').value = 'SPD/' + spState.spdUrut + '/' + SP_ROMAWI[p.mo - 1] + '/HUK.6.6./' + p.y;
+  } else {
+    spState.spdUrut = '';
     // Nomor SPD memakai register Sikeu, bukan nomor Sprin. Tampilkan saran hanya bila bulan Sprin = bulan saran server.
     const ekor = '/' + SP_ROMAWI[p.mo - 1] + '/HUK.6.6./' + p.y;
     const nx = spState.nextSpd || '';
