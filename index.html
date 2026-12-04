@@ -5984,10 +5984,10 @@ function bayarAlatExcel_() {
   const kotak = { top: garis, left: garis, bottom: garis, right: garis };
 
   // A4 portrait, lebar muat 1 halaman (tinggi menyesuaikan jumlah baris), judul tabel diulang di tiap halaman.
-  const aturCetak = (ws, areaAkhir, barisJudul) => {
+  const aturCetak = (ws, areaAkhir, barisJudul, skala) => {
     ws.pageSetup = {
-      paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
-      horizontalCentered: true,
+      paperSize: 9, orientation: 'portrait', horizontalCentered: true,
+      ...(skala ? { scale: skala, fitToPage: false } : { fitToPage: true, fitToWidth: 1, fitToHeight: 0 }),
       margins: { left: 0.5, right: 0.5, top: 0.6, bottom: 0.7, header: 0.3, footer: 0.3 },
       printArea: areaAkhir,
       printTitlesRow: barisJudul
@@ -6001,6 +6001,7 @@ function bayarAlatExcel_() {
     c.font = { name: o.font || 'Calibri', size: o.size || 11, bold: !!o.bold };
     c.alignment = { horizontal: o.h || 'left', vertical: 'middle', wrapText: !!o.wrap };
     if (o.fmt) c.numFmt = o.fmt;
+    if (o.u) c.font.underline = true;
     if (o.border) c.border = kotak;
     if (o.fill) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: o.fill } };
     return c;
@@ -6012,6 +6013,75 @@ function bayarAlatExcel_() {
   });
 
   return { wb, aturCetak, set, gabung, lebar, kepalaTabel };
+}
+
+/* ---------- Tata letak halaman cetak (A4 portrait) ---------- */
+
+// Lebar teks Calibri 11 (per 1000 em, pendekatan) untuk menyamakan panjang garis tanda tangan dengan teks pangkat/NRP
+function bayarLebarCalibri_(t) {
+  let u = 0;
+  String(t || '').split('').forEach(ch => {
+    if (ch === ' ' || ch === '\u00A0') u += 226;
+    else if (/[0-9]/.test(ch)) u += 507;
+    else if (/[MW]/.test(ch)) u += 855;
+    else if (ch === 'I') u += 252;
+    else if (ch === 'J') u += 319;
+    else if (/[A-Z]/.test(ch)) u += 590;
+    else if (/[a-z]/.test(ch)) u += 480;
+    else if (ch === '.' || ch === ',') u += 252;
+    else u += 400;
+  });
+  return u;
+}
+
+// Skala cetak agar seluruh lebar kolom tepat memenuhi lebar kertas A4 (margin kiri/kanan 0,5 inci)
+function bayarSkalaCetak_(lebarKolom) {
+  const px = lebarKolom.reduce((t, w) => t + Math.round(w * 7 + 5), 0);
+  const pt = px * 0.75;
+  const bolehPt = (21 / 2.54 - 1) * 72;
+  return Math.max(40, Math.min(100, Math.floor(bolehPt / pt * 100) - 1));
+}
+
+// Satu paragraf = satu sel gabungan selebar kolom, rata kiri-kanan (justify); tinggi baris disesuaikan jumlah baris teks.
+function bayarParagraf_(alat, ws, baris, kolomAkhir, lebarKolom, teks, o) {
+  o = o || {};
+  const bersih = String(teks).replace(/\s+/g, ' ').trim();
+  const total = lebarKolom.reduce((t, w) => t + w, 0);
+  const perBaris = Math.floor(total * 1.2);
+  let n = Math.ceil(bersih.length / perBaris);
+  if (n < 1) n = 1;
+  if ((bersih.length / perBaris) % 1 > 0.88) n++;
+  ws.mergeCells('A' + baris + ':' + kolomAkhir + baris);
+  const c = alat.set(ws, 'A' + baris, bersih, { size: 11, bold: !!o.bold, wrap: true });
+  c.alignment = { horizontal: n > 1 ? 'justify' : 'left', vertical: 'top', wrapText: true };
+  ws.getRow(baris).height = n * 15 + 3;
+}
+
+// Memastikan blok tanda tangan tidak sendirian di halaman terakhir: halaman terakhir minimal memuat
+// 4 baris nama (data) bersama baris JUMLAH dan tanda tangan. Semua pemisah halaman ditetapkan eksplisit.
+function bayarJagaHalaman_(ws, o) {
+  const H = (29.7 / 2.54 - 1.3) * 72 / (o.skala / 100) - 12;   // tinggi isi halaman (pt) pada skala cetak
+  const tinggi = n => (ws.getRow(n).height || 15);
+  const judulH = tinggi(o.barisJudul);
+  const patahan = [];
+  let y = 0, awal = 1;
+  for (let n = 1; n <= o.barisAkhir; n++) {
+    const h = tinggi(n);
+    if (y + h > H && n > 1) { patahan.push(n - 1); awal = n; y = (n > o.barisJudul ? judulH : 0); }
+    y += h;
+  }
+  const minNama = o.minNama || 4;
+  const dataAwalHalamanAkhir = Math.max(awal, o.dataAwal);
+  const jumlahDataDiHalamanAkhir = Math.max(0, o.dataAkhir - dataAwalHalamanAkhir + 1);
+  if (patahan.length && jumlahDataDiHalamanAkhir < minNama) {
+    const pecah = o.dataAkhir - minNama;   // baris terakhir yang tetap di halaman sebelumnya
+    if (pecah > o.dataAwal) {
+      while (patahan.length && patahan[patahan.length - 1] > pecah) patahan.pop();
+      if (patahan[patahan.length - 1] !== pecah) patahan.push(pecah);
+    }
+  }
+  patahan.forEach(n => { try { ws.getRow(n).addPageBreak(); } catch (e) {} });
+  return patahan;
 }
 
 // Sheet1 (daftar bayar). o = { judul, labelJumlah, denganTarik }
@@ -6075,15 +6145,21 @@ function bayarBangunWorkbook(r) {
   w2.views = [{ state: 'frozen', ySplit: 4 }];
   aturCetak(w2, `A1:D${rt2}`, '4:4');
 
-  // blok tanda tangan (kiri: pemotong, kanan: mengetahui) — kolom kiri A:B, kanan mulai kolom 'kananDari'
+  // blok tanda tangan (kiri: pemotong, kanan: mengetahui). Nama diberi garis bawah sepanjang baris pangkat + NRP,
+  // sehingga tampil sebagai garis di atas pangkat dan NRP (dari huruf pertama pangkat sampai angka terakhir NRP).
   const blokTtd = (ws, baris, kananDari, kananSampai) => {
+    const nama = (a1, o) => {
+      const lebarP = bayarLebarCalibri_(o.pangkatNrp), lebarN = bayarLebarCalibri_(o.nama);
+      const pad = Math.max(0, Math.round((lebarP - lebarN) / 226));
+      return o.nama + new Array(pad + 1).join('\u00A0');
+    };
     gabung(ws, `A${baris}:B${baris}`, 'Hormat kami,', { size: 11 });
     gabung(ws, `A${baris + 1}:B${baris + 1}`, 'Pejabat Yang Melakukan Pemotongan', { size: 11 });
     gabung(ws, `${kananDari}${baris + 1}:${kananSampai}${baris + 1}`, 'Mengetahui', { size: 11 });
     gabung(ws, `${kananDari}${baris + 2}:${kananSampai}${baris + 2}`, r.mengetahui.jabatanTampil, { size: 11 });
-    gabung(ws, `A${baris + 6}:B${baris + 6}`, r.pemotong.nama, { bold: true, size: 11 });
+    gabung(ws, `A${baris + 6}:B${baris + 6}`, nama('A', r.pemotong), { bold: true, size: 11, u: true });
     gabung(ws, `A${baris + 7}:B${baris + 7}`, r.pemotong.pangkatNrp, { size: 11 });
-    gabung(ws, `${kananDari}${baris + 6}:${kananSampai}${baris + 6}`, r.mengetahui.nama, { bold: true, size: 11 });
+    gabung(ws, `${kananDari}${baris + 6}:${kananSampai}${baris + 6}`, nama(kananDari, r.mengetahui), { bold: true, size: 11, u: true });
     gabung(ws, `${kananDari}${baris + 7}:${kananSampai}${baris + 7}`, r.mengetahui.pangkatNrp, { size: 11 });
     for (let k = 0; k < 8; k++) ws.getRow(baris + k).height = 20;
   };
@@ -6091,7 +6167,8 @@ function bayarBangunWorkbook(r) {
   /* ===== Sheet3: surat potongan ke BNI ===== */
   const w3 = wb.addWorksheet('Sheet3');
   w3.views = [{ showGridLines: false }];
-  lebar(w3, [9, 46, 20, 22]);
+  const k3 = [9, 46, 20, 22];
+  lebar(w3, k3);
   const t3 = (n, teks, o) => gabung(w3, `A${n}:D${n}`, teks, Object.assign({ size: 11 }, o || {}));
   t3(1, r.tanggalSurat);
   t3(3, 'Nomor  : ' + r.nomorSurat);
@@ -6101,44 +6178,46 @@ function bayarBangunWorkbook(r) {
   t3(9, 'PT. Bank Negara Indonesia (Pesero) Tbk', { bold: true });
   t3(10, 'Di Tabanan', { bold: true });
   t3(12, 'Dengan Hormat,');
-  BAYAR_T3_PEMBUKA.forEach((t, i) => t3(14 + i, t));
-  kepalaTabel(w3, 18, ['NOPEG', 'NAMA PEGAWAI', 'NO REK', 'JML POT']);
-  w3.getRow(18).height = 24;
+  bayarParagraf_(alat, w3, 14, 'D', k3, BAYAR_T3_PEMBUKA.join(' '));
+  const h3 = 16;
+  kepalaTabel(w3, h3, ['NOPEG', 'NAMA PEGAWAI', 'NO REK', 'JML POT']);
+  w3.getRow(h3).height = 24;
   pot.forEach((b, i) => {
-    const n = 19 + i;
+    const n = h3 + 1 + i;
     set(w3, 'A' + n, b[0], { h: 'center', border: true });
     set(w3, 'B' + n, b[1], { border: true });
     set(w3, 'C' + n, String(b[2]), { h: 'center', border: true, fmt: '@' });
     set(w3, 'D' + n, b[3], { h: 'right', border: true, fmt: BAYAR_FMT_ANGKA, bold: true });
     w3.getRow(n).height = 21;
   });
-  const rt3 = 19 + pot.length;
-  set(w3, 'D' + rt3, { formula: `SUM(D19:D${rt3 - 1})`, result: r.totalPotongan }, { bold: true, h: 'right', border: true, fmt: BAYAR_FMT_ANGKA, size: 12 });
+  const rt3 = h3 + 1 + pot.length;
+  set(w3, 'D' + rt3, { formula: `SUM(D${h3 + 1}:D${rt3 - 1})`, result: r.totalPotongan }, { bold: true, h: 'right', border: true, fmt: BAYAR_FMT_ANGKA, size: 12 });
   const rTarik = rt3 + 2;
-  t3(rTarik, 'Selanjutnya  terhadap  pendebetan  tersebut  agar  dilakukan  penarikan  tunai  sejumlah');
-  t3(rTarik + 1, 'Rp. ' + bayarTitik(r.totalPotongan) + ',-. ', { bold: true });
-  const rResiko = rTarik + 3;
-  BAYAR_T3_RISIKO.forEach((t, i) => t3(rResiko + i, t));
-  const rHormat3 = rResiko + 5;
+  bayarParagraf_(alat, w3, rTarik, 'D', k3, 'Selanjutnya terhadap pendebetan tersebut agar dilakukan penarikan tunai sejumlah Rp. ' + bayarTitik(r.totalPotongan) + ',-.');
+  const rResiko = rTarik + 2;
+  bayarParagraf_(alat, w3, rResiko, 'D', k3, BAYAR_T3_RISIKO.join(' '));
+  const rHormat3 = rResiko + 2;
   blokTtd(w3, rHormat3, 'C', 'D');
-  aturCetak(w3, `A1:D${rHormat3 + 7}`, '18:18');
+  const sk3 = bayarSkalaCetak_(k3);
+  aturCetak(w3, `A1:D${rHormat3 + 7}`, `${h3}:${h3}`, sk3);
+  bayarJagaHalaman_(w3, { skala: sk3, barisJudul: h3, dataAwal: h3 + 1, dataAkhir: rt3 - 1, barisAkhir: rHormat3 + 7 });
 
   /* ===== Sheet4: surat kuasa ===== */
   const w4 = wb.addWorksheet('Sheet4');
   w4.views = [{ showGridLines: false }];
-  lebar(w4, [9, 42, 18, 18, 22]);
+  const k4 = [9, 42, 18, 18, 22];
+  lebar(w4, k4);
   gabung(w4, 'A1:E1', 'SURAT KUASA', { bold: true, size: 20, h: 'center' });
   w4.getRow(1).height = 32;
-  const t4 = (n, teks) => gabung(w4, `A${n}:E${n}`, teks, { size: 11 });
-  t4(4, bayarT4Awal(r));
-  BAYAR_T4_ATAS.forEach((t, i) => t4(5 + i, t));
-  BAYAR_T4_BAWAH.forEach((t, i) => t4(9 + i, t));
-  gabung(w4, 'A14:E14', r.tanggalSurat, { size: 11 });
-  gabung(w4, 'A15:E15', 'Pemberi Kuasa Terlampir', { size: 11 });
-  kepalaTabel(w4, 17, ['NOPEG', 'NAMA PEGAWAI', 'NO REK', 'JML POT', 'TANDA TANGAN']);
-  w4.getRow(17).height = 24;
+  bayarParagraf_(alat, w4, 4, 'E', k4, [bayarT4Awal(r)].concat(BAYAR_T4_ATAS).join(' '));
+  bayarParagraf_(alat, w4, 6, 'E', k4, BAYAR_T4_BAWAH.join(' '));
+  gabung(w4, 'A8:E8', r.tanggalSurat, { size: 11 });
+  gabung(w4, 'A9:E9', 'Pemberi Kuasa Terlampir', { size: 11 });
+  const h4 = 11;
+  kepalaTabel(w4, h4, ['NOPEG', 'NAMA PEGAWAI', 'NO REK', 'JML POT', 'TANDA TANGAN']);
+  w4.getRow(h4).height = 24;
   pot.forEach((b, i) => {
-    const n = 18 + i;
+    const n = h4 + 1 + i;
     set(w4, 'A' + n, b[0], { h: 'center', border: true });
     set(w4, 'B' + n, b[1], { border: true });
     set(w4, 'C' + n, String(b[2]), { h: 'center', border: true, fmt: '@' });
@@ -6146,13 +6225,15 @@ function bayarBangunWorkbook(r) {
     set(w4, 'E' + n, b[0], { h: i % 2 === 0 ? 'left' : 'center', border: true });
     w4.getRow(n).height = 27;
   });
-  const rt4 = 18 + pot.length;
+  const rt4 = h4 + 1 + pot.length;
   gabung(w4, `A${rt4}:C${rt4}`, 'JUMLAH', { bold: true, h: 'center', border: true, size: 12 });
-  set(w4, 'D' + rt4, { formula: `SUM(D18:D${rt4 - 1})`, result: r.totalPotongan }, { bold: true, h: 'right', border: true, fmt: BAYAR_FMT_ANGKA, size: 12 });
+  set(w4, 'D' + rt4, { formula: `SUM(D${h4 + 1}:D${rt4 - 1})`, result: r.totalPotongan }, { bold: true, h: 'right', border: true, fmt: BAYAR_FMT_ANGKA, size: 12 });
   set(w4, 'E' + rt4, '', { border: true });
   const rHormat4 = rt4 + 2;
   blokTtd(w4, rHormat4, 'D', 'E');
-  aturCetak(w4, `A1:E${rHormat4 + 7}`, '17:17');
+  const sk4 = bayarSkalaCetak_(k4);
+  aturCetak(w4, `A1:E${rHormat4 + 7}`, `${h4}:${h4}`, sk4);
+  bayarJagaHalaman_(w4, { skala: sk4, barisJudul: h4, dataAwal: h4 + 1, dataAkhir: rt4 - 1, barisAkhir: rHormat4 + 7 });
 
   return wb;
 }
