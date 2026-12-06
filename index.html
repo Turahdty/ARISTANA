@@ -1744,7 +1744,7 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
     </div>
 
     <div class="login-footer-note">
-      <strong>ARISTANA - ADMINISTRASI KEUANGAN TERINTEGRASI POLRES TABANAN</strong> &bull; Dikembangkan oleh <strong>Brigpol Indra Aristana SiKeu Polres Tabanan</strong>
+      <strong>ARISTANA - ADMINISTRASI KEUANGAN TERINTEGRASI POLRES TABANAN</strong> &bull; Dikembangkan oleh <strong>SIKEU Polres Tabanan</strong>
     </div>
   </div>
 
@@ -2954,7 +2954,7 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
     </div>
 
     <footer class="sakti-footer">
-      <strong>ARISTANA - ADMINISTRASI KEUANGAN TERINTEGRASI POLRES TABANAN</strong> · Dikembangkan oleh <strong>Brigpol Indra Aristana SiKeu Polres Tabanan</strong>
+      <strong>ARISTANA - ADMINISTRASI KEUANGAN TERINTEGRASI POLRES TABANAN</strong> · Dikembangkan oleh <strong>SIKEU Polres Tabanan</strong>
     </footer>
   </div>
 
@@ -3132,11 +3132,11 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
               <div class="surat-mini-grid">
                 <div>
                   <label for="suratPejabatPangkat">Pangkat</label>
-                  <input id="suratPejabatPangkat" type="text" placeholder="AJUN INSPEKTUR POLISI SATU">
+                  <input id="suratPejabatPangkat" type="text" placeholder="Pangkat pejabat">
                 </div>
                 <div>
                   <label for="suratPejabatNrp">NRP / NIP</label>
-                  <input id="suratPejabatNrp" type="text" placeholder="83100522">
+                  <input id="suratPejabatNrp" type="text" placeholder="NRP / NIP pejabat">
                 </div>
               </div>
             </div>
@@ -3253,7 +3253,7 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
               </div>
               <div>
                 <label for="byrPemotongNrp">NRP / NIP</label>
-                <input id="byrPemotongNrp" type="text" placeholder="97050430">
+                <input id="byrPemotongNrp" type="text" placeholder="NRP / NIP pejabat">
               </div>
             </div>
 
@@ -3280,7 +3280,7 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
                 </div>
                 <div>
                   <label for="byrMengetahuiNrp">NRP / NIP</label>
-                  <input id="byrMengetahuiNrp" type="text" placeholder="83100522">
+                  <input id="byrMengetahuiNrp" type="text" placeholder="NRP / NIP pejabat">
                 </div>
               </div>
             </div>
@@ -3787,9 +3787,13 @@ function msg(t, kind = 'notice') {
 }
 function hideMsg() { $('message').classList.add('hidden'); }
 function fail(e) { msg(e && e.message ? e.message : String(e), 'error'); }
-const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzpMH5PSK94Er0AZL_hQTryW3EOWG-J2AnTT_eDo4c7jwclPqAKHlVDQ0MxHNZmq9cH/exec';
+// ISI dengan URL Web App Apps Script Anda (berakhiran /exec) sebelum aplikasi di-host.
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbypaO4qj-mbdQXUQCVP1KgIR63aDM2wfO_GyomhzCF__4ZvpOkqcPUaYr4Mzt4lKyY/exec';
 
 async function runGasApi(fn, fullArgs) {
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(GAS_API_URL)) {
+    throw new Error('GAS_API_URL di index.html belum diisi dengan URL Web App Apps Script (berakhiran /exec).');
+  }
   const res = await fetch(GAS_API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -8914,9 +8918,9 @@ function printLaporanPajak() {
 
   const ksk = (pajakPejabatCache && pajakPejabatCache.KASIKEU) || {
     jabatanResmi: 'PS KASIKEU',
-    nama: 'I KOMANG TRI ARNADA, S.H.',
-    pangkat: 'AJUN INSPEKTUR POLISI SATU',
-    nrp: '83100522'
+    nama: '',
+    pangkat: '',
+    nrp: ''
   };
 
   const printWin = window.open('', '_blank', 'width=1120,height=800');
@@ -8985,7 +8989,7 @@ function printLaporanPajak() {
           <div>Tabanan, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ${esc(bulanUpper)}</div>
           <div>${esc(ksk.jabatanResmi || 'PS KASIKEU')}</div>
           <div style="height:56px;"></div>
-          <div style="font-weight:bold;text-decoration:underline;">${esc(ksk.nama || 'I KOMANG TRI ARNADA, S.H.')}</div>
+          <div style="font-weight:bold;text-decoration:underline;">${esc(ksk.nama || '')}</div>
           <div>${esc((ksk.pangkat || 'AJUN INSPEKTUR POLISI SATU') + (ksk.nrp ? ' NRP ' + ksk.nrp : ''))}</div>
         </div>
       </div>
@@ -9443,7 +9447,7 @@ function kasPrint() {
   const g = kasGetRows(), c = g.c;
   if (!g.rows.length) return msg('Tidak ada transaksi pada periode / filter ini untuk dicetak.', 'error');
   const ksk = (typeof pajakPejabatCache !== 'undefined' && pajakPejabatCache && pajakPejabatCache.KASIKEU) || {
-    jabatanResmi: 'PS KASIKEU', nama: 'I KOMANG TRI ARNADA, S.H.', pangkat: 'AJUN INSPEKTUR POLISI SATU', nrp: '83100522'
+    jabatanResmi: 'PS KASIKEU', nama: '', pangkat: '', nrp: ''
   };
   const per = kasPeriodLabel().toUpperCase();
   let tin = 0, tout = 0;
