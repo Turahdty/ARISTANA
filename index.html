@@ -25,6 +25,8 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- ExcelJS untuk menyusun file Excel berformat (File Bayar Tunkin: A4, lebar kolom, judul berulang) -->
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <!-- pdf-lib untuk Gabung PDF (diproses di browser, tanpa unggah ke server) -->
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     /* ================= TEMA ARISTANA ADMINISTRASI KEUANGAN TERINTEGRASI POLRES TABANAN ================= */
     :root {
@@ -289,8 +291,9 @@
       padding: 0 16px;
       display: flex;
       align-items: stretch;
-      gap: 2px;
+      gap: 1px;
       overflow-x: auto;
+      scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
       border-bottom: 2px solid var(--sakti-blue-mid);
     }
@@ -298,13 +301,15 @@
       background: transparent;
       border: 0;
       color: rgba(255, 255, 255, 0.88);
-      padding: 10px 16px;
-      font-size: 12.5px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
+      flex: 1 1 auto;
+      gap: 5px;
       white-space: nowrap;
       border-bottom: 3px solid transparent;
       transition: all 0.15s ease;
@@ -320,13 +325,16 @@
       border-bottom-color: var(--sakti-gold);
     }
     .sakti-lock-pill {
-      font-size: 9px;
-      padding: 1px 5px;
+      font-size: 8px;
+      padding: 1px 4px;
       border-radius: 3px;
       background: var(--sakti-gold);
       color: var(--sakti-navy-deep);
       font-weight: 800;
     }
+
+    @media (max-width: 1400px) { .sakti-mod-btn .sakti-lock-pill { display: none; } }
+    .sakti-menubar::-webkit-scrollbar { display: none; }
 
     /* LAYOUT SHELL & SIDEBAR */
     .sakti-shell { display: flex; flex: 1; position: relative; }
@@ -1291,7 +1299,7 @@
       .sakti-appname h1 { font-size: 15.5px; }
       .sakti-badge-ver { font-size: 9px; padding: 2px 6px; }
       .sakti-menubar { padding: 0 8px; }
-      .sakti-mod-btn { padding: 9px 11px; font-size: 12px; }
+      .sakti-mod-btn { padding: 8px 9px; font-size: 11.5px; }
       .grid-4 { grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 8px; }
       .pajak-live-strip { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
       .sakti-content { padding: 12px 10px; }
@@ -1466,6 +1474,24 @@
     #sm-modal .bar span { margin-right: auto; }
     #sm-modal button { padding: 8px 14px; border-radius: 6px; border: 0; cursor: pointer; background: #fff; color: #0f172a; }
     #sm-modal iframe { flex: 1; width: 100%; max-width: 850px; margin: 0 auto; background: #fff; border: 0; }
+    /* ===== Alat PDF ===== */
+    #pdf .pdf-drop { border: 2px dashed var(--sakti-border); border-radius: 12px; padding: 22px; text-align: center; background: var(--sakti-bg); display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    #pdf .pdf-drop.pdf-over { border-color: var(--sakti-blue-mid); background: var(--info-bg, #e8f1fc); }
+    #pdf .pdf-pilih { display: inline-block; padding: 8px 18px; border-radius: 8px; background: var(--sakti-blue); color: #fff; cursor: pointer; font-weight: 600; }
+    #pdf .pdf-pilih:hover { background: var(--sakti-navy); }
+    #pdf .pdf-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+    #pdf .pdf-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    #pdf .pdf-row { display: grid; grid-template-columns: 28px 26px minmax(0, 1fr) minmax(130px, 210px) auto; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--sakti-border); border-radius: 10px; background: var(--sakti-surface); cursor: grab; }
+    #pdf .pdf-row:hover { border-color: var(--sakti-blue-mid); }
+    #pdf .pdf-row.pdf-err { border-color: var(--sakti-red); background: var(--sakti-red-bg); }
+    #pdf .pdf-no { font-weight: 700; color: var(--sakti-muted); text-align: center; }
+    #pdf .pdf-nama { overflow: hidden; text-overflow: ellipsis; word-break: break-word; }
+    #pdf .pdf-range { width: 100%; }
+    #pdf .pdf-aksi { display: flex; gap: 4px; }
+    #pdf .pdf-aksi button { padding: 4px 9px; }
+    #pdf .pdf-pesan { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: var(--sakti-red-bg); color: var(--sakti-red); }
+    #pdf .pdf-ok { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--sakti-green-bg); color: var(--sakti-green); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    @media (max-width: 700px) { #pdf .pdf-row { grid-template-columns: 24px 22px minmax(0, 1fr); } #pdf .pdf-range, #pdf .pdf-aksi { grid-column: 1 / -1; } }
   </style>
   <style id="aristanaTema">
     /* ================= WARNA SEMANTIK (TERANG) ================= */
@@ -1778,20 +1804,23 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
       <button type="button" class="sakti-mod-btn active" id="tab-mon-terpadu" onclick="switchTopMenu('mon-terpadu')">
         📊 Monitoring Gaji &amp; Tunkin
       </button>
-      <button type="button" class="sakti-mod-btn hidden" id="tab-req-tunkin" onclick="switchTopMenu('req-tunkin')">
-        🧮 Permintaan Tunkin <span class="sakti-lock-pill">ADMIN / OP</span>
-      </button>
       <button type="button" class="sakti-mod-btn hidden" id="tab-sppd" onclick="switchTopMenu('sppd')">
         ✈️ Pembuatan SPPD <span class="sakti-lock-pill">ADMIN / OP</span>
       </button>
-      <button type="button" class="sakti-mod-btn hidden" id="tab-pajak" onclick="switchTopMenu('pajak')">
-        🧾 Perhitungan Pajak <span class="sakti-lock-pill">ADMIN / OP</span>
+      <button type="button" class="sakti-mod-btn hidden" id="tab-surat" onclick="switchTopMenu('surat')">
+        ✉️ Surat Menyurat <span class="sakti-lock-pill">ADMIN / OP</span>
+      </button>
+      <button type="button" class="sakti-mod-btn hidden" id="tab-req-tunkin" onclick="switchTopMenu('req-tunkin')">
+        🧮 Permintaan Tunkin <span class="sakti-lock-pill">ADMIN / OP</span>
+      </button>
+      <button type="button" class="sakti-mod-btn hidden" id="tab-alat-pdf" onclick="switchTopMenu('alat-pdf')">
+        📎 Alat PDF <span class="sakti-lock-pill">ADMIN / OP</span>
       </button>
       <button type="button" class="sakti-mod-btn hidden" id="tab-kas" onclick="switchTopMenu('kas')">
         💰 Monitoring Kas <span class="sakti-lock-pill">ADMIN / OP</span>
       </button>
-      <button type="button" class="sakti-mod-btn hidden" id="tab-surat" onclick="switchTopMenu('surat')">
-        ✉️ Surat Menyurat <span class="sakti-lock-pill">ADMIN / OP</span>
+      <button type="button" class="sakti-mod-btn hidden" id="tab-pajak" onclick="switchTopMenu('pajak')">
+        🧾 Perhitungan Pajak <span class="sakti-lock-pill">ADMIN / OP</span>
       </button>
     </nav>
 
@@ -2757,6 +2786,15 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
           </section>
           <section id="surat" class="view-section hidden"><div id="sm-main"></div></section>
           <div id="sm-modal"><div class="bar"><span id="sm-mtitle"></span><button type="button" id="sm-print">Cetak / Simpan PDF</button><button type="button" id="sm-mclose">Tutup</button></div><iframe id="sm-frame" title="Pratinjau surat"></iframe></div>
+          <!-- ALAT PDF (ADMIN / OPERATOR) -->
+          <section id="lock-alat-pdf" class="view-section hidden">
+            <div class="card lock-card">
+              <div style="font-size:38px;margin-bottom:10px;">🔒</div>
+              <h3 style="margin:0 0 8px;color:var(--ink-navy);">Otorisasi Diperlukan: Alat PDF</h3>
+              <p class="muted">Modul ini khusus untuk <strong>ADMIN</strong> dan <strong>OPERATOR</strong>.</p>
+            </div>
+          </section>
+          <section id="pdf" class="view-section hidden"><div id="pdf-main"></div></section>
 
           <!-- 5. MODUL MONITORING KAS SIKEU (ADMIN / OPERATOR) -->
           <section id="lock-kas" class="view-section hidden">
@@ -2935,6 +2973,76 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
                 <div class="field" style="max-width:160px;justify-content:flex-end;">
                   <button type="button" class="primary" onclick="kasSaveSaldoAwal()">💾 Simpan Saldo Awal</button>
                 </div>
+              </div>
+            </div>
+            <div class="card" id="kasWaCard">
+              <div class="card-head">
+                <div>
+                  <h3>💬 Input Kas via Grup WhatsApp</h3>
+                  <div class="muted">Operator cukup mengetik di grup (mis. <code>keluar makan 350rb nasi box piket</code>); transaksi masuk ke Buku Kas tanpa membuka aplikasi.</div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field" style="max-width:170px;">
+                  <label for="kasWaAktif">Status</label>
+                  <select id="kasWaAktif"><option value="0">Nonaktif</option><option value="1">Aktif</option></select>
+                </div>
+                <div class="field">
+                  <label for="kasWaGrup">Nama grup (sebagian, opsional)</label>
+                  <input id="kasWaGrup" type="text" maxlength="100" placeholder="Contoh: Operator Kas">
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="kasWaOperator">Operator yang boleh mencatat (nama kontak atau nomor, pisahkan koma)</label>
+                  <textarea id="kasWaOperator" rows="2" maxlength="1000" placeholder="Isi * = semua anggota grup boleh (nama grup wajib diisi). Atau: Budi, Sari, 0812xxxxxxx"></textarea>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="kasWaUrl">Alamat tujuan (URL Web App)</label>
+                  <input id="kasWaUrl" type="text" readonly onclick="this.select()">
+                </div>
+                <div class="field">
+                  <label for="kasWaSecret">Kunci rahasia</label>
+                  <input id="kasWaSecret" type="text" readonly onclick="this.select()" placeholder="(dibuat saat pengaturan disimpan pertama kali)">
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="kasTgToken">Token bot Telegram (opsional, bila memakai Telegram)</label>
+                  <input id="kasTgToken" type="password" autocomplete="off" placeholder="Dari @BotFather; kosongkan bila tidak diubah">
+                </div>
+                <div class="field" style="flex:0 0 auto;min-width:0;justify-content:flex-end;">
+                  <button type="button" class="secondary" id="btnKasTgHook" onclick="kasTgPasang()">✈️ Pasang Webhook Telegram</button>
+                </div>
+              </div>
+              <div class="actions" style="margin-bottom:0;">
+                <button type="button" class="primary" id="btnKasWaSave" onclick="kasWaSave(false)">💾 Simpan Pengaturan</button>
+                <button type="button" class="secondary" onclick="if(confirm('Buat kunci baru? Kunci lama langsung tidak berlaku sampai aplikasi penerus pesan diperbarui.'))kasWaSave(true)">🔑 Buat Kunci Baru</button>
+                <button type="button" class="secondary" onclick="kasWaLoad()">🔄 Muat Ulang Log</button>
+              </div>
+              <details style="margin-top:12px;">
+                <summary style="cursor:pointer;font-weight:600;">Format pesan & cara memasang penerus pesan</summary>
+                <div class="muted" style="margin-top:8px;line-height:1.6;">
+                  <b>Format pesan</b> (urutan bebas; pesan tanpa kata kunci <code>masuk</code>/<code>keluar</code> diabaikan):<br>
+                  <code>masuk dipa 15jt pencairan UP desember</code><br>
+                  <code>keluar makan 350rb nasi box piket tgl 5/12 bukti 023</code><br>
+                  <code>keluar 1.250.000 minum galon kemarin</code><br>
+                  <code>batal</code> → menghapus catatan WA terakhir milik pengirim (maks. 3 jam).<br>
+                  Jenis dicocokkan dengan daftar jenis di bawah (boleh disingkat, mis. <code>min</code> untuk MINUM); jika tidak dikenali, tercatat sebagai LAIN-LAIN. Tanggal kosong = hari pesan dikirim.<br><br>
+                  <b>Pemasangan (Android, satu HP operator)</b>: pasang aplikasi penerus notifikasi (mis. MacroDroid atau Tasker) dengan aturan: <i>notifikasi WhatsApp dari grup tersebut</i> → <i>HTTP POST</i> ke alamat tujuan di atas, jenis isi <code>application/x-www-form-urlencoded</code>, dengan isian:<br>
+                  <code>source=wa</code> · <code>secret=</code>(kunci di atas) · <code>group=</code>(judul notifikasi) · <code>text=</code>(teks notifikasi) · <code>ts=</code>(waktu notifikasi, opsional)<br>
+                  <br><b>Alternatif Telegram</b> (pesan yang diketik sendiri ikut tercatat dan bot membalas konfirmasi): buat bot lewat @BotFather, nonaktifkan Group Privacy (<code>/setprivacy</code> → Disable) atau jadikan bot admin grup, masukkan bot ke grup, isi token di atas, klik Simpan lalu Pasang Webhook Telegram. Format pesan, daftar operator dan nama grup sama dengan WhatsApp.<br><br>
+                  Syarat WhatsApp: grup tidak di-<i>mute</i> di HP itu, HP menyala dan terhubung internet, dan akses notifikasi untuk aplikasi penerus diizinkan.
+                </div>
+              </details>
+              <h4 style="margin:16px 0 6px;">Pesan terakhir yang diproses</h4>
+              <div class="tablewrap">
+                <table>
+                  <thead><tr><th>WAKTU</th><th>PENGIRIM</th><th>PESAN</th><th>STATUS</th><th>HASIL</th></tr></thead>
+                  <tbody id="kasWaRows"><tr><td colspan="5" class="muted">Memuat…</td></tr></tbody>
+                </table>
               </div>
             </div>
             <div class="kas-jenis-grid">
@@ -3682,7 +3790,223 @@ const NB_TEMPLATES = {
   KREDIT_NON_MOU: 'Rincian gaji ini diterbitkan sebagai informasi penghasilan personel dan tidak memerlukan pengesahan tanda tangan Kasikeu.'
 };
 
+/* ---------- ALAT PDF ---------- */
+// Gabung PDF (+ gambar JPG/PNG) langsung di browser memakai pdf-lib. File TIDAK diunggah ke server mana pun.
+const PDFT = { items: [], seq: 0, url: null, dragIdx: -1, sibuk: false, pesan: '', hasil: null };
+const PDF_MAKS_TOTAL_MB = 150;
+
+// "1-3,5,8-10" -> [0,1,2,4,7,8,9]; kosong = semua halaman.
+function pdfParseRange(teks, total) {
+  teks = String(teks || '').trim();
+  if (!teks) return Array.from({ length: total }, function (_, i) { return i; });
+  const out = [];
+  teks.split(',').forEach(function (bag) {
+    bag = bag.trim();
+    if (!bag) return;
+    const m = bag.match(/^(\d+)\s*(?:-\s*(\d+))?$/);
+    if (!m) throw new Error('Rentang halaman "' + bag + '" tidak valid. Contoh: 1-3,5,8-10');
+    const a = Number(m[1]), b = m[2] ? Number(m[2]) : a;
+    if (a < 1 || b < 1 || a > total || b > total) throw new Error('Halaman "' + bag + '" di luar jumlah halaman (' + total + ').');
+    if (a <= b) { for (let i = a; i <= b; i++) out.push(i - 1); } else { for (let i = a; i >= b; i--) out.push(i - 1); }
+  });
+  if (!out.length) throw new Error('Rentang halaman kosong.');
+  return out;
+}
+
+function pdfNamaAman(n, def) {
+  n = String(n || '').replace(/\.pdf$/i, '').replace(/[^A-Za-z0-9 ._-]/g, '').trim();
+  return (n || def) + '.pdf';
+}
+
+function pdfJenisFile(file) {
+  const nama = String(file.name || '').toLowerCase(), tipe = String(file.type || '').toLowerCase();
+  if (tipe === 'application/pdf' || /\.pdf$/.test(nama)) return 'pdf';
+  if (tipe === 'image/png' || /\.png$/.test(nama)) return 'png';
+  if (tipe === 'image/jpeg' || /\.jpe?g$/.test(nama)) return 'jpg';
+  return '';
+}
+
+// Inti penggabungan (murni; L = objek PDFLib) supaya dapat diuji terpisah.
+async function pdfGabungkan(L, items, onProgress) {
+  const out = await L.PDFDocument.create();
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (onProgress) onProgress(i, items.length, it.name);
+    const rot = ((Number(it.rotate) || 0) % 360 + 360) % 360;
+    if (it.type === 'pdf') {
+      let src;
+      try { src = await L.PDFDocument.load(it.bytes); }
+      catch (e) { throw new Error('"' + it.name + '" tidak dapat dibuka (terkunci password atau rusak).'); }
+      const idx = pdfParseRange(it.range, src.getPageCount());
+      const pages = await out.copyPages(src, idx);
+      pages.forEach(function (p) {
+        if (rot) p.setRotation(L.degrees((p.getRotation().angle + rot) % 360));
+        out.addPage(p);
+      });
+    } else {
+      let img;
+      try { img = it.type === 'png' ? await out.embedPng(it.bytes) : await out.embedJpg(it.bytes); }
+      catch (e) { throw new Error('Gambar "' + it.name + '" rusak atau formatnya tidak didukung.'); }
+      const land = img.width > img.height, W = land ? 841.89 : 595.28, H = land ? 595.28 : 841.89, M = 24;
+      const k = Math.min((W - 2 * M) / img.width, (H - 2 * M) / img.height);
+      const w = img.width * k, h = img.height * k;
+      const page = out.addPage([W, H]);
+      page.drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
+      if (rot) page.setRotation(L.degrees(rot));
+    }
+  }
+  if (!out.getPageCount()) throw new Error('Tidak ada halaman untuk digabungkan.');
+  out.setProducer('Aplikasi Administrasi Keuangan Polres');
+  const bytes = await out.save();
+  return { bytes: bytes, pages: out.getPageCount() };
+}
+
+function pdfUkuran(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+
+function pdfBacaFile(file) {
+  return new Promise(function (res, rej) {
+    const fr = new FileReader();
+    fr.onload = function () { res(new Uint8Array(fr.result)); };
+    fr.onerror = function () { rej(new Error('Gagal membaca "' + file.name + '".')); };
+    fr.readAsArrayBuffer(file);
+  });
+}
+
+async function pdfTambahFile(daftar) {
+  if (typeof PDFLib === 'undefined') { PDFT.pesan = 'Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.'; return pdfRender(); }
+  const gagal = [];
+  for (const file of Array.from(daftar || [])) {
+    const type = pdfJenisFile(file);
+    if (!type) { gagal.push(file.name + ' (bukan PDF/JPG/PNG)'); continue; }
+    try {
+      const bytes = await pdfBacaFile(file);
+      const it = { id: ++PDFT.seq, name: file.name, type: type, bytes: bytes, size: file.size, pages: 1, rotate: 0, range: '', error: '' };
+      if (type === 'pdf') {
+        try { it.pages = (await PDFLib.PDFDocument.load(bytes)).getPageCount(); }
+        catch (e) { it.pages = 0; it.error = 'Terkunci password / rusak'; }
+      }
+      PDFT.items.push(it);
+    } catch (e) { gagal.push(file.name + ' (' + e.message + ')'); }
+  }
+  PDFT.hasil = null;
+  PDFT.pesan = gagal.length ? 'Tidak dapat ditambahkan: ' + gagal.join('; ') : '';
+  pdfRender();
+}
+
+function pdfReset() {
+  if (PDFT.url) { try { URL.revokeObjectURL(PDFT.url); } catch (e) {} }
+  PDFT.items = []; PDFT.url = null; PDFT.hasil = null; PDFT.pesan = ''; PDFT.sibuk = false;
+  if ($('pdf-main')) $('pdf-main').innerHTML = '';
+}
+
+function pdfRender() {
+  const el = $('pdf-main'); if (!el) return;
+  const items = PDFT.items, total = items.reduce(function (a, x) { return a + x.size; }, 0);
+  const bisa = items.length > 0 && !items.some(function (x) { return x.error; }) && !PDFT.sibuk;
+  let h = '<div class="card"><h3 style="margin:0 0 6px;color:var(--ink-navy)">📎 Gabung PDF</h3>'
+    + '<div class="muted" style="margin-bottom:10px">Gabungkan beberapa file PDF (juga foto/scan JPG &amp; PNG) menjadi satu PDF. <b>File diproses di browser Anda dan tidak diunggah ke server atau layanan mana pun.</b></div>'
+    + '<div id="pdf-drop" class="pdf-drop"><div style="font-size:30px">📄</div><div><b>Tarik file ke sini</b> atau</div>'
+    + '<label class="pdf-pilih"><input type="file" id="pdf-input" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden>Pilih File</label>'
+    + '<div class="muted" style="font-size:12px">PDF, JPG, PNG · banyak file sekaligus</div></div>';
+  if (PDFT.pesan) h += '<div class="pdf-pesan">' + esc(PDFT.pesan) + '</div>';
+  if (items.length) {
+    h += '<div class="pdf-bar"><b>' + items.length + ' file</b> · ' + pdfUkuran(total) + ' · <span class="muted">urutan di bawah = urutan di PDF hasil (tarik baris atau gunakan ▲▼)</span>'
+      + '<span style="flex:1"></span><button type="button" data-pdf="az">Urutkan A–Z</button><button type="button" data-pdf="clear">Hapus Semua</button></div>';
+    if (total > PDF_MAKS_TOTAL_MB * 1048576) h += '<div class="pdf-pesan">Total ukuran melebihi ' + PDF_MAKS_TOTAL_MB + ' MB; browser bisa kehabisan memori. Bagi menjadi beberapa gabungan.</div>';
+    h += '<div class="pdf-list">';
+    items.forEach(function (it, i) {
+      h += '<div class="pdf-row' + (it.error ? ' pdf-err' : '') + '" draggable="true" data-i="' + i + '">'
+        + '<span class="pdf-no">' + (i + 1) + '</span>'
+        + '<span class="pdf-ikon">' + (it.type === 'pdf' ? '📕' : '🖼️') + '</span>'
+        + '<span class="pdf-nama"><b>' + esc(it.name) + '</b><br><small class="muted">' + (it.error ? '<span style="color:var(--sakti-red)">' + esc(it.error) + '</span>' : (it.type === 'pdf' ? it.pages + ' halaman' : 'gambar → 1 halaman A4') + ' · ' + pdfUkuran(it.size)) + (it.rotate ? ' · putar ' + it.rotate + '°' : '') + '</small></span>'
+        + (it.type === 'pdf' && !it.error ? '<input class="pdf-range" data-r="' + i + '" value="' + esc(it.range) + '" placeholder="Halaman: semua (mis. 1-3,5)" title="Kosongkan untuk semua halaman. Contoh: 1-3,5,8-10">' : '<span class="pdf-range"></span>')
+        + '<span class="pdf-aksi"><button type="button" data-pdf="rot" data-i="' + i + '" title="Putar 90°">↻</button>'
+        + '<button type="button" data-pdf="up" data-i="' + i + '" title="Naikkan"' + (i === 0 ? ' disabled' : '') + '>▲</button>'
+        + '<button type="button" data-pdf="down" data-i="' + i + '" title="Turunkan"' + (i === items.length - 1 ? ' disabled' : '') + '>▼</button>'
+        + '<button type="button" data-pdf="del" data-i="' + i + '" title="Hapus">✕</button></span></div>';
+    });
+    h += '</div><div class="pdf-bar" style="margin-top:12px"><label>Nama file hasil: <input id="pdf-nama" value="' + esc(PDFT.nama || ('Gabungan_' + new Date().toISOString().slice(0, 10).replace(/-/g, ''))) + '" style="width:260px">.pdf</label>'
+      + '<span style="flex:1"></span><button type="button" class="primary" id="pdf-gabung-btn"' + (bisa ? '' : ' disabled') + '>' + (PDFT.sibuk ? 'Menggabungkan...' : '🔗 Gabungkan PDF') + '</button></div>';
+  }
+  if (PDFT.hasil) {
+    h += '<div class="pdf-ok"><b>✅ Berhasil digabungkan:</b> ' + esc(PDFT.hasil.nama) + ' · ' + PDFT.hasil.pages + ' halaman · ' + pdfUkuran(PDFT.hasil.size)
+      + ' <a id="pdf-unduh" href="' + PDFT.url + '" download="' + esc(PDFT.hasil.nama) + '"><button type="button" class="primary">⬇️ Unduh Lagi</button></a></div>';
+  }
+  el.innerHTML = h + '</div>';
+}
+
+async function pdfJalankan() {
+  if (PDFT.sibuk || !PDFT.items.length) return;
+  const nama = pdfNamaAman(($('pdf-nama') && $('pdf-nama').value) || '', 'Gabungan');
+  PDFT.nama = nama.replace(/\.pdf$/i, '');
+  PDFT.sibuk = true; PDFT.pesan = ''; pdfRender();
+  try {
+    const r = await pdfGabungkan(PDFLib, PDFT.items, function (i, n, f) { if ($('pdf-gabung-btn')) $('pdf-gabung-btn').textContent = 'Memproses ' + (i + 1) + '/' + n + '...'; });
+    if (PDFT.url) { try { URL.revokeObjectURL(PDFT.url); } catch (e) {} }
+    const blob = new Blob([r.bytes], { type: 'application/pdf' });
+    PDFT.url = URL.createObjectURL(blob);
+    PDFT.hasil = { nama: nama, pages: r.pages, size: blob.size };
+    PDFT.sibuk = false; pdfRender();
+    const a = document.createElement('a'); a.href = PDFT.url; a.download = nama; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  } catch (e) {
+    PDFT.sibuk = false; PDFT.pesan = e.message || String(e); pdfRender();
+  }
+}
+
+function pdfPindah(dari, ke) {
+  const a = PDFT.items;
+  if (dari === ke || dari < 0 || ke < 0 || dari >= a.length || ke >= a.length) return;
+  const x = a.splice(dari, 1)[0]; a.splice(ke, 0, x); PDFT.hasil = null; pdfRender();
+}
+
+function pdfInit() {
+  const el = $('pdf-main'); if (!el) return;
+  if (!el.dataset.siap) {
+    el.dataset.siap = '1';
+    el.addEventListener('click', function (ev) {
+      const b = ev.target.closest('button[data-pdf]'); if (!b) return;
+      const i = Number(b.dataset.i), act = b.dataset.pdf, a = PDFT.items;
+      if (act === 'up') pdfPindah(i, i - 1);
+      else if (act === 'down') pdfPindah(i, i + 1);
+      else if (act === 'del') { a.splice(i, 1); PDFT.hasil = null; PDFT.pesan = ''; pdfRender(); }
+      else if (act === 'rot') { a[i].rotate = (a[i].rotate + 90) % 360; PDFT.hasil = null; pdfRender(); }
+      else if (act === 'clear') { if (confirm('Hapus semua file dari daftar?')) pdfReset(), pdfRender(); }
+      else if (act === 'az') { a.sort(function (x, y) { return x.name.localeCompare(y.name, 'id', { numeric: true, sensitivity: 'base' }); }); PDFT.hasil = null; pdfRender(); }
+    });
+    el.addEventListener('click', function (ev) { if (ev.target.closest('#pdf-gabung-btn')) pdfJalankan(); });
+    el.addEventListener('input', function (ev) {
+      const r = ev.target.dataset && ev.target.dataset.r;
+      if (r !== undefined && PDFT.items[Number(r)]) { PDFT.items[Number(r)].range = ev.target.value; PDFT.hasil = null; }
+      if (ev.target.id === 'pdf-nama') PDFT.nama = ev.target.value;
+    });
+    el.addEventListener('change', function (ev) { if (ev.target.id === 'pdf-input') { pdfTambahFile(ev.target.files).then(function () { ev.target.value = ''; }); } });
+    el.addEventListener('dragover', function (ev) { ev.preventDefault(); const z = ev.target.closest('#pdf-drop'); if (z) z.classList.add('pdf-over'); });
+    el.addEventListener('dragleave', function (ev) { const z = ev.target.closest('#pdf-drop'); if (z) z.classList.remove('pdf-over'); });
+    el.addEventListener('drop', function (ev) {
+      ev.preventDefault();
+      const z = ev.target.closest('#pdf-drop'); if (z) z.classList.remove('pdf-over');
+      if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length && z) { pdfTambahFile(ev.dataTransfer.files); return; }
+      const row = ev.target.closest('.pdf-row');
+      if (row && PDFT.dragIdx >= 0) { const ke = Number(row.dataset.i); const dari = PDFT.dragIdx; PDFT.dragIdx = -1; pdfPindah(dari, ke); }
+    });
+    el.addEventListener('dragstart', function (ev) {
+      const row = ev.target.closest && ev.target.closest('.pdf-row');
+      if (row) { PDFT.dragIdx = Number(row.dataset.i); if (ev.dataTransfer) { try { ev.dataTransfer.setData('text/plain', String(PDFT.dragIdx)); ev.dataTransfer.effectAllowed = 'move'; } catch (e) {} } }
+    });
+  }
+  pdfRender();
+}
+/* ---------- /ALAT PDF ---------- */
+
 const SUB_GROUPS = {
+  'alat-pdf': [
+    {
+      group: 'Alat PDF',
+      items: [
+        { id: 'pdf-gabung', view: 'pdf', label: '📎 Gabung PDF', title: 'Gabung PDF', crumb: 'Alat PDF / Gabung PDF' }
+      ]
+    }
+  ],
   'surat': [
     {
       group: 'Naskah Dinas',
@@ -4009,7 +4333,7 @@ function switchTopMenu(topKey) {
     $('sideHeading').innerHTML = '<span>OTORISASI MODUL</span>';
     $('sideDynamicArea').innerHTML = '<div style="padding:8px;font-size:12px;color:#cbd5e1;">KASATKER hanya dapat melihat personel bawahannya (Kapolres, Wakapolres, Kasipropam &amp; Kasikeu: seluruh personel) tanpa hak edit. PERSONIL hanya dapat melihat data miliknya sendiri.</div>';
     $('lock-' + topKey).classList.remove('hidden');
-    $('pageTitle').textContent = topKey === 'req-tunkin' ? 'Modul Permintaan Tunkin' : (topKey === 'sppd' ? 'Modul Pembuatan SPPD' : (topKey === 'kas' ? 'Modul Monitoring Kas' : (topKey === 'surat' ? 'Modul Surat Menyurat' : 'Modul Perhitungan Pajak')));
+    $('pageTitle').textContent = topKey === 'req-tunkin' ? 'Modul Permintaan Tunkin' : (topKey === 'sppd' ? 'Modul Pembuatan SPPD' : (topKey === 'kas' ? 'Modul Monitoring Kas' : (topKey === 'surat' ? 'Modul Surat Menyurat' : (topKey === 'alat-pdf' ? 'Alat PDF' : 'Modul Perhitungan Pajak'))));
     $('subTitle').textContent = 'Beranda / Khusus Admin & Operator';
     return;
   }
@@ -4019,7 +4343,8 @@ function switchTopMenu(topKey) {
     'sppd': 'MODUL PEMBUATAN SPPD',
     'pajak': 'MODUL PERHITUNGAN PAJAK',
     'kas': 'MODUL MONITORING KAS',
-    'surat': 'MODUL SURAT MENYURAT'
+    'surat': 'MODUL SURAT MENYURAT',
+    'alat-pdf': 'ALAT PDF'
   };
   $('sideHeading').innerHTML = '<span>' + (sideLabels[topKey] || 'MENU MODUL') + '</span>';
   const groups = SUB_GROUPS[topKey] || [];
@@ -4071,6 +4396,7 @@ function showSubSection(sectionId) {
   if (sectionId === 'rekonsiliasi') pkPeriodeAwal('rkPeriode');
   if (sectionId === 'monitor-grade') initMonitoringGrade();
   if (sectionId.indexOf('surat-') === 0) smBuka(sectionId.slice(6));
+  if (sectionId === 'pdf-gabung') pdfInit();
   if (sectionId === 'kelola-akun') loadAuthAccounts();
   if (sectionId === 'sppd-form' || sectionId === 'sppd-pejabat' || sectionId === 'sppd-riwayat') {
     loadSppdWorkspace();
@@ -4129,12 +4455,13 @@ function submitLoginForm(e) {
 
 // Menampilkan / menyembunyikan seluruh elemen khusus ADMIN & OPERATOR (satu tempat, tidak diulang-ulang).
 function setAdminUi(show) {
-  ['tab-req-tunkin', 'tab-sppd', 'tab-pajak', 'tab-kas', 'tab-surat', 'adminOperatorMonBar'].forEach(id => {
+  ['tab-req-tunkin', 'tab-sppd', 'tab-pajak', 'tab-kas', 'tab-surat', 'tab-alat-pdf', 'adminOperatorMonBar'].forEach(id => {
     if ($(id)) $(id).classList.toggle('hidden', !show);
   });
   if (!show) {
     if (typeof kasReset === 'function') kasReset();
     if (typeof smReset === 'function') smReset();
+    if (typeof pdfReset === 'function') pdfReset();
     ['petikanGajiPanel', 'importMonitoringPanel', 'suratPreviewModal', 'bayarModal', 'bayarSusulanModal'].forEach(id => {
       if ($(id)) $(id).classList.add('hidden');
     });
@@ -9094,6 +9421,7 @@ function kasInitSection(id) {
   if (!kasF.tahun) kasF.tahun = String(new Date().getFullYear());
   if (kasState.loaded) kasRenderCurrent();
   kasLoad(kasRenderCurrent);
+  if (id === 'kas-jenis') kasWaLoad();
 }
 
 function kasRenderCurrent() {
@@ -9458,6 +9786,33 @@ function kasSaveSaldoAwal() {
   });
 }
 
+
+/* ---------- INPUT KAS VIA GRUP WHATSAPP ---------- */
+function kasWaLoad() {
+  call('getKasWaInfo', [], d => {
+    $('kasWaAktif').value = d.aktif ? '1' : '0';
+    $('kasWaGrup').value = d.grup || '';
+    $('kasWaOperator').value = d.operator || '';
+    $('kasWaUrl').value = GAS_API_URL;
+    $('kasWaSecret').value = d.secret || '';
+    $('kasTgToken').placeholder = d.tgAda ? 'Token tersimpan (isi hanya bila ingin mengganti)' : 'Dari @BotFather; kosongkan bila tidak diubah';
+    ['kasWaAktif', 'kasWaGrup', 'kasWaOperator', 'kasTgToken', 'btnKasTgHook', 'btnKasWaSave'].forEach(id => { $(id).disabled = !d.admin; });
+    const warna = { BERHASIL: '#15803d', GAGAL: '#b91c1c', DITOLAK: '#b45309', DIBATALKAN: '#6b7280' };
+    $('kasWaRows').innerHTML = (d.log || []).map(r => `<tr>
+      <td>${esc(r.waktu)}</td><td>${esc(r.pengirim)}</td><td>${esc(r.pesan)}</td>
+      <td><b style="color:${warna[r.status] || 'inherit'}">${esc(r.status)}</b></td><td>${esc(r.hasil)}</td></tr>`).join('')
+      || '<tr><td colspan="5" class="muted">Belum ada pesan yang diproses.</td></tr>';
+  });
+}
+function kasWaSave(buatKunciBaru) {
+  call('saveKasWaSetting', [{
+    aktif: $('kasWaAktif').value === '1', operator: $('kasWaOperator').value, grup: $('kasWaGrup').value, buatKunciBaru: !!buatKunciBaru, tgToken: $('kasTgToken').value
+  }], res => { $('kasTgToken').value = ''; msg(res.message, 'success'); kasWaLoad(); });
+}
+function kasTgPasang() {
+  call('setKasTgWebhook', [GAS_API_URL], res => msg(res.message, 'success'));
+}
+
 /* ---------- EXPORT & CETAK ---------- */
 function kasExportExcel() {
   if (typeof XLSX === 'undefined') return msg('Pustaka Excel belum termuat. Periksa koneksi internet lalu coba lagi.', 'error');
@@ -9774,8 +10129,13 @@ function bacaSet(){
 }
 
 /* ---------- draf oleh AI ---------- */
+function statusAiTeks(){
+ var a=S.aiInfo||{};
+ if(a.aktif===undefined)return '<span style="color:#b91c1c">Status: server belum versi terbaru \u2014 pasang Code.gs terbaru lalu Deploy &gt; Manage deployments &gt; Versi baru.</span>';
+ return a.aktif?'<span style="color:#15803d">Status: AKTIF \u00b7 '+esc(a.label)+' \u00b7 model '+esc(a.model)+'</span>':'<span style="color:#b45309">Status: BELUM AKTIF \u2014 isi GEMINI_API_KEY di Script Properties Apps Script, lalu deploy versi baru.</span>';
+}
 function boxDraf(){
- return '<div class="info" style="margin:10px 0"><b>✨ Buat draf dengan AI</b><br><small>Jelaskan surat yang diinginkan: kepada siapa, tentang apa, rujukan, rincian, tanggal/angka yang sudah pasti. AI mengisi kolom di bawah; periksa dan lengkapi sebelum disimpan.</small>'
+ return '<div class="info" style="margin:10px 0"><b>✨ Buat draf dengan AI</b> <small>(tampilan v2026-12-06)</small><br><small>'+statusAiTeks()+'</small><br><small>Jelaskan surat yang diinginkan: kepada siapa, tentang apa, rujukan, rincian, tanggal/angka yang sudah pasti. AI mengisi kolom di bawah; periksa dan lengkapi sebelum disimpan.</small>'
   +'<textarea id="sm_instruksi" rows="3" placeholder="Contoh: Nota dinas kepada Kapolres tentang permohonan pencairan tunjangan kinerja bulan Januari 2027 untuk 120 personel, mengacu pada Perpres ...">'+esc(S.instruksi||'')+'</textarea>'
   +'<div class="act"><button id="sm-draf">✨ Buat Draf</button></div></div>';
 }
