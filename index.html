@@ -2244,6 +2244,12 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
                 <div class="field"><label for="grade">Grade TUNKIN</label><input id="grade" type="number" min="1" max="20"></div>
                 <div class="field"><label for="gol">Golongan / Pangkat</label><input id="gol" placeholder="Otomatis untuk pangkat POLRI"></div>
                 <div class="field"><label for="rekening">Nomor Rekening BNI</label><input id="rekening"></div>
+                <div class="field"><label for="periodeBerlaku">Berlaku Mulai Periode Tunkin *</label><input id="periodeBerlaku" type="month" list="availablePeriodsList"></div>
+              </div>
+              <div class="muted" style="margin-bottom:8px;">
+                Perubahan (personel baru, pangkat, jabatan, grade, jenis) otomatis menghitung ulang snapshot TUNKIN <strong>mulai periode di atas dan sesudahnya</strong>; bulan sebelumnya tidak berubah.
+                Pilih bulan permintaan yang sedang disiapkan (mis. Januari). Personel lama yang sempat dihapus/non-aktif cukup ditambahkan lagi dengan NRP/NIP yang sama: sistem mengaktifkannya kembali.
+                Kolom Grade terisi otomatis dari pangkat (POLRI); bila grade jabatan berbeda dengan grade pangkat, ubah Grade secara manual setelah mengisi Pangkat.
               </div>
               <div class="actions">
                 <button type="button" class="primary" id="savePersonBtn" onclick="savePerson()">Simpan Personel Baru</button>
@@ -2262,7 +2268,9 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
                 <div class="field"><label for="stStatus">Status *</label><select id="stStatus"><option>MUTASI</option><option>PENSIUN</option><option>SUSULAN</option><option>DUMMY</option><option>AKTIF</option></select></div>
                 <div class="field"><label for="stTanggal">Tanggal Efektif *</label><input id="stTanggal" type="date"></div>
                 <div class="field"><label for="stAlasan">Alasan / Tujuan Mutasi *</label><input id="stAlasan"></div>
+                <div class="field"><label for="stPeriodeBerlaku">Berlaku Mulai Periode Tunkin *</label><input id="stPeriodeBerlaku" type="month" list="availablePeriodsList"></div>
               </div>
+              <div class="muted" style="margin-bottom:8px;">Perubahan status menghitung ulang snapshot TUNKIN mulai periode ini dan sesudahnya (personel non-aktif dikeluarkan, personel AKTIF masuk kembali).</div>
               <button type="button" class="primary" onclick="saveStatus()">Simpan Status Personel</button>
             </div>
           </section>
@@ -4056,6 +4064,8 @@ function showSubSection(sectionId) {
   if (sectionId === 'status' && !$('stTanggal').value) {
     $('stTanggal').value = new Date().toISOString().slice(0, 10);
   }
+  if (sectionId === 'status') isiPeriodeBerlaku('stPeriodeBerlaku', false);
+  if (sectionId === 'form') isiPeriodeBerlaku('periodeBerlaku', false);
   if (sectionId === 'riwayat') loadHistory();
   if (sectionId === 'periksa-data') pkPeriodeAwal('pkPeriode');
   if (sectionId === 'rekonsiliasi') pkPeriodeAwal('rkPeriode');
@@ -7176,6 +7186,22 @@ function loadPeople() {
   });
 }
 
+// Mengisi kolom "Berlaku Mulai Periode" dengan Periode Kerja di Dashboard (paksa = timpa isian yang ada).
+function isiPeriodeBerlaku(idField, paksa) {
+  const el = $(idField);
+  if (!el) return;
+  if (paksa || !el.value) el.value = ($('periodDash') && $('periodDash').value) || '';
+}
+
+// Peringatan bila periode berlaku lebih lama dari Periode Kerja (berarti mengubah snapshot bulan yang mungkin sudah diajukan).
+function periodeBerlakuAman(periodeBerlaku) {
+  const kerja = ($('periodDash') && $('periodDash').value) || '';
+  if (kerja && periodeBerlaku < kerja) {
+    return confirm('Periode berlaku (' + periodeBerlaku + ') LEBIH LAMA dari Periode Kerja (' + kerja + ').\n\nSnapshot TUNKIN periode ' + periodeBerlaku + ' dan sesudahnya yang sudah dibuat akan dihitung ulang (termasuk bulan yang mungkin sudah diajukan).\n\nLanjutkan?');
+  }
+  return true;
+}
+
 function autoFillRankInfo() {
   const jenis = ($('jenis').value || '').toUpperCase();
   if (jenis === 'PNS' || jenis === 'PPPK') return;
@@ -7198,6 +7224,7 @@ function editPerson(nrp) {
     $('grade').value = p.grade;
     $('gol').value = p.gol;
     $('rekening').value = p.rekening;
+    isiPeriodeBerlaku('periodeBerlaku', true);
     $('formHeading').textContent = 'Ubah Personel — ' + p.nama;
     $('savePersonBtn').textContent = 'Simpan Perubahan';
     $('savePersonBtn').dataset.mode = 'edit';
@@ -7209,6 +7236,7 @@ function resetForm() {
   ['nama', 'nrp', 'pangkat', 'jabatan', 'grade', 'gol', 'rekening'].forEach(id => $(id).value = '');
   $('nrp').disabled = false;
   $('jenis').value = 'POLRI UMUM';
+  isiPeriodeBerlaku('periodeBerlaku', true);
   $('formHeading').textContent = 'Tambah Personel Baru';
   $('savePersonBtn').textContent = 'Simpan Personel Baru';
   $('savePersonBtn').dataset.mode = 'create';
@@ -7223,8 +7251,11 @@ function savePerson() {
     jabatan: $('jabatan').value,
     grade: $('grade').value,
     gol: $('gol').value,
-    rekening: $('rekening').value
+    rekening: $('rekening').value,
+    periodeBerlaku: ($('periodeBerlaku').value || '').trim()
   };
+  if (!/^\d{4}-\d{2}$/.test(p.periodeBerlaku)) return msg('Isi "Berlaku Mulai Periode Tunkin" terlebih dahulu.', 'error');
+  if (!periodeBerlakuAman(p.periodeBerlaku)) return;
   const isEdit = $('savePersonBtn').dataset.mode === 'edit';
   call(isEdit ? 'updatePersonnel' : 'savePersonnel', [p], r => {
     msg(r.message + (r.warning ? ' — ' + r.warning : ''), 'success');
@@ -7235,6 +7266,7 @@ function savePerson() {
 
 function prepStatus(nrp) {
   $('stNrp').value = nrp;
+  isiPeriodeBerlaku('stPeriodeBerlaku', true);
   if (!$('stTanggal').value) {
     $('stTanggal').value = new Date().toISOString().slice(0, 10);
   }
@@ -7242,11 +7274,15 @@ function prepStatus(nrp) {
 }
 
 function saveStatus() {
+  const periodeBerlaku = ($('stPeriodeBerlaku').value || '').trim();
+  if (!/^\d{4}-\d{2}$/.test(periodeBerlaku)) return msg('Isi "Berlaku Mulai Periode Tunkin" terlebih dahulu.', 'error');
+  if (!periodeBerlakuAman(periodeBerlaku)) return;
   call('setPersonnelStatus', [{
     nrp: $('stNrp').value,
     status: $('stStatus').value,
     tanggal: $('stTanggal').value,
-    alasan: $('stAlasan').value
+    alasan: $('stAlasan').value,
+    periodeBerlaku: periodeBerlaku
   }], r => {
     msg(r.message, 'success');
     $('stAlasan').value = '';
@@ -9648,6 +9684,7 @@ var CSS='@page{size:A4;margin:2cm 2cm 3cm 3cm;@top-center{content:counter(page);
 
 function periksa(jenis,d){
  var w=[],teks=[d.rujukan,d.isi,d.penutup].join(' ');
+ if(sisaPenanda(d))w.push('Masih ada penanda [ ... ] yang belum dilengkapi.');
  if(/^(AIPDA|AIPTU|BRIPDA|BRIPTU|BRIGPOL|BRIPKA|IPDA|IPTU|AKP|KOMPOL|AKBP)\b/i.test(d.ttdPangkat||''))w.push('Pangkat penanda tangan jangan disingkat.');
  if((jenis==='ND'||jenis==='SURAT'||jenis==='PGT')&&/^[A-Z][a-z]/.test(d.hal||''))w.push('Isi "Hal" diawali huruf kecil, kecuali nama diri.');
  if(/\btersebut\b|\bdi atas\b/i.test(teks))w.push('Perkap menyarankan menghindari kata "tersebut" dan "di atas".');
@@ -9658,9 +9695,14 @@ function periksa(jenis,d){
 }
 function pratinjau(jenis,d,tgl,nomor,status){
  var draf=status==='BATAL'?'BATAL':(S.jenis[jenis].pola!=='tanpa'&&!status?'DRAF':'');
- var html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(S.jenis[jenis].label)+'</title><style>'+CSS+(d.font==='Arial Narrow'?'body{font-family:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif}':'')+'</style></head><body>'+(draf?'<div class="draf">'+draf+'</div>':'')+susun(jenis,d,tgl,nomor||polaNomor(jenis,d,tgl))+'</body></html>';
+ var html=pratinjauHtml(jenis,d,tgl,nomor,status);
  $('#sm-mtitle').textContent='Pratinjau '+S.jenis[jenis].label+(draf?' ('+draf+')':'')+periksa(jenis,d).map(function(x){return ' | Periksa: '+x}).join('');
  $('#sm-frame').srcdoc=html;$('#sm-modal').style.display='flex';
+}
+function pratinjauHtml(jenis,d,tgl,nomor,status){
+ var draf=status==='BATAL'?'BATAL':(S.jenis[jenis].pola!=='tanpa'&&!status?'DRAF':'');
+ var html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(S.jenis[jenis].label)+'</title><style>'+CSS+(d.font==='Arial Narrow'?'body{font-family:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif}':'')+'</style></head><body>'+(draf?'<div class="draf">'+draf+'</div>':'')+susun(jenis,d,tgl,nomor||polaNomor(jenis,d,tgl))+'</body></html>';
+ return html;
 }
 
 /* ---------- formulir ---------- */
@@ -9682,9 +9724,9 @@ function viewBuat(){
  else h+='<div><div class="info">'+j.label+' tidak diberi nomor sendiri.</div></div>';
  h+='<div><label for="sm_tglKosong">Tanggal di naskah</label><select id="sm_tglKosong">'+opsi({tidak:'Dicetak lengkap',ya:'Dikosongkan (diisi tangan)'},d.tglKosong||'tidak')+'</select></div>';
  h+='<div><label for="sm_font">Jenis huruf</label><select id="sm_font">'+opsi({'Arial':'Arial 12','Arial Narrow':'Arial Narrow 12'},d.font||'Arial')+'</select></div>';
- h+='</div>'+input('hal',({TS:'Tentang',PENG:'Tentang',LAP:'Judul laporan',BA:'Perihal berita acara',NOTULA:'Nama rapat'})[jenis]||'Hal / perihal','text',d.hal||'',jenis==='ND'||jenis==='SURAT'||jenis==='PGT'?'singkat, huruf kecil, tanpa titik':'');
+ h+='</div>'+boxDraf()+input('hal',({TS:'Tentang',PENG:'Tentang',LAP:'Judul laporan',BA:'Perihal berita acara',NOTULA:'Nama rapat'})[jenis]||'Hal / perihal','text',d.hal||'',jenis==='ND'||jenis==='SURAT'||jenis==='PGT'?'singkat, huruf kecil, tanpa titik':'');
  ISIAN[jenis].forEach(function(k){var x=F[k];h+=input(k,x[0],x[1],d[k]||(k==='kotaTujuan'?S.setting.kota:''),x[2])});
- h+='<div class="act"><button id="sm-prev">Lihat Hasil Surat</button><button class="primary" id="sm-save">'+(S.edit?'Simpan Perubahan':j.pola==='tanpa'?'Simpan ke Arsip':'Simpan & Ambil Nomor')+'</button><button id="sm-new">Surat Baru</button></div></div>';
+ h+='<div class="act"><button id="sm-prev">Lihat Hasil Surat</button><button id="sm-ai" title="Periksa format &amp; tata letak dengan AI">✨ Periksa Format dengan AI</button><button class="primary" id="sm-save">'+(S.edit?'Simpan Perubahan':j.pola==='tanpa'?'Simpan ke Arsip':'Simpan & Ambil Nomor')+'</button><button id="sm-new">Surat Baru</button></div></div><div id="sm-ai-out"></div>';
  return h;
 }
 function baca(){
@@ -9697,7 +9739,7 @@ function baca(){
  else Object.assign(d,{ttdId:id,ttdJabatan:p.jabatan,ttdNama:p.nama,ttdPangkat:p.pangkat,ttdNrp:p.nrp,kodeSatker:S.jenis[jenis].pola==='korespondensi'?p.kodeSatker:(p.kodeSatker||'')});
  return {jenis:jenis,tanggal:$('#sm_tanggal').value||today(),manual:$('#sm_manual')?$('#sm_manual').value:'',data:d};
 }
-function baru(jenis){S.edit=null;S.form={jenis:jenis};S.token=Date.now()+'-'+Math.random().toString(36).slice(2)}
+function baru(jenis){S.ai=null;S.draf=null;S.instruksi='';S.edit=null;S.form={jenis:jenis};S.token=Date.now()+'-'+Math.random().toString(36).slice(2)}
 
 /* ---------- arsip ---------- */
 function viewArsip(){
@@ -9718,16 +9760,106 @@ function viewSet(){
   h+='<div class="sm-p" data-id="'+esc(p.id)+'" style="border-top:1px solid #e3e7ee;margin-top:10px"><div class="g">'+[['label',p.id?'Sebutan':'Sebutan (isi untuk menambah)'],['nama','Nama'],['pangkat','Pangkat (tidak disingkat)'],['nrp','NRP/NIP'],['kodeSatker','Kode Satfung']].map(function(x){return '<div><label>'+x[1]+'</label><input data-k="'+x[0]+'" value="'+esc(p[x[0]])+'"></div>'}).join('')+'<div><label>Jabatan di tanda tangan</label><textarea data-k="jabatan">'+esc(p.jabatan)+'</textarea></div></div></div>';
  });
  var aw=Object.keys(s.nomorAwal||{}).map(function(k){return k+'='+s.nomorAwal[k]}).join('\n');
- h+='</div><div class="card">'+input('nomorAwal','Nomor terakhir di buku manual','area',aw,'Format JENIS|TAHUN|SERI=nomor, mis. ND|2026|Sikeu=145 (SERI "POLRES" untuk tanda tangan Kapolres)')+'<div class="info">Kode JENIS: '+Object.keys(S.jenis).map(function(k){return k+' = '+S.jenis[k].label}).join(', ')+'</div><div class="act"><button class="primary" id="sm-saveset">Simpan Pengaturan</button></div></div>';
+ h+='</div><div class="card">'+input('pedomanAI','Pedoman format untuk Asisten AI','big',s.pedomanAI||'','Tempel kutipan jukminu terbaru yang berlaku. AI hanya memakai teks ini sebagai acuan.')+'</div><div class="card">'+input('nomorAwal','Nomor terakhir di buku manual','area',aw,'Format JENIS|TAHUN|SERI=nomor, mis. ND|2026|Sikeu=145 (SERI "POLRES" untuk tanda tangan Kapolres)')+'<div class="info">Kode JENIS: '+Object.keys(S.jenis).map(function(k){return k+' = '+S.jenis[k].label}).join(', ')+'</div><div class="act"><button class="primary" id="sm-saveset">Simpan Pengaturan</button></div></div>';
  return h;
 }
 function bacaSet(){
  var s=Object.assign({},S.setting);
  ['kopInstansi','kopNotaDinas','alamat','kota','kkaDefault'].forEach(function(k){s[k]=$('#sm_'+k).value.trim()});
+ s.pedomanAI=$('#sm_pedomanAI').value.trim();
  s.penandatangan=[].map.call(document.querySelectorAll('#surat .sm-p'),function(el,i){var p={id:el.dataset.id||('p'+Date.now()+i)};el.querySelectorAll('[data-k]').forEach(function(x){p[x.dataset.k]=x.value.trim()});return p}).filter(function(p){return p.label});
  if(!s.penandatangan.length)throw new Error('Minimal satu penanda tangan.');
  s.nomorAwal={};lines($('#sm_nomorAwal').value).forEach(function(l){var m=l.match(/^([A-Z]+\|\d{4}\|[^=]+?)\s*=\s*(\d+)$/);if(!m)throw new Error('Format nomor awal salah: '+l);s.nomorAwal[m[1]]=Number(m[2])});
  return s;
+}
+
+/* ---------- draf oleh AI ---------- */
+function boxDraf(){
+ return '<div class="info" style="margin:10px 0"><b>✨ Buat draf dengan AI</b><br><small>Jelaskan surat yang diinginkan: kepada siapa, tentang apa, rujukan, rincian, tanggal/angka yang sudah pasti. AI mengisi kolom di bawah; periksa dan lengkapi sebelum disimpan.</small>'
+  +'<textarea id="sm_instruksi" rows="3" placeholder="Contoh: Nota dinas kepada Kapolres tentang permohonan pencairan tunjangan kinerja bulan Januari 2027 untuk 120 personel, mengacu pada Perpres ...">'+esc(S.instruksi||'')+'</textarea>'
+  +'<div class="act"><button id="sm-draf">✨ Buat Draf</button></div></div>';
+}
+function bahanIsian(jenis){return ['hal'].concat(ISIAN[jenis]).filter(function(k){return k!=='paraf'})}
+function buatDraf(btn){
+ var f=baca(),ai=S.aiInfo||{},ins=($('#sm_instruksi').value||'').trim();S.instruksi=ins;
+ if(/^(T|R|SR)$/.test(f.data.klasifikasi||'B'))return alert('Surat berklasifikasi Terbatas/Rahasia/Sangat Rahasia tidak dikirim ke layanan AI. Susun secara manual.');
+ if(ins.length<10)return alert('Jelaskan dulu surat yang ingin dibuat (minimal satu kalimat).');
+ if(ai.aktif===false)return alert('Asisten AI belum diaktifkan. Admin perlu mengisi GEMINI_API_KEY (gratis) atau ANTHROPIC_API_KEY di Script Properties Apps Script.');
+ var kode=bahanIsian(f.jenis),petunjuk={hal:['Hal / perihal','Nota dinas, surat dinas, pengantar: singkat, diawali huruf kecil, tanpa titik. Telaahan staf/pengumuman/laporan/berita acara/notula: berupa judul atau perihal.']},sekarang={};
+ kode.forEach(function(k){if(F[k])petunjuk[k]=[F[k][0],F[k][2]||''];if(f.data[k]&&!(AWAL[f.jenis]&&AWAL[f.jenis][k]===f.data[k]))sekarang[k]=f.data[k]});
+ if(!confirm('Penjelasan Anda dan isian yang sudah terisi akan dikirim ke layanan AI '+(ai.label||'')+' untuk dibuatkan draf. Nama dan NRP penanda tangan tidak dikirim.'+(ai.gratis?'\n\nPERHATIAN: pada paket GRATIS Google, isi yang dikirim dapat dipakai Google untuk meningkatkan produknya. Jangan memasukkan data pribadi atau informasi sensitif.':'')+(Object.keys(sekarang).length?'\n\nIsian yang sudah terisi dapat diubah oleh AI.':'')+'\n\nLanjutkan?'))return;
+ var asal=btn.textContent;btn.disabled=true;btn.textContent='Menyusun draf...';
+ panggil('SM_buatDrafAI',{jenis:f.jenis,tanggal:f.tanggal,klasifikasi:f.data.klasifikasi,instruksi:ins,isian:kode,petunjuk:petunjuk,sekarang:sekarang}).then(function(r){
+  Object.keys(r.isian).forEach(function(k){var e=$('#sm_'+k);if(e)e.value=r.isian[k]});
+  S.ai=null;S.draf=r;tampilAI();
+  var el=$('#sm_hal');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});
+ }).catch(gagal).then(function(){btn.disabled=false;btn.textContent=asal});
+}
+function sisaPenanda(d){
+ var semua=Object.keys(d).filter(function(k){return !/^(ttd|kodeSatker$|klasifikasi$|kka$|font$|tglKosong$)/.test(k)}).map(function(k){return d[k]}).join('\n');
+ return /\[[^\]\n]*[A-Za-z][^\]\n]*\]/.test(semua);
+}
+/* ---------- asisten AI ---------- */
+function ukurTataLetak(html){
+ return new Promise(function(res){
+  var fr=document.createElement('iframe');
+  fr.style.cssText='position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0;visibility:hidden';
+  var selesai=false,fin=function(v){if(selesai)return;selesai=true;try{document.body.removeChild(fr)}catch(e){}res(v)};
+  fr.onload=function(){
+   try{
+    var dd=fr.contentDocument,tinggi=dd.documentElement.scrollHeight,hal=1122.5,akhir=dd.querySelector('.akhir')||dd.querySelector('.kaki');
+    var o={perkiraanJumlahHalaman:Math.max(1,Math.ceil((tinggi-4)/hal))};
+    if(akhir){var r=akhir.getBoundingClientRect(),t=r.top+(dd.defaultView.scrollY||0),b=r.bottom+(dd.defaultView.scrollY||0);
+     o.blokTandaTanganDimulaiDiHalaman=Math.floor(t/hal)+1;o.blokTandaTanganBerakhirDiHalaman=Math.floor((b-1)/hal)+1;
+     o.catatan='Perkiraan dari tampilan layar (96 dpi); hasil cetak dapat sedikit berbeda.'}
+    fin(o);
+   }catch(e){fin({})}
+  };
+  setTimeout(function(){fin({})},4000);
+  document.body.appendChild(fr);fr.srcdoc=html;
+ });
+}
+function tampilDraf(el){
+ var r=S.draf,h='<div class="card"><b>✨ Draf dibuat oleh AI</b><div class="info">Kolom surat sudah terisi. <b>Periksa seluruh isi</b> (fakta, angka, nama, rujukan) sebelum menekan Lihat Hasil atau Simpan. Tanda <b>[ ... ]</b> berarti data belum diberikan dan harus Anda lengkapi.</div>';
+ if(r.catatan.length)h+='<div><b>Perlu dilengkapi / diverifikasi:</b><ul style="margin:4px 0 8px 18px">'+r.catatan.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+'</ul></div>';
+ h+='<small>Penyedia: '+esc(r.penyedia||'-')+' · Model: '+esc(r.model||'-')+'. Tombol "Periksa Format dengan AI" dapat dipakai untuk memeriksa hasilnya.</small></div>';
+ el.innerHTML=h;
+}
+function tampilAI(){
+ var el=$('#sm-ai-out');if(!el)return;
+ if(!S.ai&&S.draf)return tampilDraf(el);
+ if(!S.ai)return;
+ var a=S.ai,warna={KRITIS:'#b91c1c',SARAN:'#b45309',INFO:'#475569'};
+ var nilai={SESUAI:'Sesuai pedoman',PERLU_PERBAIKAN:'Perlu perbaikan',BANYAK_MASALAH:'Banyak masalah'}[a.penilaian]||a.penilaian;
+ var h='<div class="card"><b>✨ Hasil pemeriksaan AI: '+esc(nilai)+'</b><div class="info">'+esc(a.ringkasan)+'</div>';
+ if(!a.temuan.length)h+='<div>Tidak ada temuan.</div>';
+ a.temuan.forEach(function(t){
+  h+='<div style="border-top:1px solid #e3e7ee;padding:8px 0"><span style="color:'+(warna[t.tingkat]||'#475569')+';font-weight:700">'+esc(t.tingkat)+'</span> · <b>'+esc(t.bagian)+'</b><br>'+esc(t.masalah)+(t.saran?'<br><i>Saran:</i> '+esc(t.saran):'')+(t.dasar?'<br><small>Dasar: '+esc(t.dasar)+'</small>':'')+'</div>';
+ });
+ if(a.perbaikan.length){
+  h+='<div style="border-top:1px solid #e3e7ee;padding-top:8px"><b>Usulan perbaikan isian</b> <small>(periksa dahulu; tidak ada yang berubah sebelum Anda menekan Terapkan)</small></div>';
+  a.perbaikan.forEach(function(p,i){
+   var lab=(F[p.isian]&&F[p.isian][0])||(p.isian==='hal'?'Hal / perihal':p.isian);
+   h+='<div style="margin:6px 0"><b>'+esc(lab)+'</b><pre style="white-space:pre-wrap;background:#f6f8fb;padding:6px;border-radius:6px;margin:4px 0">'+esc(p.teks)+'</pre><button data-ai="'+i+'">Terapkan ke isian</button></div>';
+  });
+ }
+ h+='<small>Penyedia: '+esc(a.penyedia||'-')+' \u00b7 Model: '+esc(a.model||'-')+'. AI dapat keliru; keputusan akhir tetap pada pejabat penandatangan dan jukminu resmi.</small></div>';
+ el.innerHTML=h;
+}
+function periksaAI(btn){
+ var f=baca();
+ if(/^(T|R|SR)$/.test(f.data.klasifikasi||'B'))return alert('Surat berklasifikasi Terbatas/Rahasia/Sangat Rahasia tidak dikirim ke layanan AI. Periksa secara manual.');
+ if(!f.data.hal)return alert('Isi Hal / judul terlebih dahulu.');
+var ai=S.aiInfo||{};
+ if(ai.aktif===false)return alert('Asisten AI belum diaktifkan. Admin perlu mengisi GEMINI_API_KEY (gratis) atau ANTHROPIC_API_KEY di Script Properties Apps Script.');
+ if(!confirm('Isi surat ini akan dikirim ke layanan AI '+(ai.label||'')+' untuk diperiksa formatnya. Nama dan NRP penanda tangan tidak dikirim.'+(ai.gratis?'\n\nPERHATIAN: pada paket GRATIS Google, isi yang dikirim dapat dipakai Google untuk meningkatkan produknya. Jangan kirim surat yang memuat data pribadi atau informasi sensitif.':'')+'\n\nLanjutkan?'))return;
+ var dm=Object.assign({},f.data,{ttdNama:'[NAMA PEJABAT]',ttdNrp:'[NRP]'});
+ var html=pratinjauHtml(f.jenis,dm,f.tanggal,S.edit?S.edit.NOMOR:'',S.edit?S.edit.STATUS:'');
+ html=html.replace(/src="data:[^"]*"/g,'src="data:..."');
+ var asal=btn.textContent;btn.disabled=true;btn.textContent='Memeriksa...';
+ ukurTataLetak(html).then(function(tl){
+  return panggil('SM_periksaAI',{jenis:f.jenis,tanggal:f.tanggal,data:dm,isian:['hal'].concat(ISIAN[f.jenis]).filter(function(k){return k!=='paraf'}),html:html,css:CSS,tataLetak:tl});
+ }).then(function(r){S.ai=r;S.draf=null;S.aiForm=f.jenis;tampilAI()}).catch(gagal).then(function(){btn.disabled=false;btn.textContent=asal});
 }
 
 /* ---------- kendali ---------- */
@@ -9735,6 +9867,7 @@ function render(){
  if(!S.setting)return;
  $('#sm-main').innerHTML=S.tab==='buat'?viewBuat():S.tab==='arsip'?viewArsip():viewSet();
  if(S.tab==='arsip')isiArsip();
+ if(S.tab==='buat')tampilAI();
 }
 function muatArsip(){return panggil('SM_getArsip').then(function(a){S.arsip=a})}
 window.smBuka=function(tab){
@@ -9745,9 +9878,9 @@ window.smBuka=function(tab){
   return render();
  }
  S.tab=tab;$('#sm-main').textContent='Memuat...';
- panggil('SM_init').then(function(r){S.jenis=r.jenis;S.setting=r.setting;S.arsip=r.arsip;baru('ND');render()}).catch(function(e){$('#sm-main').textContent=e.message||e});
+ panggil('SM_init').then(function(r){S.jenis=r.jenis;S.setting=r.setting;S.arsip=r.arsip;S.aiInfo=r.ai||{};baru('ND');render()}).catch(function(e){$('#sm-main').textContent=e.message||e});
 };
-window.smReset=function(){S.setting=null;S.arsip=[];S.edit=null;S.form={};$('#sm-main').innerHTML='';$('#sm-frame').srcdoc='';$('#sm-modal').style.display='none'};
+window.smReset=function(){S.ai=null;S.draf=null;S.setting=null;S.arsip=[];S.edit=null;S.form={};$('#sm-main').innerHTML='';$('#sm-frame').srcdoc='';$('#sm-modal').style.display='none'};
 $('#sm-mclose').onclick=function(){$('#sm-modal').style.display='none'};
 $('#sm-print').onclick=function(){var w=$('#sm-frame').contentWindow;w.focus();w.print()};
 $('#surat').addEventListener('input',function(e){if(/^sm_f[jtq]$/.test(e.target.id))isiArsip()});
@@ -9758,9 +9891,16 @@ $('#surat').addEventListener('change',function(e){
 $('#surat').addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b)return;
  if(b.id==='sm-prev'){var f=baca();var o=S.edit;pratinjau(f.jenis,f.data,f.tanggal,o?o.NOMOR:'',o?o.STATUS:'')}
- if(b.id==='sm-new'){baru($('#sm_jenis').value);render()}
+if(b.id==='sm-new'){baru($('#sm_jenis').value);render()}
+ if(b.id==='sm-ai')periksaAI(b);
+ if(b.id==='sm-draf')buatDraf(b);
+ if(b.dataset.ai!==undefined&&S.ai&&S.ai.perbaikan[b.dataset.ai]){
+  var p=S.ai.perbaikan[b.dataset.ai],e=$('#sm_'+p.isian);
+  if(e){e.value=p.teks;b.disabled=true;b.textContent='Sudah diterapkan';}
+ }
  if(b.id==='sm-save'){
   var f=baca();if(!f.data.hal)return alert('Hal / judul wajib diisi.');
+  if(sisaPenanda(f.data)&&!confirm('Masih ada penanda [ ... ] yang belum dilengkapi di isi surat. Tetap simpan?'))return;
   if(!S.edit&&S.jenis[f.jenis].pola!=='tanpa'&&!confirm('Ambil nomor untuk surat ini? Nomor yang sudah diambil tidak dapat dihapus, hanya dibatalkan.'))return;
   b.disabled=true;
   panggil('SM_simpan',{id:S.edit?S.edit.ID:'',token:S.token,jenis:f.jenis,tanggal:f.tanggal,nomorManual:f.manual,data:f.data}).then(function(r){
