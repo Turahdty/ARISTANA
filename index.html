@@ -1492,6 +1492,36 @@
     #pdf .pdf-pesan { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: var(--sakti-red-bg); color: var(--sakti-red); }
     #pdf .pdf-ok { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--sakti-green-bg); color: var(--sakti-green); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     @media (max-width: 700px) { #pdf .pdf-row { grid-template-columns: 24px 22px minmax(0, 1fr); } #pdf .pdf-range, #pdf .pdf-aksi { grid-column: 1 / -1; } }
+    /* ===== Alat PDF lanjutan ===== */
+    #pdf .pdf-bar button.px-on, #pdfx-main .pdf-bar button.px-on { background: var(--sakti-blue); color: #fff; border-color: var(--sakti-blue); }
+    #pdfx-main .pdf-bar button:disabled { opacity: .5; cursor: not-allowed; }
+    #pdfx-main .px-opsi { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+    #pdfx-main .px-radio { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+    #pdfx-main .px-kotak { border: 1px solid var(--sakti-border); border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: var(--sakti-surface); }
+    #pdfx-main .px-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; margin-top: 8px; }
+    #pdfx-main .px-pg { border: 2px solid var(--sakti-border); border-radius: 10px; padding: 6px; background: var(--sakti-surface); cursor: pointer; text-align: center; user-select: none; }
+    #pdfx-main .px-pg.px-sel { border-color: var(--sakti-blue-mid); background: var(--info-bg, #e8f1fc); }
+    #pdfx-main .px-pgimg { height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; border-radius: 6px; border: 1px solid var(--sakti-border); }
+    #pdfx-main .px-pgimg img { max-width: 100%; max-height: 100%; transition: transform .15s; }
+    #pdfx-main .px-pgno { font-size: 12px; color: var(--sakti-muted); margin-top: 4px; }
+    #pdfx-main .px-pgact { display: flex; gap: 4px; justify-content: center; margin-top: 4px; }
+    #pdfx-main .px-pgact button { padding: 2px 9px; }
+    #pdfx-main .px-edscroll { overflow: auto; max-height: 72vh; border: 1px solid var(--sakti-border); border-radius: 8px; background: #8a94a3; padding: 12px; }
+    #pdfx-main .px-edwrap { position: relative; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,.35); background: #fff; }
+    #pdfx-main .px-edwrap canvas { display: block; }
+    #pdfx-main .px-edlayer { position: absolute; inset: 0; touch-action: none; }
+    #pdfx-main .px-hit { position: absolute; cursor: pointer; outline: 1px dashed rgba(37,99,235,.55); background: rgba(37,99,235,.07); }
+    #pdfx-main .px-hit:hover { background: rgba(37,99,235,.22); }
+    #pdfx-main .px-an { position: absolute; box-sizing: border-box; outline: 1px dashed transparent; }
+    #pdfx-main .px-an:hover, #pdfx-main .px-an-sel { outline-color: var(--sakti-blue-mid); }
+    #pdfx-main .px-txt { outline: none; min-height: 1em; min-width: 20px; cursor: text; word-break: break-word; }
+    #pdfx-main .px-h { position: absolute; display: none; background: var(--sakti-blue); color: #fff; font-size: 11px; line-height: 16px; text-align: center; border-radius: 4px; cursor: pointer; user-select: none; }
+    #pdfx-main .px-an:hover .px-h, #pdfx-main .px-an-sel .px-h { display: block; }
+    #pdfx-main .px-mv { left: -2px; top: -18px; width: 18px; cursor: move; }
+    #pdfx-main .px-x { right: -2px; top: -18px; width: 18px; background: var(--sakti-red); }
+    #pdfx-main .px-rs { right: -5px; bottom: -5px; width: 10px; height: 10px; cursor: nwse-resize; }
+    #pdfx-main .px-sibuk { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--info-bg, #e8f1fc); color: var(--sakti-blue); }
+    #pdfx-main .px-band { position: absolute; border: 1px dashed var(--sakti-blue); background: rgba(37,99,235,.12); pointer-events: none; }
   </style>
   <style id="aristanaTema">
     /* ================= WARNA SEMANTIK (TERANG) ================= */
@@ -2794,7 +2824,7 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
               <p class="muted">Modul ini khusus untuk <strong>ADMIN</strong> dan <strong>OPERATOR</strong>.</p>
             </div>
           </section>
-          <section id="pdf" class="view-section hidden"><div id="pdf-main"></div></section>
+          <section id="pdf" class="view-section hidden"><div id="pdf-main"></div><div id="pdfx-main" class="hidden"></div></section>
 
           <!-- 5. MODUL MONITORING KAS SIKEU (ADMIN / OPERATOR) -->
           <section id="lock-kas" class="view-section hidden">
@@ -3894,6 +3924,7 @@ async function pdfTambahFile(daftar) {
 }
 
 function pdfReset() {
+  if (typeof pxReset === 'function') pxReset();
   if (PDFT.url) { try { URL.revokeObjectURL(PDFT.url); } catch (e) {} }
   PDFT.items = []; PDFT.url = null; PDFT.hasil = null; PDFT.pesan = ''; PDFT.sibuk = false;
   if ($('pdf-main')) $('pdf-main').innerHTML = '';
@@ -3996,6 +4027,850 @@ function pdfInit() {
   }
   pdfRender();
 }
+/* ---------- ALAT PDF LANJUTAN ---------- */
+// Pisah & atur halaman, kompres, konversi, edit PDF, tanda air & nomor halaman.
+// Semua diproses di browser. File TIDAK diunggah. pdf.js dan JSZip dimuat dari jsdelivr hanya saat dibutuhkan.
+const PX_CDN = {
+  pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+  worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+  jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'
+};
+const PX_MAKS_MB = 100;
+const PX_SKRIP = {};
+let PX = { tool: '', bytes: null, nama: '', doc: null, total: 0, pesan: '', sibuk: false, status: '', hasil: null, url: null, tok: 0, hal: [], thumb: {}, opsi: {}, ed: null };
+
+function pxMuatSkrip(url) {
+  if (!PX_SKRIP[url]) {
+    PX_SKRIP[url] = new Promise(function (res, rej) {
+      const s = document.createElement('script');
+      s.src = url; s.onload = res;
+      s.onerror = function () { delete PX_SKRIP[url]; rej(new Error('Pustaka tidak dapat dimuat dari internet. Periksa koneksi lalu coba lagi.')); };
+      document.head.appendChild(s);
+    });
+  }
+  return PX_SKRIP[url];
+}
+async function pxPdfjs() {
+  if (!window.pdfjsLib) await pxMuatSkrip(PX_CDN.pdfjs);
+  if (!window.pdfjsWorker) { try { await pxMuatSkrip(PX_CDN.worker); } catch (e) { /* pdf.js akan memuatnya sendiri */ } }
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = PX_CDN.worker;
+  return window.pdfjsLib;
+}
+async function pxZip() {
+  if (!window.JSZip) await pxMuatSkrip(PX_CDN.jszip);
+  return window.JSZip;
+}
+async function pxBukaPdfjs(bytes) {
+  const L = await pxPdfjs();
+  try { return await L.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false }).promise; }
+  catch (e) {
+    if (e && e.name === 'PasswordException') throw new Error('PDF ini dilindungi password dan tidak dapat dibuka.');
+    throw new Error('PDF tidak dapat dibaca (rusak atau bukan PDF).');
+  }
+}
+function pxCekPustaka() {
+  if (typeof PDFLib === 'undefined') throw new Error('Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+}
+function pxNamaDasar() { return String(PX.nama || 'dokumen').replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9 ._-]/g, '').trim() || 'dokumen'; }
+function pxHex(h) {
+  const m = String(h || '').match(/^#?([0-9a-f]{6})$/i); const n = m ? parseInt(m[1], 16) : 0;
+  return PDFLib.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+}
+function pxTeksAman(font, s) {
+  let out = '';
+  for (const ch of String(s == null ? '' : s)) {
+    if (ch === '\n') { out += ch; continue; }
+    try { font.encodeText(ch); out += ch; } catch (e) { out += '?'; }
+  }
+  return out;
+}
+function pxBlob(bytes, tipe) { return new Blob([bytes], { type: tipe }); }
+function pxUnduhUrl(url, nama) {
+  const a = document.createElement('a'); a.href = url; a.download = nama; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function pxSelesai(bytes, nama, tipe, info, otomatis) {
+  if (PX.url) { try { URL.revokeObjectURL(PX.url); } catch (e) {} }
+  const blob = pxBlob(bytes, tipe);
+  PX.url = URL.createObjectURL(blob);
+  PX.hasil = { nama: nama, size: blob.size, info: info || '' };
+  PX.sibuk = false; PX.status = '';
+  pxRender();
+  if (otomatis !== false) pxUnduhUrl(PX.url, nama);
+}
+function pxGalat(e) { PX.sibuk = false; PX.status = ''; PX.pesan = (e && e.message) ? e.message : String(e); pxRender(); }
+function pxKerja(status) { PX.sibuk = true; PX.status = status; PX.pesan = ''; PX.hasil = null; pxRender(); }
+function pxProg(teks) { PX.status = teks; const el = document.getElementById('px-status'); if (el) el.textContent = teks; }
+function pxTunggu() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+function pxReset() {
+  PX.tok++;
+  if (PX.url) { try { URL.revokeObjectURL(PX.url); } catch (e) {} }
+  if (PX.doc) { try { PX.doc.destroy(); } catch (e) {} }
+  if (PX.ed) {
+    if (PX.ed.doc && PX.ed.doc !== PX.doc) { try { PX.ed.doc.destroy(); } catch (e) {} }
+    (PX.ed.anns || []).forEach(function (a) { if (a.url) { try { URL.revokeObjectURL(a.url); } catch (e) {} } });
+    if (PX.ed.gambar && PX.ed.gambar.url) { try { URL.revokeObjectURL(PX.ed.gambar.url); } catch (e) {} }
+  }
+  PX = { tool: '', bytes: null, nama: '', doc: null, total: 0, pesan: '', sibuk: false, status: '', hasil: null, url: null, tok: PX.tok, hal: [], thumb: {}, opsi: {}, ed: null };
+  const el = document.getElementById('pdfx-main'); if (el) el.innerHTML = '';
+}
+
+/* ---------- Pemuatan file tunggal ---------- */
+function pxZonaUnggah(teks) {
+  return '<div id="px-drop" class="pdf-drop"><div style="font-size:30px">📄</div><div><b>Tarik file PDF ke sini</b> atau</div>'
+    + '<label class="pdf-pilih"><input type="file" id="px-file" accept=".pdf,application/pdf" hidden>Pilih File PDF</label>'
+    + '<div class="muted" style="font-size:12px">' + (teks || 'Maksimal ' + PX_MAKS_MB + ' MB · diproses di browser, tidak diunggah') + '</div></div>';
+}
+function pxInfoFile() {
+  return '<div class="pdf-bar"><b>' + esc(PX.nama) + '</b> · ' + PX.total + ' halaman · ' + pdfUkuran(PX.bytes.length)
+    + '<span style="flex:1"></span><button type="button" data-px="ganti-file">Ganti File</button></div>';
+}
+async function pxMuatFile(file) {
+  if (!file) return;
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { PX.pesan = '"' + file.name + '" bukan file PDF.'; return pxRender(); }
+  if (file.size > PX_MAKS_MB * 1048576) { PX.pesan = 'Ukuran file melebihi ' + PX_MAKS_MB + ' MB.'; return pxRender(); }
+  const tool = PX.tool;
+  pxKerja('Membaca file...');
+  try {
+    pxCekPustaka();
+    const bytes = await pdfBacaFile(file);
+    const doc = await pxBukaPdfjs(bytes);
+    if (PX.tool !== tool) { try { doc.destroy(); } catch (e) {} return; }
+    if (PX.doc) { try { PX.doc.destroy(); } catch (e) {} }
+    PX.bytes = bytes; PX.nama = file.name; PX.doc = doc; PX.total = doc.numPages; PX.thumb = {}; PX.hasil = null;
+    PX.sibuk = false; PX.status = ''; PX.pesan = '';
+    const T = PX_ALAT[tool]; if (T && T.muat) T.muat();
+    pxRender();
+    if (T && T.sesudahMuat) T.sesudahMuat();
+  } catch (e) { pxGalat(e); }
+}
+
+/* ---------- Rasterisasi & render ---------- */
+async function pxRenderHalaman(doc, n, dpi, tipe, mutu) {
+  const pg = await doc.getPage(n);
+  const vp = pg.getViewport({ scale: dpi / 72 });
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+  const ctx = cv.getContext('2d');
+  if (tipe !== 'image/png') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); }
+  await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+  const blob = await new Promise(function (r) { cv.toBlob(r, tipe, mutu); });
+  const w = pg.getViewport({ scale: 1 });
+  cv.width = cv.height = 0; pg.cleanup();
+  if (!blob) throw new Error('Halaman ' + n + ' terlalu besar untuk diproses. Turunkan resolusi.');
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), w: w.width, h: w.height };
+}
+async function pxRasterisasi(bytes, dpi, mutu, onProg) {
+  const doc = await pxBukaPdfjs(bytes);
+  const out = await PDFLib.PDFDocument.create();
+  try {
+    for (let n = 1; n <= doc.numPages; n++) {
+      if (onProg) { onProg(n, doc.numPages); await pxTunggu(); }
+      const r = await pxRenderHalaman(doc, n, dpi, 'image/jpeg', mutu);
+      const img = await out.embedJpg(r.bytes);
+      const page = out.addPage([r.w, r.h]);
+      page.drawImage(img, { x: 0, y: 0, width: r.w, height: r.h });
+    }
+  } finally { try { doc.destroy(); } catch (e) {} }
+  out.setProducer('Aplikasi Administrasi Keuangan Polres');
+  return out.save();
+}
+
+/* ======================= 1. PISAH & ATUR HALAMAN ======================= */
+async function pxSusunPdf(daftar) {
+  const L = PDFLib;
+  const src = await L.PDFDocument.load(PX.bytes);
+  const out = await L.PDFDocument.create();
+  const pages = await out.copyPages(src, daftar.map(function (x) { return x.n - 1; }));
+  pages.forEach(function (p, i) {
+    const r = daftar[i].rot;
+    if (r) p.setRotation(L.degrees((p.getRotation().angle + r) % 360));
+    out.addPage(p);
+  });
+  out.setProducer('Aplikasi Administrasi Keuangan Polres');
+  return out.save();
+}
+async function pxMiniatur() {
+  const tok = PX.tok, doc = PX.doc;
+  for (let n = 1; n <= Math.min(doc.numPages, 300); n++) {
+    if (tok !== PX.tok || doc !== PX.doc) return;
+    try {
+      const pg = await doc.getPage(n);
+      const v1 = pg.getViewport({ scale: 1 });
+      const vp = pg.getViewport({ scale: 140 / Math.max(v1.width, v1.height) });
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+      PX.thumb[n] = cv.toDataURL('image/jpeg', 0.65);
+      const img = document.getElementById('px-th-' + n); if (img) img.src = PX.thumb[n];
+      pg.cleanup();
+    } catch (e) { /* miniatur gagal: tampilkan nomor saja */ }
+    if (n % 5 === 0) await pxTunggu();
+  }
+}
+function pxAturRender() {
+  if (!PX.bytes) return pxZonaUnggah();
+  const sel = PX.hal.filter(function (x) { return x.pilih; }).length;
+  let h = pxInfoFile();
+  h += '<div class="pdf-bar"><span class="muted">Klik halaman untuk memilih · tarik untuk mengubah urutan · ↻ putar · ✕ hapus</span><span style="flex:1"></span>'
+    + '<button type="button" data-px="pilih-semua">Pilih Semua</button><button type="button" data-px="pilih-nol">Batal Pilih</button>'
+    + '<button type="button" data-px="putar-pilih"' + (sel ? '' : ' disabled') + '>↻ Putar Terpilih</button>'
+    + '<button type="button" data-px="hapus-pilih"' + (sel ? '' : ' disabled') + '>✕ Hapus Terpilih</button></div>';
+  h += '<div class="px-grid" id="px-grid">';
+  PX.hal.forEach(function (x, i) {
+    const th = PX.thumb[x.n] || '';
+    h += '<div class="px-pg' + (x.pilih ? ' px-sel' : '') + '" draggable="true" data-i="' + i + '">'
+      + '<div class="px-pgimg"><img id="px-th-' + x.n + '"' + (th ? ' src="' + th + '"' : '') + ' alt="" style="transform:rotate(' + x.rot + 'deg)" draggable="false"></div>'
+      + '<div class="px-pgno">Hal ' + x.n + (x.rot ? ' · ' + x.rot + '°' : '') + '</div>'
+      + '<div class="px-pgact"><button type="button" data-px="rot-hal" data-i="' + i + '" title="Putar 90°">↻</button>'
+      + '<button type="button" data-px="del-hal" data-i="' + i + '" title="Hapus halaman">✕</button></div></div>';
+  });
+  h += '</div>';
+  if (!PX.hal.length) h += '<div class="pdf-pesan">Semua halaman dihapus. Klik "Ganti File" untuk memulai lagi.</div>';
+  h += '<div class="pdf-bar" style="margin-top:12px"><label>Nama file: <input id="px-nama" data-pxf="nama" value="' + esc(PX.opsi.nama || (pxNamaDasar() + '_edit')) + '" style="width:220px">.pdf</label>'
+    + '<button type="button" class="primary" data-px="simpan-atur"' + (PX.hal.length && !PX.sibuk ? '' : ' disabled') + '>💾 Simpan PDF (' + PX.hal.length + ' hal)</button>'
+    + '<button type="button" data-px="ekstrak"' + (sel && !PX.sibuk ? '' : ' disabled') + '>📤 Ekstrak Terpilih (' + sel + ')</button></div>';
+  h += '<div class="pdf-bar"><button type="button" data-px="pisah-semua"' + (PX.hal.length && !PX.sibuk ? '' : ' disabled') + '>🗂️ Pisah: tiap halaman → ZIP</button>'
+    + '<label>atau tiap <input id="px-n" data-pxf="per" type="number" min="1" max="500" value="' + esc(PX.opsi.per || 2) + '" style="width:64px"> halaman</label>'
+    + '<button type="button" data-px="pisah-n"' + (PX.hal.length && !PX.sibuk ? '' : ' disabled') + '>🗂️ Pisah per kelompok → ZIP</button></div>';
+  return h;
+}
+const PXA_ATUR = {
+  'pilih-semua': function () { PX.hal.forEach(function (x) { x.pilih = true; }); pxRender(); },
+  'pilih-nol': function () { PX.hal.forEach(function (x) { x.pilih = false; }); pxRender(); },
+  'putar-pilih': function () { PX.hal.forEach(function (x) { if (x.pilih) x.rot = (x.rot + 90) % 360; }); PX.hasil = null; pxRender(); },
+  'hapus-pilih': function () { PX.hal = PX.hal.filter(function (x) { return !x.pilih; }); PX.hasil = null; pxRender(); },
+  'rot-hal': function (b) { const x = PX.hal[Number(b.dataset.i)]; if (x) { x.rot = (x.rot + 90) % 360; PX.hasil = null; pxRender(); } },
+  'del-hal': function (b) { PX.hal.splice(Number(b.dataset.i), 1); PX.hasil = null; pxRender(); },
+  'simpan-atur': async function () {
+    try {
+      pxKerja('Menyusun PDF...'); await pxTunggu();
+      const bytes = await pxSusunPdf(PX.hal);
+      pxSelesai(bytes, pdfNamaAman(PX.opsi.nama || (pxNamaDasar() + '_edit'), 'dokumen'), 'application/pdf', PX.hal.length + ' halaman');
+    } catch (e) { pxGalat(e); }
+  },
+  'ekstrak': async function () {
+    try {
+      const pilih = PX.hal.filter(function (x) { return x.pilih; });
+      if (!pilih.length) throw new Error('Pilih halaman yang akan diekstrak.');
+      pxKerja('Mengekstrak halaman...'); await pxTunggu();
+      const bytes = await pxSusunPdf(pilih);
+      pxSelesai(bytes, pdfNamaAman(pxNamaDasar() + '_ekstrak', 'ekstrak'), 'application/pdf', pilih.length + ' halaman diekstrak');
+    } catch (e) { pxGalat(e); }
+  },
+  'pisah-semua': function () { return pxPisah(1); },
+  'pisah-n': function () { return pxPisah(Math.max(1, Math.min(500, Number(PX.opsi.per) || 2))); }
+};
+async function pxPisah(per) {
+  try {
+    if (!PX.hal.length) throw new Error('Tidak ada halaman.');
+    pxKerja('Menyiapkan pemisahan...'); await pxTunggu();
+    const Z = await pxZip(); const zip = new Z(); const dasar = pxNamaDasar();
+    const kel = Math.ceil(PX.hal.length / per);
+    for (let k = 0; k < kel; k++) {
+      pxProg('Memisahkan ' + (k + 1) + ' / ' + kel + '...'); await pxTunggu();
+      const bag = PX.hal.slice(k * per, k * per + per);
+      const nama = dasar + '_' + String(k + 1).padStart(String(kel).length, '0') + '.pdf';
+      zip.file(nama, await pxSusunPdf(bag));
+    }
+    const out = await zip.generateAsync({ type: 'uint8array' });
+    pxSelesai(out, pdfNamaAman(dasar + '_terpisah', 'terpisah').replace(/\.pdf$/, '.zip'), 'application/zip', kel + ' file PDF dalam ZIP');
+  } catch (e) { pxGalat(e); }
+}
+
+/* ======================= 2. KOMPRES ======================= */
+const PX_KOMPRES = {
+  ringan: { label: 'Ringan — teks tetap bisa diseleksi (penghematan kecil)', dpi: 0, mutu: 0 },
+  baik: { label: 'Kualitas baik — gambar 150 dpi', dpi: 150, mutu: 0.8 },
+  seimbang: { label: 'Seimbang — gambar 120 dpi (disarankan)', dpi: 120, mutu: 0.65 },
+  kecil: { label: 'Ukuran terkecil — gambar 96 dpi', dpi: 96, mutu: 0.5 }
+};
+function pxKompresRender() {
+  if (!PX.bytes) return pxZonaUnggah();
+  const lv = PX.opsi.level || 'seimbang';
+  let h = pxInfoFile() + '<div class="px-opsi">';
+  Object.keys(PX_KOMPRES).forEach(function (k) {
+    h += '<label class="px-radio"><input type="radio" name="px-lv" data-pxf="level" value="' + k + '"' + (k === lv ? ' checked' : '') + '> ' + esc(PX_KOMPRES[k].label) + '</label>';
+  });
+  h += '</div><div class="muted" style="margin:6px 0">Selain "Ringan", setiap halaman diubah menjadi gambar sehingga <b>teks tidak lagi bisa diseleksi/dicari</b>. Cocok untuk dokumen hasil scan.</div>'
+    + '<div class="pdf-bar"><label>Nama file: <input id="px-nama" data-pxf="nama" value="' + esc(PX.opsi.nama || (pxNamaDasar() + '_kompres')) + '" style="width:220px">.pdf</label>'
+    + '<button type="button" class="primary" data-px="kompres"' + (PX.sibuk ? ' disabled' : '') + '>🗜️ Kompres PDF</button></div>';
+  return h;
+}
+const PXA_KOMPRES = {
+  'kompres': async function () {
+    try {
+      const lv = PX_KOMPRES[PX.opsi.level || 'seimbang'];
+      pxKerja('Memproses...'); await pxTunggu();
+      let bytes;
+      if (!lv.dpi) {
+        const d = await PDFLib.PDFDocument.load(PX.bytes);
+        d.setProducer('Aplikasi Administrasi Keuangan Polres');
+        bytes = await d.save({ useObjectStreams: true });
+      } else {
+        bytes = await pxRasterisasi(PX.bytes, lv.dpi, lv.mutu, function (n, t) { pxProg('Halaman ' + n + ' / ' + t + '...'); });
+      }
+      const awal = PX.bytes.length, akhir = bytes.length, pct = Math.round((1 - akhir / awal) * 100);
+      const info = pdfUkuran(awal) + ' → ' + pdfUkuran(akhir) + (pct > 0 ? ' (hemat ' + pct + '%)' : ' (tidak lebih kecil dari aslinya)');
+      pxSelesai(bytes, pdfNamaAman(PX.opsi.nama || (pxNamaDasar() + '_kompres'), 'kompres'), 'application/pdf', info, akhir < awal);
+    } catch (e) { pxGalat(e); }
+  }
+};
+
+/* ======================= 3. KONVERSI ======================= */
+function pxKonversiRender() {
+  if (!PX.bytes) return pxZonaUnggah()
+    + '<div class="muted" style="margin-top:8px">Gambar JPG/PNG → PDF: gunakan menu <b>Gabung PDF</b> (gambar otomatis menjadi halaman A4).</div>';
+  const f = PX.opsi.format || 'jpg';
+  const fmt = { jpg: 'PDF → Gambar JPG', png: 'PDF → Gambar PNG', txt: 'PDF → Teks (.txt)', doc: 'PDF → Word (.doc, teks saja)' };
+  let h = pxInfoFile() + '<div class="px-opsi">';
+  Object.keys(fmt).forEach(function (k) { h += '<label class="px-radio"><input type="radio" name="px-fm" data-pxf="format" value="' + k + '"' + (k === f ? ' checked' : '') + '> ' + fmt[k] + '</label>'; });
+  h += '</div><div class="pdf-bar">';
+  if (f === 'jpg' || f === 'png') {
+    h += '<label>Resolusi: <select data-pxf="dpi">' + [100, 150, 200, 300].map(function (d) { return '<option value="' + d + '"' + (String(PX.opsi.dpi || 150) === String(d) ? ' selected' : '') + '>' + d + ' dpi</option>'; }).join('') + '</select></label>';
+  }
+  h += '<label>Halaman: <input data-pxf="rentang" value="' + esc(PX.opsi.rentang || '') + '" placeholder="semua (mis. 1-3,5)" style="width:170px"></label>'
+    + '<button type="button" class="primary" data-px="konversi"' + (PX.sibuk ? ' disabled' : '') + '>🔄 Konversi</button></div>';
+  h += '<div class="muted" style="margin-top:6px">Hasil Word/teks hanya memuat <b>teks</b>; tata letak, tabel, dan gambar tidak dipertahankan. PDF hasil scan (gambar) tidak berisi teks sehingga tidak dapat diubah ke teks (OCR belum tersedia). Konversi PDF → Excel/PowerPoint serta Word/Excel → PDF tidak tersedia di sini; untuk Word/Excel → PDF gunakan Google Docs/Sheets: Berkas → Unduh → PDF.</div>';
+  return h;
+}
+async function pxTeksHalaman(doc, n) {
+  const pg = await doc.getPage(n); const tc = await pg.getTextContent();
+  const baris = []; let cur = null;
+  tc.items.forEach(function (i) {
+    if (i.str === undefined) return;
+    const y = i.transform[5];
+    if (!cur || Math.abs(cur.y - y) > Math.max(2, (i.height || 10) * 0.4)) { cur = { y: y, t: '' }; baris.push(cur); }
+    cur.t += i.str;
+  });
+  pg.cleanup();
+  return baris.map(function (b) { return b.t.replace(/\s+$/, ''); }).filter(function (t) { return t.length; });
+}
+const PXA_KONVERSI = {
+  'konversi': async function () {
+    try {
+      const f = PX.opsi.format || 'jpg';
+      const idx = pdfParseRange(PX.opsi.rentang, PX.total).map(function (i) { return i + 1; });
+      pxKerja('Memproses...'); await pxTunggu();
+      const dasar = pxNamaDasar();
+      if (f === 'jpg' || f === 'png') {
+        const dpi = Math.min(300, Math.max(72, Number(PX.opsi.dpi) || 150)), tipe = f === 'png' ? 'image/png' : 'image/jpeg', ext = f === 'png' ? '.png' : '.jpg';
+        const out = [];
+        for (let k = 0; k < idx.length; k++) {
+          pxProg('Halaman ' + idx[k] + ' (' + (k + 1) + '/' + idx.length + ')...'); await pxTunggu();
+          const r = await pxRenderHalaman(PX.doc, idx[k], dpi, tipe, 0.92);
+          out.push({ n: idx[k], bytes: r.bytes });
+        }
+        if (out.length === 1) return pxSelesai(out[0].bytes, dasar + '_hal' + out[0].n + ext, tipe, '1 gambar');
+        const Z = await pxZip(); const zip = new Z();
+        out.forEach(function (o) { zip.file(dasar + '_hal' + String(o.n).padStart(String(PX.total).length, '0') + ext, o.bytes); });
+        const z = await zip.generateAsync({ type: 'uint8array' });
+        return pxSelesai(z, dasar + '_gambar.zip', 'application/zip', out.length + ' gambar dalam ZIP');
+      }
+      const halaman = [];
+      for (let k = 0; k < idx.length; k++) { pxProg('Mengambil teks halaman ' + idx[k] + '...'); await pxTunggu(); halaman.push(await pxTeksHalaman(PX.doc, idx[k])); }
+      const adaTeks = halaman.some(function (b) { return b.length; });
+      if (!adaTeks) throw new Error('PDF ini tidak berisi teks (kemungkinan hasil scan/gambar), sehingga tidak dapat dikonversi ke teks. OCR belum tersedia.');
+      const enc = new TextEncoder();
+      if (f === 'txt') {
+        const t = halaman.map(function (b, i) { return '--- Halaman ' + idx[i] + ' ---\n' + b.join('\n'); }).join('\n\n');
+        return pxSelesai(enc.encode('﻿' + t), dasar + '.txt', 'text/plain;charset=utf-8', idx.length + ' halaman');
+      }
+      const body = halaman.map(function (b, i) {
+        return (i ? '<br clear="all" style="page-break-before:always">' : '') + b.map(function (l) { return '<p style="margin:0 0 6pt">' + esc(l) + '</p>'; }).join('');
+      }).join('');
+      const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>' + esc(dasar) + '</title></head><body style="font-family:Arial;font-size:11pt">' + body + '</body></html>';
+      return pxSelesai(enc.encode('﻿' + html), dasar + '.doc', 'application/msword', idx.length + ' halaman (teks saja)');
+    } catch (e) { pxGalat(e); }
+  }
+};
+
+/* ======================= 4. TANDA AIR & NOMOR HALAMAN ======================= */
+function pxAirRender() {
+  if (!PX.bytes) return pxZonaUnggah();
+  const o = PX.opsi;
+  const v = function (k, d) { return esc(o[k] !== undefined ? o[k] : d); };
+  let h = pxInfoFile();
+  h += '<div class="px-kotak"><label class="px-radio"><input type="checkbox" data-pxf="air" ' + (o.air !== false ? 'checked' : '') + '> <b>Tanda air (watermark) teks</b></label>'
+    + '<div class="pdf-bar"><label>Teks: <input data-pxf="airTeks" value="' + v('airTeks', 'DRAF') + '" style="width:200px" maxlength="60"></label>'
+    + '<label>Ukuran: <input data-pxf="airUkuran" type="number" min="10" max="200" value="' + v('airUkuran', 70) + '" style="width:70px"></label>'
+    + '<label>Sudut: <input data-pxf="airSudut" type="number" min="-90" max="90" value="' + v('airSudut', 45) + '" style="width:70px">°</label>'
+    + '<label>Transparansi: <select data-pxf="airOpa">' + [0.1, 0.2, 0.3, 0.5].map(function (x) { return '<option value="' + x + '"' + (String(o.airOpa || 0.2) === String(x) ? ' selected' : '') + '>' + Math.round(x * 100) + '%</option>'; }).join('') + '</select></label>'
+    + '<label>Warna: <input data-pxf="airWarna" type="color" value="' + v('airWarna', '#888888') + '"></label></div></div>';
+  h += '<div class="px-kotak"><label class="px-radio"><input type="checkbox" data-pxf="nomor" ' + (o.nomor !== false ? 'checked' : '') + '> <b>Nomor halaman</b></label>'
+    + '<div class="pdf-bar"><label>Format: <select data-pxf="nomorFmt">' + [['Halaman {n} dari {t}', 'Halaman 1 dari 5'], ['{n}', '1'], ['- {n} -', '- 1 -'], ['{n} / {t}', '1 / 5']].map(function (x) { return '<option value="' + esc(x[0]) + '"' + ((o.nomorFmt || 'Halaman {n} dari {t}') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>'
+    + '<label>Posisi: <select data-pxf="nomorPos">' + [['tengah', 'Bawah tengah'], ['kanan', 'Bawah kanan'], ['kiri', 'Bawah kiri']].map(function (x) { return '<option value="' + x[0] + '"' + ((o.nomorPos || 'tengah') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>'
+    + '<label>Mulai dari angka: <input data-pxf="nomorMulai" type="number" min="1" value="' + v('nomorMulai', 1) + '" style="width:70px"></label></div></div>';
+  h += '<div class="pdf-bar"><label>Berlaku pada halaman: <input data-pxf="rentang" value="' + v('rentang', '') + '" placeholder="semua (mis. 2-10)" style="width:170px"></label>'
+    + '<label>Nama file: <input id="px-nama" data-pxf="nama" value="' + esc(o.nama || (pxNamaDasar() + '_tandaair')) + '" style="width:200px">.pdf</label>'
+    + '<button type="button" class="primary" data-px="terapkan-air"' + (PX.sibuk ? ' disabled' : '') + '>💧 Terapkan & Simpan</button></div>';
+  return h;
+}
+const PXA_AIR = {
+  'terapkan-air': async function () {
+    try {
+      const o = PX.opsi, L = PDFLib;
+      const pakaiAir = o.air !== false && String(o.airTeks === undefined ? 'DRAF' : o.airTeks).trim(), pakaiNo = o.nomor !== false;
+      if (!pakaiAir && !pakaiNo) throw new Error('Aktifkan tanda air atau nomor halaman.');
+      pxKerja('Memproses...'); await pxTunggu();
+      const d = await L.PDFDocument.load(PX.bytes);
+      const total = d.getPageCount();
+      const set = new Set(pdfParseRange(o.rentang, total));
+      const fb = await d.embedFont(L.StandardFonts.HelveticaBold), fr = await d.embedFont(L.StandardFonts.Helvetica);
+      const mulai = Math.max(1, Math.floor(Number(o.nomorMulai) || 1));
+      let urut = 0;
+      d.getPages().forEach(function (pg, i) {
+        if (!set.has(i)) return;
+        const { width: W, height: H } = pg.getSize();
+        if (pakaiAir) {
+          const t = pxTeksAman(fb, String(o.airTeks === undefined ? 'DRAF' : o.airTeks).trim()), sz = Math.max(10, Math.min(200, Number(o.airUkuran) || 70));
+          const rad = ((Number(o.airSudut) === 0 ? 0 : (Number(o.airSudut) || 45)) * Math.PI) / 180, w = fb.widthOfTextAtSize(t, sz), hh = sz * 0.7;
+          pg.drawText(t, {
+            x: W / 2 - (w / 2) * Math.cos(rad) + (hh / 2) * Math.sin(rad), y: H / 2 - (w / 2) * Math.sin(rad) - (hh / 2) * Math.cos(rad),
+            size: sz, font: fb, color: pxHex(o.airWarna || '#888888'), opacity: Number(o.airOpa) || 0.2, rotate: L.degrees(rad * 180 / Math.PI)
+          });
+        }
+        if (pakaiNo) {
+          const n = mulai + urut, tt = mulai + set.size - 1;
+          const t = pxTeksAman(fr, String(o.nomorFmt || 'Halaman {n} dari {t}').replace('{n}', n).replace('{t}', tt)), sz = 10, w = fr.widthOfTextAtSize(t, sz);
+          const pos = o.nomorPos || 'tengah', x = pos === 'kanan' ? W - 36 - w : pos === 'kiri' ? 36 : (W - w) / 2;
+          pg.drawText(t, { x: x, y: 22, size: sz, font: fr, color: L.rgb(0.2, 0.2, 0.2) });
+        }
+        urut++;
+      });
+      const bytes = await d.save();
+      pxSelesai(bytes, pdfNamaAman(o.nama || (pxNamaDasar() + '_tandaair'), 'tandaair'), 'application/pdf', urut + ' halaman diproses');
+    } catch (e) { pxGalat(e); }
+  }
+};
+
+/* ======================= 5. EDIT PDF ======================= */
+// Koordinat anotasi disimpan dalam poin PDF dengan titik asal kiri-atas halaman (dibalik saat disimpan).
+const PX_FONT_CSS = { Helvetica: 'Helvetica, Arial, sans-serif', Times: '"Times New Roman", Times, serif', Courier: '"Courier New", Courier, monospace' };
+const PX_BASELINE = 0.94, PX_LH = 1.2;
+
+function pxEdMulai() {
+  PX.ed = { doc: PX.doc, total: PX.total, hal: 1, skala: 1.4, mode: 'pilih', anns: [], seq: 0, sel: 0, view: {}, used: {}, gambar: null, ukuran: 14, warna: '#000000', font: 'Helvetica', tebal: false, aman: false, nama: '', drag: null, tok: 0, task: null, teks: null, vp: null, pesan: '' };
+}
+function pxEdRender() {
+  if (!PX.bytes) return pxZonaUnggah();
+  const E = PX.ed;
+  const m = function (k, t, ik) { return '<button type="button" data-px="mode" data-m="' + k + '" class="' + (E.mode === k ? 'px-on' : '') + '" title="' + esc(t) + '">' + ik + '</button>'; };
+  let h = pxInfoFile();
+  h += '<div class="pdf-bar px-edbar">'
+    + m('pilih', 'Pilih / geser', '🖱️ Pilih') + m('edit', 'Klik kalimat pada halaman untuk menggantinya', '✏️ Ganti Kalimat') + m('teks', 'Klik halaman untuk menambah teks', '🔤 Tambah Teks')
+    + m('kotak', 'Tarik untuk membuat kotak penutup', '⬜ Kotak/Penutup') + m('sorot', 'Tarik untuk menyorot', '🖍️ Sorot')
+    + '<button type="button" data-px="pilih-gambar" class="' + (E.mode === 'gambar' ? 'px-on' : '') + '" title="Tambah gambar / tanda tangan">🖼️ Gambar/TTD</button>'
+    + '<input type="file" id="px-edimg" accept="image/png,image/jpeg" hidden></div>';
+  h += '<div class="pdf-bar px-edbar"><button type="button" data-px="hal-prev" ' + (E.hal <= 1 ? 'disabled' : '') + '>◀</button>'
+    + '<span>Halaman <b id="px-edhal">' + E.hal + '</b> / ' + E.total + '</span><button type="button" data-px="hal-next" ' + (E.hal >= E.total ? 'disabled' : '') + '>▶</button>'
+    + '<label>Zoom: <select data-pxf="edZoom">' + [[1, '70%'], [1.2, '85%'], [1.4, '100%'], [1.8, '130%'], [2.2, '155%']].map(function (z) { return '<option value="' + z[0] + '"' + (E.skala === z[0] ? ' selected' : '') + '>' + z[1] + '</option>'; }).join('') + '</select></label>'
+    + '<span style="flex:1"></span>'
+    + '<label>Ukuran: <input data-pxf="edUkuran" type="number" min="6" max="120" value="' + E.ukuran + '" style="width:64px"></label>'
+    + '<label>Warna: <input data-pxf="edWarna" type="color" value="' + E.warna + '"></label>'
+    + '<label>Huruf: <select data-pxf="edFont">' + Object.keys(PX_FONT_CSS).map(function (f) { return '<option' + (E.font === f ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select></label>'
+    + '<label><input type="checkbox" data-pxf="edTebal" ' + (E.tebal ? 'checked' : '') + '> Tebal</label></div>';
+  h += '<div class="muted" id="px-edtip" style="margin:4px 0">' + esc(pxEdTip()) + '</div>';
+  h += '<div class="px-edscroll"><div id="px-edwrap" class="px-edwrap"><canvas id="px-edcv"></canvas><div id="px-edlayer" class="px-edlayer"></div></div></div>';
+  h += '<div class="pdf-bar" style="margin-top:12px"><label>Nama file: <input id="px-nama" data-pxf="edNama" value="' + esc(E.nama || (pxNamaDasar() + '_edit')) + '" style="width:220px">.pdf</label>'
+    + '<label title="Halaman diubah menjadi gambar sehingga teks asli di balik penutup benar-benar hilang"><input type="checkbox" data-pxf="edAman" ' + (E.aman ? 'checked' : '') + '> Ratakan jadi gambar (teks asli yang ditimpa benar-benar hilang)</label>'
+    + '<button type="button" class="primary" data-px="ed-simpan"' + (PX.sibuk ? ' disabled' : '') + '>💾 Simpan PDF (<span id="px-edjml">' + E.anns.length + '</span> perubahan)</button></div>';
+  h += '<div class="muted">Catatan: "Ganti Kalimat" menutup kalimat asli dengan kotak putih lalu menimpa teks baru (huruf standar Helvetica/Times/Courier). Tanpa opsi "Ratakan", teks asli masih tersimpan di balik penutup dan masih dapat disalin — gunakan opsi tersebut untuk data sensitif. Halaman yang diputar (rotasi) belum didukung untuk diedit.</div>';
+  return h;
+}
+function pxEdTip() {
+  const E = PX.ed;
+  return ({
+    pilih: 'Klik objek untuk memilih; geser dengan ✥, ubah ukuran dengan sudut kanan-bawah, hapus dengan ✕ (atau tombol Delete).',
+    edit: 'Klik pada kalimat di halaman untuk menggantinya, lalu ketik teks baru.',
+    teks: 'Klik di halaman pada posisi yang diinginkan, lalu ketik.',
+    kotak: 'Tarik di halaman untuk membuat kotak penutup (warna sesuai pilihan "Warna").',
+    sorot: 'Tarik di halaman untuk menyorot area (kuning transparan).',
+    gambar: E.gambar ? 'Tarik area di halaman (atau klik) untuk menempatkan gambar.' : 'Pilih gambar terlebih dahulu.'
+  })[E.mode] || '';
+}
+async function pxEdTampil() {
+  const E = PX.ed; if (!E) return;
+  const tok = ++E.tok;
+  if (E.task) { try { E.task.cancel(); } catch (e) {} E.task = null; }
+  try {
+    const pg = await E.doc.getPage(E.hal);
+    if (tok !== E.tok) return;
+    const vp = pg.getViewport({ scale: E.skala });
+    E.view[E.hal] = { view: pg.view, rotate: pg.rotate || 0 };
+    const cv = document.getElementById('px-edcv'), wrap = document.getElementById('px-edwrap'); if (!cv) return;
+    cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+    wrap.style.width = cv.width + 'px'; wrap.style.height = cv.height + 'px';
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    E.task = pg.render({ canvasContext: ctx, viewport: vp });
+    try { await E.task.promise; } catch (e) { if (tok !== E.tok) return; throw e; }
+    E.task = null;
+    E.teks = await pg.getTextContent(); E.vp = vp;
+    if (tok !== E.tok) return;
+    E.pesan = (pg.rotate || 0) ? 'Halaman ini diputar (rotasi ' + pg.rotate + '°); edit pada halaman ini belum didukung.' : '';
+    pxEdLayer();
+  } catch (e) { if (e && e.name === 'RenderingCancelledException') return; pxGalat(e); }
+}
+function pxEdKelas(a) { return 'px-an px-an-' + a.t + (a.id === PX.ed.sel ? ' px-an-sel' : ''); }
+function pxEdGaya(el, a) {
+  const E = PX.ed, s = E.skala;
+  el.style.left = (a.x * s) + 'px'; el.style.top = (a.y * s) + 'px'; el.style.width = (a.w * s) + 'px';
+  if (a.t === 'teks') el.style.height = 'auto'; else el.style.height = (a.h * s) + 'px';
+  if (a.t === 'kotak') el.style.background = a.warna;
+  if (a.t === 'sorot') el.style.background = 'rgba(255,235,59,.4)';
+  if (a.t === 'ganti') el.style.background = '#fff';
+}
+function pxEdTxtGaya(el, a) {
+  const s = PX.ed.skala;
+  el.style.fontSize = (a.size * s) + 'px'; el.style.color = a.warna; el.style.fontFamily = PX_FONT_CSS[a.font] || PX_FONT_CSS.Helvetica;
+  el.style.fontWeight = a.tebal ? '700' : '400'; el.style.lineHeight = String(PX_LH); el.style.whiteSpace = a.t === 'ganti' ? 'pre' : 'pre-wrap';
+}
+function pxEdElemen(a) {
+  const d = document.createElement('div');
+  d.className = pxEdKelas(a); d.dataset.id = a.id;
+  pxEdGaya(d, a);
+  if (a.t === 'teks' || a.t === 'ganti') {
+    const t = document.createElement('div'); t.className = 'px-txt'; t.contentEditable = 'true'; t.spellcheck = false; t.textContent = a.teks;
+    pxEdTxtGaya(t, a); d.appendChild(t);
+  } else if (a.t === 'gambar') {
+    const im = document.createElement('img'); im.src = a.url; im.draggable = false; im.style.cssText = 'width:100%;height:100%;display:block;pointer-events:none'; d.appendChild(im);
+  }
+  d.insertAdjacentHTML('beforeend', '<span class="px-h px-mv" data-act="mv" title="Geser">✥</span><span class="px-h px-x" data-act="del" title="Hapus">✕</span><span class="px-h px-rs" data-act="rs" title="Ubah ukuran"></span>');
+  return d;
+}
+function pxEdLayer() {
+  const E = PX.ed, L = document.getElementById('px-edlayer'); if (!L) return;
+  L.innerHTML = '';
+  if (E.mode === 'edit' && E.teks && E.vp && !(E.view[E.hal] && E.view[E.hal].rotate)) {
+    E.teks.items.forEach(function (it, i) {
+      if (!it.str || !it.str.trim() || E.used[E.hal + ':' + i]) return;
+      const tx = pdfjsLib.Util.transform(E.vp.transform, it.transform), sz = Math.hypot(tx[2], tx[3]);
+      const d = document.createElement('div'); d.className = 'px-hit'; d.dataset.i = i;
+      d.style.left = (tx[4] - 1) + 'px'; d.style.top = (tx[5] - PX_BASELINE * sz) + 'px'; d.style.width = (it.width * E.skala + 2) + 'px'; d.style.height = (PX_LH * sz) + 'px';
+      L.appendChild(d);
+    });
+  }
+  E.anns.forEach(function (a) { if (a.p === E.hal) L.appendChild(pxEdElemen(a)); });
+  L.style.cursor = (E.mode === 'teks' || E.mode === 'kotak' || E.mode === 'sorot' || E.mode === 'gambar') ? 'crosshair' : 'default';
+  const jml = document.getElementById('px-edjml'); if (jml) jml.textContent = E.anns.length;
+  const tip = document.getElementById('px-edtip'); if (tip) tip.textContent = E.pesan || pxEdTip();
+}
+function pxEdAnn(id) { return PX.ed.anns.find(function (a) { return a.id === Number(id); }); }
+function pxEdTambah(a) {
+  const E = PX.ed; a.id = ++E.seq; a.p = E.hal; E.anns.push(a); E.sel = a.id; PX.hasil = null; return a;
+}
+function pxEdPosisi(ev) {
+  const r = document.getElementById('px-edlayer').getBoundingClientRect();
+  return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+}
+function pxEdFokus(id, pilihSemua) {
+  const el = document.querySelector('#px-edlayer .px-an[data-id="' + id + '"] .px-txt'); if (!el) return;
+  el.focus();
+  if (pilihSemua) { const r = document.createRange(); r.selectNodeContents(el); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+}
+function pxEdBuatGanti(i) {
+  const E = PX.ed, it = E.teks.items[i], s = E.skala;
+  const tx = pdfjsLib.Util.transform(E.vp.transform, it.transform), sz = Math.hypot(tx[2], tx[3]) / s;
+  const fam = ((E.teks.styles[it.fontName] || {}).fontFamily || '').toLowerCase();
+  const font = /mono|courier/.test(fam) ? 'Courier' : (/serif/.test(fam) && !/sans/.test(fam)) ? 'Times' : 'Helvetica';
+  const nama = String(it.fontName || '') + ' ' + fam;
+  const a = pxEdTambah({
+    t: 'ganti', x: tx[4] / s - 1, y: tx[5] / s - PX_BASELINE * sz, w: it.width + 2, h: PX_LH * sz, size: Math.round(sz * 10) / 10,
+    teks: it.str, warna: '#000000', font: font, tebal: /bold|black|heavy/i.test(nama)
+  });
+  E.used[E.hal + ':' + i] = true;
+  return a;
+}
+function pxEdSinkronToolbar() {
+  const E = PX.ed, a = pxEdAnn(E.sel);
+  if (a && (a.t === 'teks' || a.t === 'ganti')) { E.ukuran = a.size; E.warna = a.warna; E.font = a.font; E.tebal = a.tebal; }
+  else if (a && a.t === 'kotak') E.warna = a.warna;
+  const set = function (k, v, prop) { const el = document.querySelector('[data-pxf="' + k + '"]'); if (el) el[prop || 'value'] = v; };
+  set('edUkuran', E.ukuran); set('edWarna', E.warna); set('edFont', E.font); set('edTebal', E.tebal, 'checked');
+}
+function pxEdPasang() {
+  const el = document.getElementById('pdfx-main');
+  if (el.dataset.edSiap) return;
+  el.dataset.edSiap = '1';
+  el.addEventListener('pointerdown', function (ev) {
+    const E = PX.ed; if (!E || PX.tool !== 'edit') return;
+    const L = document.getElementById('px-edlayer'); if (!L || !L.contains(ev.target)) return;
+    if (E.view[E.hal] && E.view[E.hal].rotate) return;
+    const s = E.skala, hit = ev.target.closest('.px-hit'), h = ev.target.closest('.px-h'), an = ev.target.closest('.px-an');
+    if (hit) {
+      ev.preventDefault();
+      const a = pxEdBuatGanti(Number(hit.dataset.i));
+      pxEdLayer(); pxEdSinkronToolbar(); pxEdFokus(a.id, true); return;
+    }
+    if (h && an) {
+      ev.preventDefault();
+      const a = pxEdAnn(an.dataset.id); if (!a) return;
+      if (h.dataset.act === 'del') { E.anns = E.anns.filter(function (x) { return x.id !== a.id; }); if (a.url) { try { URL.revokeObjectURL(a.url); } catch (e) {} } PX.hasil = null; pxEdLayer(); return; }
+      E.sel = a.id;
+      const p = pxEdPosisi(ev);
+      E.drag = { tipe: h.dataset.act, a: a, el: an, sx: p.x, sy: p.y, ax: a.x, ay: a.y, aw: a.w, ah: a.h };
+      L.querySelectorAll('.px-an-sel').forEach(function (n) { n.classList.remove('px-an-sel'); }); an.classList.add('px-an-sel');
+      try { L.setPointerCapture(ev.pointerId); } catch (e) {}
+      pxEdSinkronToolbar(); return;
+    }
+    if (an) { E.sel = Number(an.dataset.id); L.querySelectorAll('.px-an-sel').forEach(function (n) { n.classList.remove('px-an-sel'); }); an.classList.add('px-an-sel'); pxEdSinkronToolbar(); return; }
+    // area kosong
+    const p = pxEdPosisi(ev);
+    if (E.mode === 'teks') {
+      ev.preventDefault();
+      const a = pxEdTambah({ t: 'teks', x: p.x / s, y: p.y / s, w: 220, h: PX_LH * E.ukuran, size: E.ukuran, teks: 'Teks baru', warna: E.warna, font: E.font, tebal: E.tebal });
+      pxEdLayer(); pxEdFokus(a.id, true); return;
+    }
+    if (E.mode === 'kotak' || E.mode === 'sorot' || E.mode === 'gambar') {
+      if (E.mode === 'gambar' && !E.gambar) { E.pesan = 'Pilih gambar terlebih dahulu (tombol Gambar/TTD).'; pxEdLayer(); return; }
+      ev.preventDefault();
+      const band = document.createElement('div'); band.className = 'px-band'; L.appendChild(band);
+      E.drag = { tipe: 'band', sx: p.x, sy: p.y, band: band, x: p.x, y: p.y, w: 0, h: 0 };
+      try { L.setPointerCapture(ev.pointerId); } catch (e) {}
+      return;
+    }
+    E.sel = 0; L.querySelectorAll('.px-an-sel').forEach(function (n) { n.classList.remove('px-an-sel'); });
+  });
+  el.addEventListener('pointermove', function (ev) {
+    const E = PX.ed; if (!E || !E.drag) return;
+    const p = pxEdPosisi(ev), d = E.drag, s = E.skala;
+    if (d.tipe === 'band') {
+      d.x = Math.min(d.sx, p.x); d.y = Math.min(d.sy, p.y); d.w = Math.abs(p.x - d.sx); d.h = Math.abs(p.y - d.sy);
+      d.band.style.cssText = 'left:' + d.x + 'px;top:' + d.y + 'px;width:' + d.w + 'px;height:' + d.h + 'px';
+      return;
+    }
+    const dx = (p.x - d.sx) / s, dy = (p.y - d.sy) / s, a = d.a;
+    if (d.tipe === 'mv') { a.x = d.ax + dx; a.y = d.ay + dy; }
+    else { a.w = Math.max(8, d.aw + dx); if (a.t !== 'teks') a.h = Math.max(6, d.ah + dy); }
+    pxEdGaya(d.el, a);
+  });
+  const fin = function (ev) {
+    const E = PX.ed; if (!E || !E.drag) return;
+    const d = E.drag; E.drag = null;
+    try { document.getElementById('px-edlayer').releasePointerCapture(ev.pointerId); } catch (e) {}
+    if (d.tipe === 'band') {
+      d.band.remove(); const s = E.skala;
+      if (E.mode === 'gambar') {
+        const g = E.gambar; let w = d.w / s, h = d.h / s;
+        if (w < 5 || h < 5) { w = 120; h = 120 * g.h / g.w; }
+        else if (w / h > g.w / g.h) w = h * g.w / g.h; else h = w * g.h / g.w;
+        pxEdTambah({ t: 'gambar', x: d.x / s, y: d.y / s, w: w, h: h, img: g.bytes, tipeImg: g.tipe, url: URL.createObjectURL(pxBlob(g.bytes, g.tipe === 'png' ? 'image/png' : 'image/jpeg')) });
+      } else if (d.w > 4 && d.h > 4) {
+        pxEdTambah({ t: E.mode, x: d.x / s, y: d.y / s, w: d.w / s, h: d.h / s, warna: E.mode === 'kotak' ? E.warna : '#ffeb3b' });
+      }
+      pxEdLayer();
+    }
+  };
+  el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+  el.addEventListener('input', function (ev) {
+    const t = ev.target.closest && ev.target.closest('.px-txt'); if (!t || !PX.ed) return;
+    const an = t.closest('.px-an'), a = an && pxEdAnn(an.dataset.id); if (!a) return;
+    a.teks = t.innerText.replace(/\n$/, ''); PX.hasil = null;
+  });
+  el.addEventListener('paste', function (ev) {
+    const t = ev.target.closest && ev.target.closest('.px-txt'); if (!t) return;
+    ev.preventDefault(); const txt = (ev.clipboardData || window.clipboardData).getData('text');
+    document.execCommand('insertText', false, txt);
+  });
+  el.addEventListener('keydown', function (ev) {
+    const E = PX.ed; if (!E || ev.key !== 'Delete') return;
+    if (ev.target.closest && ev.target.closest('.px-txt')) return;
+    const a = pxEdAnn(E.sel); if (!a) return;
+    E.anns = E.anns.filter(function (x) { return x.id !== a.id; }); pxEdLayer();
+  });
+  el.addEventListener('focusin', function (ev) {
+    const t = ev.target.closest && ev.target.closest('.px-txt'); if (!t || !PX.ed) return;
+    const an = t.closest('.px-an'); if (an) { PX.ed.sel = Number(an.dataset.id); pxEdSinkronToolbar(); }
+  });
+}
+function pxEdUbahGaya(k, v) {
+  const E = PX.ed, a = pxEdAnn(E.sel);
+  if (k === 'edUkuran') { E.ukuran = Math.max(6, Math.min(120, Number(v) || 14)); if (a && (a.t === 'teks' || a.t === 'ganti')) { a.size = E.ukuran; if (a.t === 'ganti') a.h = PX_LH * a.size; } }
+  if (k === 'edWarna') { E.warna = v; if (a && a.t !== 'sorot' && a.t !== 'gambar' && a.t !== 'ganti') a.warna = v; else if (a && a.t === 'ganti') a.warna = v; }
+  if (k === 'edFont') { E.font = v; if (a && (a.t === 'teks' || a.t === 'ganti')) a.font = v; }
+  if (k === 'edTebal') { E.tebal = !!v; if (a && (a.t === 'teks' || a.t === 'ganti')) a.tebal = !!v; }
+  PX.hasil = null; pxEdLayer();
+}
+function pxEdBungkus(font, teks, lebar, ukuran) {
+  const out = [];
+  String(teks).split('\n').forEach(function (par) {
+    if (!lebar) { out.push(par); return; }
+    let baris = '';
+    par.split(' ').forEach(function (kata) {
+      const coba = baris ? baris + ' ' + kata : kata;
+      if (baris && font.widthOfTextAtSize(coba, ukuran) > lebar) { out.push(baris); baris = kata; } else baris = coba;
+    });
+    out.push(baris);
+  });
+  return out;
+}
+async function pxEdBangun() {
+  const E = PX.ed, L = PDFLib;
+  const pdf = await L.PDFDocument.load(PX.bytes);
+  const cache = {};
+  const font = async function (a) {
+    const k = a.font + (a.tebal ? 'B' : '');
+    if (!cache[k]) {
+      const nm = { Helvetica: a.tebal ? 'HelveticaBold' : 'Helvetica', Times: a.tebal ? 'TimesRomanBold' : 'TimesRoman', Courier: a.tebal ? 'CourierBold' : 'Courier' }[a.font] || 'Helvetica';
+      cache[k] = await pdf.embedFont(L.StandardFonts[nm]);
+    }
+    return cache[k];
+  };
+  for (const a of E.anns) {
+    const pg = pdf.getPage(a.p - 1), V = E.view[a.p];
+    if (!V) throw new Error('Halaman ' + a.p + ' belum ditampilkan; buka halaman itu sekali lagi.');
+    if (V.rotate) throw new Error('Halaman ' + a.p + ' diputar (rotasi ' + V.rotate + '°) dan belum didukung. Hapus perubahan pada halaman itu atau luruskan dulu lewat "Pisah & Atur Halaman".');
+    const X = V.view[0] + a.x, Yt = V.view[3] - a.y;
+    if (a.t === 'kotak') pg.drawRectangle({ x: X, y: Yt - a.h, width: a.w, height: a.h, color: pxHex(a.warna) });
+    else if (a.t === 'sorot') pg.drawRectangle({ x: X, y: Yt - a.h, width: a.w, height: a.h, color: L.rgb(1, 0.92, 0.23), opacity: 0.4 });
+    else if (a.t === 'gambar') {
+      const im = a.tipeImg === 'png' ? await pdf.embedPng(a.img) : await pdf.embedJpg(a.img);
+      pg.drawImage(im, { x: X, y: Yt - a.h, width: a.w, height: a.h });
+    } else {
+      if (a.t === 'ganti') pg.drawRectangle({ x: X, y: Yt - a.h, width: a.w, height: a.h, color: L.rgb(1, 1, 1) });
+      const f = await font(a), aman = pxTeksAman(f, a.teks);
+      const baris = pxEdBungkus(f, aman, a.t === 'teks' ? a.w : 0, a.size);
+      baris.forEach(function (b, i) {
+        if (!b) return;
+        pg.drawText(b, { x: X, y: Yt - PX_BASELINE * a.size - i * a.size * PX_LH, size: a.size, font: f, color: pxHex(a.warna) });
+      });
+    }
+  }
+  pdf.setProducer('Aplikasi Administrasi Keuangan Polres');
+  return pdf.save();
+}
+const PXA_EDIT = {
+  'mode': function (b) { PX.ed.mode = b.dataset.m; PX.ed.pesan = ''; pxEdMarkMode(); pxEdLayer(); },
+  'pilih-gambar': function () { const i = document.getElementById('px-edimg'); if (i) i.click(); },
+  'hal-prev': function () { if (PX.ed.hal > 1) { PX.ed.hal--; pxEdGantiHal(); } },
+  'hal-next': function () { if (PX.ed.hal < PX.ed.total) { PX.ed.hal++; pxEdGantiHal(); } },
+  'ed-simpan': async function () {
+    try {
+      const E = PX.ed;
+      if (!E.anns.length) throw new Error('Belum ada perubahan. Gunakan "Ganti Kalimat", "Tambah Teks", dll. terlebih dahulu.');
+      pxKerja('Menyimpan perubahan...'); await pxTunggu();
+      let bytes = await pxEdBangun();
+      if (E.aman) bytes = await pxRasterisasi(bytes, 150, 0.85, function (n, t) { pxProg('Meratakan halaman ' + n + ' / ' + t + '...'); });
+      const nama = pdfNamaAman(E.nama || (pxNamaDasar() + '_edit'), 'dokumen');
+      pxSelesai(bytes, nama, 'application/pdf', E.anns.length + ' perubahan' + (E.aman ? ', halaman diratakan' : ''));
+    } catch (e) { pxGalat(e); }
+  }
+};
+function pxEdMarkMode() {
+  document.querySelectorAll('.px-edbar [data-px="mode"],.px-edbar [data-px="pilih-gambar"]').forEach(function (b) {
+    const on = b.dataset.px === 'mode' ? b.dataset.m === PX.ed.mode : PX.ed.mode === 'gambar';
+    b.classList.toggle('px-on', on);
+  });
+}
+function pxEdGantiHal() {
+  const E = PX.ed; E.sel = 0;
+  const h = document.getElementById('px-edhal'); if (h) h.textContent = E.hal;
+  document.querySelectorAll('[data-px="hal-prev"]').forEach(function (b) { b.disabled = E.hal <= 1; });
+  document.querySelectorAll('[data-px="hal-next"]').forEach(function (b) { b.disabled = E.hal >= E.total; });
+  pxEdTampil();
+}
+async function pxEdPilihGambar(file) {
+  if (!file) return;
+  const jenis = /png$/i.test(file.type) || /\.png$/i.test(file.name) ? 'png' : (/jpe?g$/i.test(file.type) || /\.jpe?g$/i.test(file.name) ? 'jpg' : '');
+  const E = PX.ed;
+  if (!jenis) { E.pesan = 'Gambar harus berformat JPG atau PNG.'; return pxEdLayer(); }
+  const bytes = await pdfBacaFile(file);
+  const url = URL.createObjectURL(pxBlob(bytes, jenis === 'png' ? 'image/png' : 'image/jpeg'));
+  const dim = await new Promise(function (res, rej) { const im = new Image(); im.onload = function () { res({ w: im.naturalWidth, h: im.naturalHeight }); }; im.onerror = function () { rej(new Error('Gambar rusak.')); }; im.src = url; }).catch(function (e) { E.pesan = e.message; return null; });
+  if (!dim) { URL.revokeObjectURL(url); return pxEdLayer(); }
+  if (E.gambar && E.gambar.url) { try { URL.revokeObjectURL(E.gambar.url); } catch (e) {} }
+  E.gambar = { bytes: bytes, tipe: jenis, url: url, w: dim.w, h: dim.h };
+  E.mode = 'gambar'; E.pesan = ''; pxEdMarkMode(); pxEdLayer();
+}
+
+/* ======================= Pendaftaran alat & pengendali umum ======================= */
+const PX_ALAT = {
+  atur: { judul: '📄 Pisah & Atur Halaman', ket: 'Pisahkan PDF, ekstrak, hapus, putar, dan urutkan ulang halaman.', render: pxAturRender, aksi: PXA_ATUR,
+    muat: function () { PX.hal = []; for (let i = 1; i <= PX.total; i++) PX.hal.push({ n: i, rot: 0, pilih: false }); PX.opsi.nama = ''; }, sesudahMuat: function () { pxMiniatur(); } },
+  kompres: { judul: '🗜️ Kompres PDF', ket: 'Perkecil ukuran PDF agar mudah dikirim atau diunggah.', render: pxKompresRender, aksi: PXA_KOMPRES, muat: function () { PX.opsi.nama = ''; } },
+  konversi: { judul: '🔄 Konversi PDF', ket: 'Ubah PDF menjadi gambar (JPG/PNG), teks, atau dokumen Word sederhana.', render: pxKonversiRender, aksi: PXA_KONVERSI },
+  edit: { judul: '✏️ Edit PDF', ket: 'Ganti kalimat, tambah teks, gambar/tanda tangan, kotak penutup, dan sorotan.', render: pxEdRender, aksi: PXA_EDIT,
+    muat: function () { pxEdMulai(); }, sesudahMuat: function () { pxEdPasang(); } },
+  tandaair: { judul: '💧 Tanda Air & Nomor Halaman', ket: 'Tambahkan watermark teks dan/atau nomor halaman pada PDF.', render: pxAirRender, aksi: PXA_AIR }
+};
+
+function pxRender() {
+  const el = document.getElementById('pdfx-main'); if (!el) return;
+  const T = PX_ALAT[PX.tool]; if (!T) { el.innerHTML = ''; return; }
+  const ed = PX.tool === 'edit' && PX.ed && PX.bytes;
+  const simpanSkrol = ed ? (document.querySelector('.px-edscroll') || {}).scrollTop : 0;
+  let h = '<div class="card"><h3 style="margin:0 0 6px;color:var(--ink-navy)">' + T.judul + '</h3><div class="muted" style="margin-bottom:10px">' + esc(T.ket) + ' <b>File diproses di browser Anda, tidak diunggah.</b></div>' + T.render();
+  if (PX.sibuk) h += '<div class="px-sibuk">⏳ <span id="px-status">' + esc(PX.status || 'Memproses...') + '</span></div>';
+  if (PX.pesan) h += '<div class="pdf-pesan">' + esc(PX.pesan) + '</div>';
+  if (PX.hasil) h += '<div class="pdf-ok"><b>✅ Selesai:</b> ' + esc(PX.hasil.nama) + ' · ' + pdfUkuran(PX.hasil.size) + (PX.hasil.info ? ' · ' + esc(PX.hasil.info) : '')
+    + ' <a href="' + PX.url + '" download="' + esc(PX.hasil.nama) + '"><button type="button" class="primary">⬇️ Unduh</button></a></div>';
+  el.innerHTML = h + '</div>';
+  if (ed) { pxEdTampil(); const sc = document.querySelector('.px-edscroll'); if (sc && simpanSkrol) sc.scrollTop = simpanSkrol; }
+}
+
+function pxInit(tool) {
+  const el = document.getElementById('pdfx-main'); if (!el) return;
+  pxReset();
+  PX.tool = tool;
+  if (!el.dataset.siap) {
+    el.dataset.siap = '1';
+    el.addEventListener('click', function (ev) {
+      const b = ev.target.closest('[data-px]'); const T = PX_ALAT[PX.tool];
+      if (b && b.dataset.px === 'ganti-file') { const t = PX.tool; pxReset(); PX.tool = t; return pxRender(); }
+      if (b && T && T.aksi && T.aksi[b.dataset.px]) { if (b.disabled) return; return T.aksi[b.dataset.px](b, ev); }
+      const pg = ev.target.closest('.px-pg');
+      if (pg && PX.tool === 'atur' && !ev.target.closest('button')) { const x = PX.hal[Number(pg.dataset.i)]; if (x) { x.pilih = !x.pilih; pxRender(); } }
+    });
+    el.addEventListener('change', function (ev) {
+      const t = ev.target;
+      if (t.id === 'px-file') { pxMuatFile(t.files && t.files[0]).then(function () { t.value = ''; }); return; }
+      if (t.id === 'px-edimg') { pxEdPilihGambar(t.files && t.files[0]).then(function () { t.value = ''; }); return; }
+      pxCampur(t, true);
+    });
+    el.addEventListener('input', function (ev) { pxCampur(ev.target, false); });
+    el.addEventListener('dragover', function (ev) { ev.preventDefault(); const z = ev.target.closest('#px-drop'); if (z) z.classList.add('pdf-over'); });
+    el.addEventListener('dragleave', function (ev) { const z = ev.target.closest('#px-drop'); if (z) z.classList.remove('pdf-over'); });
+    el.addEventListener('dragstart', function (ev) { const pg = ev.target.closest && ev.target.closest('.px-pg'); if (pg) { PX.dragIdx = Number(pg.dataset.i); try { ev.dataTransfer.setData('text/plain', String(PX.dragIdx)); } catch (e) {} } });
+    el.addEventListener('drop', function (ev) {
+      ev.preventDefault();
+      const z = ev.target.closest('#px-drop'); if (z) z.classList.remove('pdf-over');
+      if (z && ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) return pxMuatFile(ev.dataTransfer.files[0]);
+      const pg = ev.target.closest('.px-pg');
+      if (pg && PX.tool === 'atur' && PX.dragIdx >= 0) {
+        const ke = Number(pg.dataset.i), dari = PX.dragIdx; PX.dragIdx = -1;
+        if (dari !== ke) { const x = PX.hal.splice(dari, 1)[0]; PX.hal.splice(ke, 0, x); PX.hasil = null; pxRender(); }
+      }
+    });
+  }
+  pxRender();
+}
+// Menyimpan isian formulir ke PX.opsi (atau status editor). rerender=true bila perubahan memengaruhi tampilan.
+function pxCampur(t, rerender) {
+  const k = t && t.dataset && t.dataset.pxf; if (!k) return;
+  const v = t.type === 'checkbox' ? t.checked : t.value;
+  if (k.indexOf('ed') === 0) {
+    const E = PX.ed; if (!E) return;
+    if (k === 'edNama') { E.nama = v; return; }
+    if (k === 'edAman') { E.aman = !!v; return; }
+    if (k === 'edZoom') { E.skala = Number(v) || 1.4; PX.hasil = null; pxEdTampil(); return; }
+    if (rerender || t.type === 'number' || t.type === 'color') pxEdUbahGaya(k, v);
+    return;
+  }
+  PX.opsi[k] = v;
+  if (rerender && (k === 'level' || k === 'format' || k === 'air' || k === 'nomor')) {
+    // pertahankan isian lain; hanya gambar ulang tampilan
+    pxRender();
+  }
+}
+function pdfBukaAlat(id) {
+  const m = document.getElementById('pdf-main'), x = document.getElementById('pdfx-main');
+  if (!m || !x) return;
+  if (id === 'pdf-gabung') { m.classList.remove('hidden'); x.classList.add('hidden'); pxReset(); pdfInit(); return; }
+  m.classList.add('hidden'); x.classList.remove('hidden');
+  pxInit(id.slice(4));
+}
+/* ---------- /ALAT PDF LANJUTAN ---------- */
+
 /* ---------- /ALAT PDF ---------- */
 
 const SUB_GROUPS = {
@@ -4003,7 +4878,12 @@ const SUB_GROUPS = {
     {
       group: 'Alat PDF',
       items: [
-        { id: 'pdf-gabung', view: 'pdf', label: '📎 Gabung PDF', title: 'Gabung PDF', crumb: 'Alat PDF / Gabung PDF' }
+        { id: 'pdf-gabung', view: 'pdf', label: '📎 Gabung PDF', title: 'Gabung PDF', crumb: 'Alat PDF / Gabung PDF' },
+        { id: 'pdf-atur', view: 'pdf', label: '📄 Pisah & Atur Halaman', title: 'Pisah, Ekstrak, Hapus, Putar & Urutkan Halaman PDF', crumb: 'Alat PDF / Pisah & Atur Halaman' },
+        { id: 'pdf-kompres', view: 'pdf', label: '🗜️ Kompres PDF', title: 'Kompres PDF', crumb: 'Alat PDF / Kompres PDF' },
+        { id: 'pdf-konversi', view: 'pdf', label: '🔄 Konversi PDF', title: 'Konversi PDF ke Gambar, Teks & Word', crumb: 'Alat PDF / Konversi PDF' },
+        { id: 'pdf-edit', view: 'pdf', label: '✏️ Edit PDF', title: 'Edit PDF: Ganti Kalimat, Teks, Gambar & Tanda Tangan', crumb: 'Alat PDF / Edit PDF' },
+        { id: 'pdf-tandaair', view: 'pdf', label: '💧 Tanda Air & Nomor Halaman', title: 'Tanda Air (Watermark) & Nomor Halaman PDF', crumb: 'Alat PDF / Tanda Air & Nomor Halaman' }
       ]
     }
   ],
@@ -4396,7 +5276,7 @@ function showSubSection(sectionId) {
   if (sectionId === 'rekonsiliasi') pkPeriodeAwal('rkPeriode');
   if (sectionId === 'monitor-grade') initMonitoringGrade();
   if (sectionId.indexOf('surat-') === 0) smBuka(sectionId.slice(6));
-  if (sectionId === 'pdf-gabung') pdfInit();
+  if (sectionId.indexOf('pdf-') === 0) pdfBukaAlat(sectionId);
   if (sectionId === 'kelola-akun') loadAuthAccounts();
   if (sectionId === 'sppd-form' || sectionId === 'sppd-pejabat' || sectionId === 'sppd-riwayat') {
     loadSppdWorkspace();
