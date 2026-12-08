@@ -1849,6 +1849,9 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
       <button type="button" class="sakti-mod-btn hidden" id="tab-kas" onclick="switchTopMenu('kas')">
         💰 Monitoring Kas <span class="sakti-lock-pill">ADMIN / OP</span>
       </button>
+      <button type="button" class="sakti-mod-btn hidden" id="tab-kasw" onclick="switchTopMenu('kasw')">
+        🏦 Kas Wabkeu <span class="sakti-lock-pill">ADMIN / OP</span>
+      </button>
       <button type="button" class="sakti-mod-btn hidden" id="tab-pajak" onclick="switchTopMenu('pajak')">
         🧾 Perhitungan Pajak <span class="sakti-lock-pill">ADMIN / OP</span>
       </button>
@@ -3094,6 +3097,321 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
               </div>
             </div>
           </section>
+
+          <section id="lock-kasw" class="view-section hidden">
+            <div class="card lock-card">
+              <div style="font-size:38px;margin-bottom:10px;">🔒</div>
+              <h3 style="margin:0 0 8px;color:var(--ink-navy);">Otorisasi Diperlukan: Modul Kas Wabkeu</h3>
+              <p class="muted">Modul ini khusus untuk <strong>ADMIN</strong> dan <strong>OPERATOR</strong>.</p>
+            </div>
+          </section>
+
+          <!-- 6. MODUL MONITORING KAS WABKEU (ADMIN / OPERATOR, INPUT VIA BOT TELEGRAM) -->
+<div id="kwTip" class="kas-tip hidden"></div>
+
+          <!-- 5a. DASHBOARD & GRAFIK -->
+          <section id="kasw-dashboard" class="view-section hidden">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>📈 Dashboard Kas Wabkeu Polres Tabanan</h3>
+                  <div class="muted" id="kwDashSub">Ringkasan pemasukan, pengeluaran &amp; saldo kas.</div>
+                </div>
+                <div class="actions" style="margin-bottom:0;">
+                  <button type="button" class="secondary" onclick="showSubSection('kasw-input')">✍️ Input Transaksi</button>
+                </div>
+              </div>
+              <div class="kas-filterbar" id="kwFilterBar1"></div>
+              <div class="kas-kpi-grid">
+                <div class="kas-kpi"><div class="label">Saldo Awal Periode</div><div class="v" id="kwKpiAwal">Rp 0</div></div>
+                <div class="kas-kpi in"><div class="label">Total Pemasukan</div><div class="v" id="kwKpiIn">Rp 0</div></div>
+                <div class="kas-kpi out"><div class="label">Total Pengeluaran</div><div class="v" id="kwKpiOut">Rp 0</div></div>
+                <div class="kas-kpi"><div class="label">Saldo Akhir Periode</div><div class="v" id="kwKpiAkhir">Rp 0</div></div>
+              </div>
+              <div id="kwWarn" class="notice hidden" style="background:var(--dm-bg-fef2f2);border-left-color:#dc2626;color:var(--dm-fg-991b1b);"></div>
+            </div>
+
+            <div class="kas-charts">
+              <div class="card kas-chart-card">
+                <h4 id="kwChartATitle">Pemasukan vs Pengeluaran</h4>
+                <div class="muted" id="kwChartASub"></div>
+                <div class="kas-legend"><span><i style="background:var(--kas-in)"></i>Pemasukan</span><span><i style="background:var(--kas-out)"></i>Pengeluaran</span></div>
+                <div id="kwChartA"></div>
+              </div>
+              <div class="card kas-chart-card">
+                <h4 id="kwChartBTitle">Tren Saldo Kas</h4>
+                <div class="muted" id="kwChartBSub"></div>
+                <div class="kas-legend"><span><i style="background:var(--ink-navy)"></i>Saldo akhir</span></div>
+                <div id="kwChartB"></div>
+              </div>
+              <div class="card kas-chart-card">
+                <h4>Komposisi Pemasukan per Jenis</h4>
+                <div class="muted" id="kwCompInSub"></div>
+                <div id="kwCompIn"></div>
+              </div>
+              <div class="card kas-chart-card">
+                <h4>Komposisi Pengeluaran per Jenis</h4>
+                <div class="muted" id="kwCompOutSub"></div>
+                <div id="kwCompOut"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5b. INPUT TRANSAKSI & BUKU KAS -->
+          <section id="kasw-input" class="view-section hidden">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>✍️ Input Transaksi Kas</h3>
+                  <div class="muted">Pilih jenis pencatatan, isi tanggal, lalu simpan. Data tersimpan permanen di sheet <b>APP_KASW</b>.</div>
+                </div>
+              </div>
+              <div class="kas-seg">
+                <button type="button" id="kwTabIn" onclick="kwSetTipe('PEMASUKAN')">⬇️ Pemasukan</button>
+                <button type="button" id="kwTabOut" onclick="kwSetTipe('PENGELUARAN')">⬆️ Pengeluaran</button>
+              </div>
+              <input type="hidden" id="kwEditId">
+              <div class="row">
+                <div class="field" style="max-width:170px;">
+                  <label for="kwTanggal">Tanggal *</label>
+                  <input id="kwTanggal" type="date">
+                </div>
+                <div class="field" style="max-width:240px;">
+                  <label for="kwJenis" id="kwJenisLabel">Jenis Pemasukan *</label>
+                  <select id="kwJenis"></select>
+                  <a href="#" onclick="showSubSection('kasw-jenis');return false;" class="muted" style="text-decoration:underline;">➕ Tambah jenis baru</a>
+                </div>
+                <div class="field" style="max-width:220px;">
+                  <label for="kwNominal">Nominal (Rp) *</label>
+                  <input id="kwNominal" type="text" inputmode="numeric" placeholder="0" oninput="kasFmtNominal(this)" autocomplete="off">
+                </div>
+                <div class="field" style="min-width:260px;">
+                  <label for="kwUraian">Uraian *</label>
+                  <input id="kwUraian" type="text" maxlength="200" placeholder="Contoh: Setoran dari bendahara / Konsumsi rapat">
+                </div>
+              </div>
+              <div class="row">
+                <div class="field" style="max-width:220px;">
+                  <label for="kwNoBukti">No. Bukti / Kwitansi (opsional)</label>
+                  <input id="kwNoBukti" type="text" maxlength="60">
+                </div>
+                <div class="field" style="min-width:260px;">
+                  <label for="kwKet">Keterangan (opsional)</label>
+                  <input id="kwKet" type="text" maxlength="200">
+                </div>
+              </div>
+              <div class="actions">
+                <button type="button" class="primary" id="btnKwSave" onclick="kwSave()">💾 Simpan Transaksi</button>
+                <button type="button" class="secondary" onclick="kwResetForm()">Bersihkan Form</button>
+              </div>
+            </div>
+
+            <div class="card panel">
+              <div class="card-head">
+                <div>
+                  <h3>📒 Buku Kas</h3>
+                  <div class="muted" id="kwBukuSub">—</div>
+                </div>
+                <div class="actions" style="margin-bottom:0;">
+                  <button type="button" class="secondary" onclick="kwExportExcel()">📥 Unduh Excel</button>
+                  <button type="button" class="gold-btn" onclick="kwPrint()">🖨️ Cetak Laporan Kas</button>
+                </div>
+              </div>
+              <div class="kas-filterbar" id="kwFilterBar2"></div>
+              <div class="row" style="margin-top:10px;">
+                <div class="field" style="max-width:170px;">
+                  <label for="kwFTipe">Tipe</label>
+                  <select id="kwFTipe" onchange="kwRenderBuku()">
+                    <option value="">Semua</option><option value="PEMASUKAN">Pemasukan</option><option value="PENGELUARAN">Pengeluaran</option>
+                  </select>
+                </div>
+                <div class="field" style="max-width:200px;">
+                  <label for="kwFJenis">Jenis</label>
+                  <select id="kwFJenis" onchange="kwRenderBuku()"></select>
+                </div>
+                <div class="field" style="min-width:220px;">
+                  <label for="kwFCari">Cari uraian / no. bukti</label>
+                  <input id="kwFCari" type="text" placeholder="Ketik untuk mencari..." oninput="kwRenderBuku()">
+                </div>
+              </div>
+              <div class="table-scroll-hint"><span>👉 Geser tabel ke kanan untuk melihat kolom saldo &amp; aksi</span></div>
+              <div class="tablewrap">
+                <table id="kwTable">
+                  <thead>
+                    <tr>
+                      <th style="width:42px;text-align:center;">NO</th>
+                      <th>TANGGAL</th>
+                      <th>TIPE</th>
+                      <th>JENIS</th>
+                      <th>URAIAN</th>
+                      <th>NO. BUKTI</th>
+                      <th style="text-align:right;">PEMASUKAN</th>
+                      <th style="text-align:right;">PENGELUARAN</th>
+                      <th style="text-align:right;">SALDO</th>
+                      <th>AKSI</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kwRows"></tbody>
+                  <tfoot id="kwFoot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="kasw-jenis" class="view-section hidden">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>🏷️ Saldo Awal Kas</h3>
+                  <div class="muted">Saldo kas sebelum transaksi pertama yang dicatat di aplikasi (dasar perhitungan saldo berjalan).</div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field" style="max-width:240px;">
+                  <label for="kwSaldoAwal">Saldo Awal (Rp)</label>
+                  <input id="kwSaldoAwal" type="text" inputmode="numeric" oninput="kasFmtNominal(this)">
+                </div>
+                <div class="field" style="max-width:160px;justify-content:flex-end;">
+                  <button type="button" class="primary" onclick="kwSaveSaldoAwal()">💾 Simpan Saldo Awal</button>
+                </div>
+              </div>
+            </div>
+            <div class="kasw-jenis-grid">
+              <div class="card">
+                <div class="card-head"><h3>⬇️ Jenis Pemasukan</h3></div>
+                <div class="row" style="flex-wrap:nowrap;align-items:flex-end;">
+                  <div class="field"><label for="kwNewIn">Tambah jenis pemasukan</label><input id="kwNewIn" type="text" maxlength="40" placeholder="Contoh: HIBAH" onkeydown="if(event.key==='Enter')kwAddJenis('PEMASUKAN')"></div>
+                  <div class="field" style="flex:0 0 auto;min-width:0;"><button type="button" class="primary" onclick="kwAddJenis('PEMASUKAN')">➕ Tambah</button></div>
+                </div>
+                <div id="kwListIn"></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>⬆️ Jenis Pengeluaran</h3></div>
+                <div class="row" style="flex-wrap:nowrap;align-items:flex-end;">
+                  <div class="field"><label for="kwNewOut">Tambah jenis pengeluaran</label><input id="kwNewOut" type="text" maxlength="40" placeholder="Contoh: ATK" onkeydown="if(event.key==='Enter')kwAddJenis('PENGELUARAN')"></div>
+                  <div class="field" style="flex:0 0 auto;min-width:0;"><button type="button" class="primary" onclick="kwAddJenis('PENGELUARAN')">➕ Tambah</button></div>
+                </div>
+                <div id="kwListOut"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6d. BOT TELEGRAM KAS WABKEU -->
+          <section id="kasw-bot" class="view-section hidden">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>🤖 Bot Telegram Kas Wabkeu</h3>
+                  <div class="muted">Operator mengetik di grup Telegram, transaksi langsung masuk ke Buku Kas Wabkeu tanpa membuka aplikasi. Bot ini terpisah dari bot Kas Sikeu.</div>
+                </div>
+                <div class="actions" style="margin-bottom:0;">
+                  <span id="kwBotBadge" class="kas-badge off">MEMUAT…</span>
+                </div>
+              </div>
+              <details id="kwPanduan">
+                <summary style="cursor:pointer;font-weight:700;">📘 Panduan pemasangan langkah demi langkah (klik untuk membuka / menutup)</summary>
+                <div class="muted" style="margin-top:10px;line-height:1.7;">
+                  <b>A. Buat bot (sekali saja, ±3 menit, di HP atau komputer)</b>
+                  <ol style="margin:6px 0 10px 18px;padding:0;">
+                    <li>Buka aplikasi <b>Telegram</b>, cari <b>@BotFather</b> (centang biru resmi), lalu tekan <b>Start</b>.</li>
+                    <li>Ketik <code>/newbot</code>. Jawab pertanyaan nama bot (bebas, mis. <code>Kas Wabkeu Tabanan</code>), lalu <b>username</b> bot yang harus berakhiran <code>bot</code> (mis. <code>kas_wabkeu_tabanan_bot</code>).</li>
+                    <li>BotFather mengirim <b>token</b> berbentuk <code>123456789:AAH…</code>. Salin utuh, jangan dibagikan ke siapa pun. Tempel di kolom <b>Token bot</b> di bawah.</li>
+                    <li>Masih di BotFather: ketik <code>/setprivacy</code> → pilih bot Anda → tekan <b>Disable</b>. <i>Wajib</i>, supaya bot dapat membaca pesan biasa di grup (bukan hanya perintah).</li>
+                  </ol>
+                  <b>B. Siapkan grup</b>
+                  <ol style="margin:6px 0 10px 18px;padding:0;" start="5">
+                    <li>Buat grup Telegram baru (mis. <code>Kas Wabkeu Tabanan</code>), isi dengan para operator.</li>
+                    <li>Tambahkan bot ke grup: buka grup → <b>Tambah anggota</b> → cari username bot. Disarankan menjadikan bot <b>Admin</b> grup.</li>
+                    <li>Bila <i>Disable privacy</i> dilakukan setelah bot terlanjur masuk grup, <b>keluarkan lalu tambahkan lagi</b> bot-nya agar pengaturan berlaku.</li>
+                  </ol>
+                  <b>C. Hubungkan ke ARISTANA (hanya ADMIN)</b>
+                  <ol style="margin:6px 0 10px 18px;padding:0;" start="8">
+                    <li>Di kolom <b>Token bot</b> tempel token dari langkah 3. Isi <b>Nama grup</b> (sebagian nama sudah cukup, mis. <code>Wabkeu</code>).</li>
+                    <li>Isi <b>Operator</b>: ketik <code>*</code> bila semua anggota grup boleh mencatat (nama grup wajib terisi), atau daftar operator saja. Cara tahu ID Telegram operator: minta orangnya mengetik <code>/id</code> di grup, bot akan membalas ID-nya. Boleh ditulis ID angka, <code>@username</code>, atau nama, dipisah koma.</li>
+                    <li>Ubah <b>Status</b> menjadi <b>Aktif</b>, klik <b>💾 Simpan Pengaturan</b>.</li>
+                    <li>Klik <b>✈️ Pasang Webhook</b>. Harus muncul pesan hijau “Webhook bot Wabkeu terpasang”.</li>
+                    <li>Klik <b>🔍 Periksa Bot</b>. Semua baris harus bertanda ✅. Bila “Group Privacy” bertanda ⚠️, ulangi langkah 4 dan 7.</li>
+                  </ol>
+                  <b>D. Uji coba</b>
+                  <ol style="margin:6px 0 10px 18px;padding:0;" start="13">
+                    <li>Di grup ketik <code>/id</code> → bot membalas ID Anda dan ID grup.</li>
+                    <li>Ketik <code>masuk setoran 1jt uji coba</code> → bot membalas “✅ Tercatat …” beserta saldo. Cek di menu <b>Input Transaksi &amp; Buku Kas</b>, lalu ketik <code>batal</code> untuk menghapus data uji.</li>
+                    <li>Ketik <code>/saldo</code> atau <code>/rekap</code> untuk melihat saldo dan rekap bulan ini.</li>
+                  </ol>
+                  <b>Bila bot diam:</b> pastikan Status = Aktif, Webhook sudah dipasang, Group Privacy = Disable, nama grup cocok, dan pengirim terdaftar sebagai operator (lihat tabel “Pesan terakhir” di bawah: status DITOLAK / GAGAL menjelaskan penyebabnya). Setelah <b>Buat Kunci Baru</b> atau mengganti token, wajib klik <b>Pasang Webhook</b> lagi.
+                </div>
+              </details>
+            </div>
+
+            <div class="card" id="kwBotCard">
+              <div class="card-head"><div><h3>⚙️ Pengaturan Bot</h3><div class="muted">Hanya ADMIN yang dapat mengubah. Operator dapat melihat log pesan.</div></div></div>
+              <div class="row">
+                <div class="field" style="max-width:170px;">
+                  <label for="kwBotAktif">Status</label>
+                  <select id="kwBotAktif"><option value="0">Nonaktif</option><option value="1">Aktif</option></select>
+                </div>
+                <div class="field">
+                  <label for="kwBotGrup">Nama grup Telegram (sebagian) atau ID grup</label>
+                  <input id="kwBotGrup" type="text" maxlength="100" placeholder="Contoh: Wabkeu">
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="kwBotOperator">Operator yang boleh mencatat (ID Telegram, @username atau nama; pisahkan koma)</label>
+                  <textarea id="kwBotOperator" rows="2" maxlength="1000" placeholder="Isi * = semua anggota grup boleh (nama grup wajib diisi). Atau: 123456789, @siti, Budi Santoso"></textarea>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="kwBotToken">Token bot (dari @BotFather)</label>
+                  <input id="kwBotToken" type="password" autocomplete="off" placeholder="Kosongkan bila tidak diganti">
+                </div>
+                <div class="field">
+                  <label for="kwBotSecret">Kunci rahasia webhook</label>
+                  <input id="kwBotSecret" type="text" readonly onclick="this.select()" placeholder="(dibuat saat pengaturan pertama kali disimpan)">
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="kwBotKata">Kata kunci jenis (opsional) — satu jenis per baris, contoh: <code>KONSUMSI: nasi, snack, lc</code></label>
+                  <textarea id="kwBotKata" rows="3" maxlength="1500" placeholder="KONSUMSI: nasi, snack&#10;OPERASIONAL: atk, listrik, pulsa"></textarea>
+                </div>
+              </div>
+              <div class="actions" style="margin-bottom:0;">
+                <button type="button" class="primary" id="btnKwBotSave" onclick="kwBotSave(false)">💾 Simpan Pengaturan</button>
+                <button type="button" class="secondary" id="btnKwBotHook" onclick="kwBotPasang()">✈️ Pasang Webhook</button>
+                <button type="button" class="secondary" id="btnKwBotCek" onclick="kwBotCek()">🔍 Periksa Bot</button>
+                <button type="button" class="secondary" id="btnKwBotKey" onclick="if(confirm('Buat kunci baru? Webhook lama langsung tidak berlaku sampai Anda klik Pasang Webhook lagi.'))kwBotSave(true)">🔑 Buat Kunci Baru</button>
+              </div>
+              <div id="kwBotCekHasil" class="notice hidden" style="margin-top:12px;line-height:1.7;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><h3>⌨️ Format pesan di grup</h3><div class="muted">Urutan kata bebas. Pesan tanpa kata <code>masuk</code> / <code>keluar</code> / <code>batal</code> diabaikan, jadi obrolan biasa aman.</div></div></div>
+              <div class="muted" style="line-height:1.8;">
+                <code>masuk setoran 5jt dari bendahara</code><br>
+                <code>keluar konsumsi 350rb nasi box rapat tgl 5/12 bukti 023</code><br>
+                <code>keluar 1.250.000 atk kemarin</code> &nbsp;·&nbsp; <code>+ 2jt titipan</code> &nbsp;·&nbsp; <code>- 30rb parkir</code><br>
+                <code>batal</code> → menghapus catatan terakhir milik pengirim (maks. 3 jam).<br>
+                Perintah: <code>/saldo</code> · <code>/rekap</code> · <code>/rekap 11</code> · <code>/rekap 11/2026</code> · <code>/terakhir</code> · <code>/id</code> · <code>/bantuan</code><br>
+                Jenis dicocokkan dari kata pertama atau dari kata kunci di mana pun dalam keterangan; bila tidak dikenali, tercatat sebagai LAIN-LAIN. Tanggal kosong = hari pesan dikirim. Bot membalas konfirmasi beserta saldo kas.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div><h3>🕘 Pesan terakhir yang diproses</h3></div>
+                <div class="actions" style="margin-bottom:0;"><button type="button" class="secondary" onclick="kwBotLoad()">🔄 Muat Ulang</button></div>
+              </div>
+              <div class="tablewrap">
+                <table>
+                  <thead><tr><th>WAKTU</th><th>PENGIRIM</th><th>PESAN</th><th>STATUS</th><th>HASIL</th></tr></thead>
+                  <tbody id="kwBotRows"><tr><td colspan="5" class="muted">Memuat…</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
 
         </div>
       </div>
@@ -4953,6 +5271,22 @@ const SUB_GROUPS = {
       ]
     }
   ],
+  'kasw': [
+    {
+      group: 'Monitoring Kas Wabkeu',
+      items: [
+        { id: 'kasw-dashboard', label: '📈 Dashboard & Grafik', title: 'Dashboard Kas Wabkeu Polres Tabanan', crumb: 'Kas Wabkeu / Dashboard & Grafik' },
+        { id: 'kasw-input', label: '✍️ Input Transaksi & Buku Kas', title: 'Pencatatan Pemasukan & Pengeluaran Kas Wabkeu', crumb: 'Kas Wabkeu / Input Transaksi & Buku Kas' }
+      ]
+    },
+    {
+      group: 'Pengaturan Kas Wabkeu',
+      items: [
+        { id: 'kasw-jenis', label: '🏷️ Kelola Jenis & Saldo Awal', title: 'Kelola Jenis Pemasukan / Pengeluaran & Saldo Awal Kas Wabkeu', crumb: 'Kas Wabkeu / Pengaturan / Jenis & Saldo Awal' },
+        { id: 'kasw-bot', label: '🤖 Bot Telegram', title: 'Bot Telegram Kas Wabkeu', crumb: 'Kas Wabkeu / Pengaturan / Bot Telegram' }
+      ]
+    }
+  ],
   'kas': [
     {
       group: 'Monitoring Kas Sikeu',
@@ -5213,7 +5547,7 @@ function switchTopMenu(topKey) {
     $('sideHeading').innerHTML = '<span>OTORISASI MODUL</span>';
     $('sideDynamicArea').innerHTML = '<div style="padding:8px;font-size:12px;color:#cbd5e1;">KASATKER hanya dapat melihat personel bawahannya (Kapolres, Wakapolres, Kasipropam &amp; Kasikeu: seluruh personel) tanpa hak edit. PERSONIL hanya dapat melihat data miliknya sendiri.</div>';
     $('lock-' + topKey).classList.remove('hidden');
-    $('pageTitle').textContent = topKey === 'req-tunkin' ? 'Modul Permintaan Tunkin' : (topKey === 'sppd' ? 'Modul Pembuatan SPPD' : (topKey === 'kas' ? 'Modul Monitoring Kas' : (topKey === 'surat' ? 'Modul Surat Menyurat' : (topKey === 'alat-pdf' ? 'Alat PDF' : 'Modul Perhitungan Pajak'))));
+    $('pageTitle').textContent = topKey === 'req-tunkin' ? 'Modul Permintaan Tunkin' : (topKey === 'sppd' ? 'Modul Pembuatan SPPD' : (topKey === 'kasw' ? 'Modul Kas Wabkeu' : (topKey === 'kas' ? 'Modul Monitoring Kas' : (topKey === 'surat' ? 'Modul Surat Menyurat' : (topKey === 'alat-pdf' ? 'Alat PDF' : 'Modul Perhitungan Pajak')))));
     $('subTitle').textContent = 'Beranda / Khusus Admin & Operator';
     return;
   }
@@ -5223,6 +5557,7 @@ function switchTopMenu(topKey) {
     'sppd': 'MODUL PEMBUATAN SPPD',
     'pajak': 'MODUL PERHITUNGAN PAJAK',
     'kas': 'MODUL MONITORING KAS',
+    'kasw': 'MODUL KAS WABKEU',
     'surat': 'MODUL SURAT MENYURAT',
     'alat-pdf': 'ALAT PDF'
   };
@@ -5285,6 +5620,7 @@ function showSubSection(sectionId) {
     initPajakSection();
   }
   if (sectionId.indexOf('kas-') === 0) kasInitSection(sectionId);
+  if (sectionId.indexOf('kasw-') === 0) kwInitSection(sectionId);
 }
 
 /* ===================== LOGIN & UBAH PASSWORD ===================== */
@@ -5335,11 +5671,12 @@ function submitLoginForm(e) {
 
 // Menampilkan / menyembunyikan seluruh elemen khusus ADMIN & OPERATOR (satu tempat, tidak diulang-ulang).
 function setAdminUi(show) {
-  ['tab-req-tunkin', 'tab-sppd', 'tab-pajak', 'tab-kas', 'tab-surat', 'tab-alat-pdf', 'adminOperatorMonBar'].forEach(id => {
+  ['tab-req-tunkin', 'tab-sppd', 'tab-pajak', 'tab-kas', 'tab-kasw', 'tab-surat', 'tab-alat-pdf', 'adminOperatorMonBar'].forEach(id => {
     if ($(id)) $(id).classList.toggle('hidden', !show);
   });
   if (!show) {
     if (typeof kasReset === 'function') kasReset();
+    if (typeof kwReset === 'function') kwReset();
     if (typeof smReset === 'function') smReset();
     if (typeof pdfReset === 'function') pdfReset();
     ['petikanGajiPanel', 'importMonitoringPanel', 'suratPreviewModal', 'bayarModal', 'bayarSusulanModal'].forEach(id => {
@@ -10760,6 +11097,436 @@ tr.tot td { font-weight: bold; background: #f1f5f9; }
 <script>window.onload = function() { setTimeout(function() { window.print(); }, 250); };<\/script>
 </body></html>`);
   w.document.close();
+}
+
+/* ===================== MODUL MONITORING KAS WABKEU (salinan modul Kas yang bekerja pada data Wabkeu; fungsi bantu & grafik dipakai bersama) ===================== */
+const kwState = { loaded: false, jenis: [], items: [], saldoAwal: 0, tipe: 'PEMASUKAN', cur: '' };
+const kwF = { tahun: '', bulan: '' };
+let kwTipsBound = false;
+
+function kwReset() { kwState.loaded = false; kwState.items = []; kwState.jenis = []; kwState.saldoAwal = 0; }
+function kwPeriodLabel() { return kwF.bulan ? KAS_BULAN[Number(kwF.bulan) - 1] + ' ' + kwF.tahun : 'Tahun ' + kwF.tahun; }
+function kwInPeriod(it) {
+  return it.tanggal.slice(0, 4) === kwF.tahun && (!kwF.bulan || it.tanggal.slice(5, 7) === kwF.bulan);
+}
+
+/* ---------- muat data & navigasi ---------- */
+function kwLoad(done) {
+  call('getKaswData', [], d => {
+    kwState.jenis = d.jenis || [];
+    kwState.saldoAwal = Number(d.saldoAwal) || 0;
+    kwState.items = (d.items || []).filter(it => /^\d{4}-\d{2}-\d{2}$/.test(it.tanggal) && (it.tipe === 'PEMASUKAN' || it.tipe === 'PENGELUARAN'));
+    kwState.loaded = true;
+    if (done) done();
+  });
+}
+
+function kwInitSection(id) {
+  kwState.cur = id;
+  if (!kwF.tahun) kwF.tahun = String(new Date().getFullYear());
+  if (kwState.loaded) kwRenderCurrent();
+  kwLoad(kwRenderCurrent);
+  if (id === 'kasw-bot') kwBotLoad();
+}
+
+function kwRenderCurrent() {
+  kwRenderFilterBars();
+  if (kwState.cur === 'kasw-dashboard') kwRenderDash();
+  else if (kwState.cur === 'kasw-input') { kwPrepForm(); kwRenderBuku(); }
+  else if (kwState.cur === 'kasw-jenis') kwRenderJenis();
+}
+
+function kwRenderFilterBars() {
+  const ys = new Set([String(new Date().getFullYear()), kwF.tahun]);
+  kwState.items.forEach(i => ys.add(i.tanggal.slice(0, 4)));
+  const yl = Array.from(ys).filter(Boolean).sort().reverse();
+  const html = `
+    <div class="field"><label>Tahun</label><select data-kf="tahun" onchange="kwOnFilter(this)">${yl.map(y => `<option value="${esc(y)}">${esc(y)}</option>`).join('')}</select></div>
+    <div class="field"><label>Bulan</label><select data-kf="bulan" onchange="kwOnFilter(this)"><option value="">Semua Bulan</option>${KAS_BULAN.map((b, i) => `<option value="${kasPad(i + 1)}">${b}</option>`).join('')}</select></div>`;
+  ['kwFilterBar1', 'kwFilterBar2'].forEach(id => { if ($(id)) $(id).innerHTML = html; });
+  kwSyncFilterUi();
+}
+function kwSyncFilterUi() {
+  document.querySelectorAll('[data-kf]').forEach(el => { el.value = kwF[el.dataset.kf] || ''; });
+}
+function kwOnFilter(el) {
+  kwF[el.dataset.kf] = el.value;
+  kwSyncFilterUi();
+  kwRenderCurrent();
+}
+
+/* ---------- perhitungan ---------- */
+function kwCalc() {
+  const start = kwF.tahun + '-' + (kwF.bulan || '01') + '-01';
+  const sorted = kwState.items.slice().sort(kasCmp);
+  let awal = kwState.saldoAwal;
+  sorted.forEach(it => { if (it.tanggal < start) awal += kasSigned(it); });
+  let saldo = awal, inT = 0, outT = 0;
+  const list = [];
+  sorted.forEach(it => {
+    if (!kwInPeriod(it)) return;
+    saldo += kasSigned(it);
+    if (it.tipe === 'PEMASUKAN') inT += it.nominal; else outT += it.nominal;
+    list.push(Object.assign({}, it, { saldo: saldo }));
+  });
+  return { awal: awal, inT: inT, outT: outT, akhir: saldo, list: list };
+}
+
+/* ---------- DASHBOARD & GRAFIK ---------- */
+function kwRenderDash() {
+  kwBindTips();
+  const c = kwCalc();
+  $('kwDashSub').textContent = 'Periode: ' + kwPeriodLabel() + ' · ' + c.list.length + ' transaksi';
+  $('kwKpiAwal').textContent = kasRp(c.awal);
+  $('kwKpiIn').textContent = kasRp(c.inT);
+  $('kwKpiOut').textContent = kasRp(c.outT);
+  $('kwKpiAkhir').textContent = kasRp(c.akhir);
+  $('kwKpiAkhir').classList.toggle('neg', c.akhir < 0);
+  const minSaldo = c.list.reduce((m, r) => Math.min(m, r.saldo), Infinity);
+  const warn = $('kwWarn');
+  if (c.akhir < 0) {
+    warn.textContent = '⚠️ Saldo kas akhir periode NEGATIF (' + kasRp(c.akhir) + '). Periksa kembali pencatatan pengeluaran atau saldo awal.';
+    warn.classList.remove('hidden');
+  } else if (minSaldo < 0) {
+    warn.textContent = '⚠️ Pada periode ini saldo kas sempat negatif (terendah ' + kasRp(minSaldo) + '). Periksa urutan tanggal pencatatan.';
+    warn.classList.remove('hidden');
+  } else warn.classList.add('hidden');
+
+  // deret waktu: per hari (bila satu bulan dipilih) atau per bulan (satu tahun)
+  const now = new Date(), ny = String(now.getFullYear()), nm = kasPad(now.getMonth() + 1);
+  let n, labels, last;
+  if (kwF.bulan) {
+    n = new Date(Number(kwF.tahun), Number(kwF.bulan), 0).getDate();
+    labels = Array.from({ length: n }, (_, i) => String(i + 1));
+    const cmp = kwF.tahun + kwF.bulan, curp = ny + nm;
+    last = cmp === curp ? now.getDate() - 1 : (cmp > curp ? -1 : n - 1);
+  } else {
+    n = 12;
+    labels = KAS_BULAN.map(b => b.slice(0, 3));
+    last = kwF.tahun === ny ? now.getMonth() : (kwF.tahun > ny ? -1 : 11);
+  }
+  const ins = new Array(n).fill(0), outs = new Array(n).fill(0);
+  c.list.forEach(it => {
+    const idx = kwF.bulan ? Number(it.tanggal.slice(8, 10)) - 1 : Number(it.tanggal.slice(5, 7)) - 1;
+    if (idx < 0 || idx >= n) return;
+    if (it.tipe === 'PEMASUKAN') ins[idx] += it.nominal; else outs[idx] += it.nominal;
+  });
+  const saldoSeries = [];
+  let run = c.awal;
+  for (let i = 0; i <= last; i++) { run += ins[i] - outs[i]; saldoSeries.push(run); }
+  const unit = kwF.bulan ? 'Hari' : 'Bulan';
+  const fullLabel = i => kwF.bulan ? (i + 1) + ' ' + KAS_BULAN[Number(kwF.bulan) - 1] + ' ' + kwF.tahun : KAS_BULAN[i] + ' ' + kwF.tahun;
+  $('kwChartATitle').textContent = 'Pemasukan vs Pengeluaran per ' + unit;
+  $('kwChartASub').textContent = kwPeriodLabel();
+  $('kwChartBTitle').textContent = 'Tren Saldo Kas per ' + unit;
+  $('kwChartBSub').textContent = 'Saldo akhir setiap ' + unit.toLowerCase() + ' · ' + kwPeriodLabel();
+  kasBarChart($('kwChartA'), labels, ins, outs, fullLabel);
+  kasLineChart($('kwChartB'), labels, saldoSeries, ins, outs, fullLabel);
+  $('kwCompInSub').textContent = kwPeriodLabel() + ' · total ' + kasRp(c.inT);
+  $('kwCompOutSub').textContent = kwPeriodLabel() + ' · total ' + kasRp(c.outT);
+  kasComp('PEMASUKAN', $('kwCompIn'), KAS_C_IN, c);
+  kasComp('PENGELUARAN', $('kwCompOut'), KAS_C_OUT, c);
+}
+
+function kwBindTips() {
+  if (kwTipsBound) return;
+  kwTipsBound = true;
+  const root = $('kasw-dashboard'), tip = $('kwTip');
+  const show = e => {
+    const t = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (!t) { tip.classList.add('hidden'); return; }
+    tip.innerHTML = t.getAttribute('data-tip');
+    tip.classList.remove('hidden');
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let left = e.clientX + 14, top = e.clientY + 14;
+    if (left + w > window.innerWidth - 8) left = e.clientX - w - 14;
+    if (top + h > window.innerHeight - 8) top = e.clientY - h - 14;
+    tip.style.left = Math.max(4, left) + 'px';
+    tip.style.top = Math.max(4, top) + 'px';
+  };
+  root.addEventListener('mousemove', show);
+  root.addEventListener('click', show);
+  root.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+}
+
+/* ---------- FORM INPUT ---------- */
+function kwJenisAktif(tipe, keep) {
+  return kwState.jenis.filter(j => j.tipe === tipe && (j.aktif || (keep && j.jenis.toUpperCase() === String(keep).toUpperCase()))).map(j => j.jenis);
+}
+function kwSetTipe(t, keepJenis) {
+  kwState.tipe = t;
+  $('kwTabIn').className = t === 'PEMASUKAN' ? 'on-in' : '';
+  $('kwTabOut').className = t === 'PENGELUARAN' ? 'on-out' : '';
+  $('kwJenisLabel').textContent = 'Jenis ' + (t === 'PEMASUKAN' ? 'Pemasukan' : 'Pengeluaran') + ' *';
+  const prev = keepJenis || $('kwJenis').value;
+  const list = kwJenisAktif(t, keepJenis);
+  $('kwJenis').innerHTML = list.map(j => `<option value="${esc(j)}">${esc(j)}</option>`).join('') || '<option value="">(belum ada jenis)</option>';
+  if (prev && list.indexOf(prev) >= 0) $('kwJenis').value = prev;
+}
+function kwPrepForm() {
+  if (!$('kwTanggal').value) $('kwTanggal').value = kasToday();
+  kwSetTipe(kwState.tipe, $('kwEditId').value ? $('kwJenis').value : '');
+}
+function kwResetForm() {
+  $('kwEditId').value = '';
+  $('kwNominal').value = '';
+  $('kwUraian').value = '';
+  $('kwNoBukti').value = '';
+  $('kwKet').value = '';
+  $('btnKwSave').textContent = '💾 Simpan Transaksi';
+  kwSetTipe(kwState.tipe);
+}
+
+function kwSave() {
+  const id = $('kwEditId').value, tipe = kwState.tipe, tanggal = $('kwTanggal').value;
+  const jenis = $('kwJenis').value, nominal = kasParseNominal($('kwNominal').value), uraian = $('kwUraian').value.trim();
+  if (!tanggal) return msg('Tanggal transaksi wajib diisi.', 'error');
+  if (!jenis) return msg('Pilih jenis ' + tipe.toLowerCase() + ' terlebih dahulu (atau tambahkan di Kelola Jenis).', 'error');
+  if (!(nominal > 0)) return msg('Nominal harus lebih besar dari 0.', 'error');
+  if (!uraian) return msg('Uraian transaksi wajib diisi.', 'error');
+  if (tipe === 'PENGELUARAN') {
+    let s = kwState.saldoAwal;
+    kwState.items.forEach(it => { if (it.id !== id && it.tanggal <= tanggal) s += kasSigned(it); });
+    if (s - nominal < 0 && !confirm('Saldo kas per ' + tanggal + ' hanya ' + kasRp(s) + '. Pengeluaran ' + kasRp(nominal) + ' akan membuat saldo menjadi ' + kasRp(s - nominal) + '. Tetap simpan?')) return;
+  }
+  const btn = $('btnKwSave');
+  btn.disabled = true;
+  btn.textContent = 'Menyimpan...';
+  call('saveKaswTransaksi', [{ id: id, tipe: tipe, tanggal: tanggal, jenis: jenis, nominal: nominal, uraian: uraian, noBukti: $('kwNoBukti').value, keterangan: $('kwKet').value }], res => {
+    btn.disabled = false;
+    msg(res.message || 'Transaksi kas tersimpan.', 'success');
+    // arahkan filter ke bulan transaksi yang baru disimpan agar langsung terlihat
+    if (tanggal.slice(0, 4) !== kwF.tahun) kwF.tahun = tanggal.slice(0, 4);
+    if (kwF.bulan && tanggal.slice(5, 7) !== kwF.bulan) kwF.bulan = tanggal.slice(5, 7);
+    kwResetForm();
+    kwLoad(kwRenderCurrent);
+  }, () => { btn.disabled = false; btn.textContent = id ? '💾 Simpan Perubahan' : '💾 Simpan Transaksi'; });
+}
+
+function kwEdit(id) {
+  const it = kwState.items.find(x => x.id === id);
+  if (!it) return;
+  kwSetTipe(it.tipe, it.jenis);
+  $('kwEditId').value = it.id;
+  $('kwTanggal').value = it.tanggal;
+  $('kwJenis').value = it.jenis;
+  $('kwNominal').value = it.nominal ? Number(it.nominal).toLocaleString('id-ID') : '';
+  $('kwUraian').value = it.uraian;
+  $('kwNoBukti').value = it.noBukti;
+  $('kwKet').value = it.keterangan;
+  $('btnKwSave').textContent = '💾 Simpan Perubahan';
+  $('kwTanggal').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function kwDelete(id) {
+  const it = kwState.items.find(x => x.id === id);
+  if (!it) return;
+  if (!confirm('Hapus transaksi ' + it.tipe.toLowerCase() + ' tanggal ' + it.tanggal + ' "' + it.uraian + '" sebesar ' + kasRp(it.nominal) + '?')) return;
+  call('deleteKaswTransaksi', [id], res => {
+    msg(res.message || 'Transaksi dihapus.', 'success');
+    if ($('kwEditId').value === id) kwResetForm();
+    kwLoad(kwRenderCurrent);
+  });
+}
+
+/* ---------- BUKU KAS ---------- */
+function kwGetRows() {
+  const c = kwCalc();
+  const ft = $('kwFTipe') ? $('kwFTipe').value : '';
+  const fj = $('kwFJenis') ? $('kwFJenis').value : '';
+  const q = ($('kwFCari') ? $('kwFCari').value : '').trim().toLowerCase();
+  const rows = c.list.filter(r =>
+    (!ft || r.tipe === ft) && (!fj || r.jenis === fj) &&
+    (!q || (r.uraian + ' ' + r.noBukti + ' ' + r.keterangan).toLowerCase().indexOf(q) >= 0));
+  return { c: c, rows: rows, filtered: !!(ft || fj || q) };
+}
+
+function kwRenderBuku() {
+  // isi pilihan filter jenis (pertahankan pilihan terakhir)
+  const prev = $('kwFJenis').value;
+  const names = new Set();
+  kwState.jenis.forEach(j => names.add(j.jenis));
+  kwState.items.forEach(i => names.add(i.jenis));
+  $('kwFJenis').innerHTML = '<option value="">Semua Jenis</option>' + Array.from(names).sort().map(j => `<option value="${esc(j)}">${esc(j)}</option>`).join('');
+  $('kwFJenis').value = prev;
+
+  const g = kwGetRows(), c = g.c;
+  $('kwBukuSub').textContent = 'Periode ' + kwPeriodLabel() + ' · menampilkan ' + g.rows.length + ' dari ' + c.list.length + ' transaksi';
+  let html = `<tr><td colspan="8" style="background:var(--dm-bg-f1f5f9);font-weight:700;">SALDO AWAL PERIODE</td><td class="num-col" style="background:var(--dm-bg-f1f5f9);font-weight:700;">${kasNum(c.awal)}</td><td style="background:var(--dm-bg-f1f5f9);"></td></tr>`;
+  let tin = 0, tout = 0;
+  g.rows.forEach((r, i) => {
+    if (r.tipe === 'PEMASUKAN') tin += r.nominal; else tout += r.nominal;
+    html += `<tr>
+      <td style="text-align:center;">${i + 1}</td>
+      <td style="white-space:nowrap;">${esc(r.tanggal.split('-').reverse().join('/'))}</td>
+      <td><span class="kas-badge ${r.tipe === 'PEMASUKAN' ? 'in' : 'out'}">${r.tipe === 'PEMASUKAN' ? 'MASUK' : 'KELUAR'}</span></td>
+      <td>${esc(r.jenis)}</td>
+      <td>${esc(r.uraian)}${r.keterangan ? `<div class="muted">${esc(r.keterangan)}</div>` : ''}</td>
+      <td>${esc(r.noBukti)}</td>
+      <td class="num-col">${r.tipe === 'PEMASUKAN' ? kasNum(r.nominal) : ''}</td>
+      <td class="num-col">${r.tipe === 'PENGELUARAN' ? kasNum(r.nominal) : ''}</td>
+      <td class="num-col ${r.saldo < 0 ? 'kas-saldo-neg' : ''}">${kasNum(r.saldo)}</td>
+      <td style="white-space:nowrap;"><button type="button" class="secondary" style="padding:4px 8px;" onclick="kwEdit('${esc(r.id)}')" title="Ubah">✏️</button> <button type="button" class="danger-btn" onclick="kwDelete('${esc(r.id)}')" title="Hapus">🗑️</button></td>
+    </tr>`;
+  });
+  if (!g.rows.length) html += '<tr><td colspan="10" class="kas-empty">Belum ada transaksi pada periode / filter ini.</td></tr>';
+  $('kwRows').innerHTML = html;
+  $('kwFoot').innerHTML = `<tr style="font-weight:800;background:var(--dm-bg-f8fafc);"><td colspan="6" style="text-align:right;">JUMLAH${g.filtered ? ' (sesuai filter)' : ''}</td><td class="num-col">${kasNum(tin)}</td><td class="num-col">${kasNum(tout)}</td><td class="num-col ${c.akhir < 0 ? 'kas-saldo-neg' : ''}" title="Saldo akhir periode">${kasNum(c.akhir)}</td><td></td></tr>`;
+}
+
+/* ---------- KELOLA JENIS & SALDO AWAL ---------- */
+function kwRenderJenis() {
+  if (document.activeElement !== $('kwSaldoAwal')) {
+    $('kwSaldoAwal').value = kwState.saldoAwal ? Number(kwState.saldoAwal).toLocaleString('id-ID') : '';
+  }
+  const cnt = {};
+  kwState.items.forEach(i => { const k = i.tipe + '|' + i.jenis.toUpperCase(); cnt[k] = (cnt[k] || 0) + 1; });
+  [['PEMASUKAN', 'kwListIn'], ['PENGELUARAN', 'kwListOut']].forEach(([tipe, el]) => {
+    const list = kwState.jenis.filter(j => j.tipe === tipe);
+    $(el).innerHTML = list.map(j => `
+      <div class="kas-jenis-item">
+        <div><b>${esc(j.jenis)}</b> <span class="muted">· ${cnt[tipe + '|' + j.jenis.toUpperCase()] || 0} transaksi</span> ${j.aktif ? '' : '<span class="kas-badge off">NONAKTIF</span>'}</div>
+        <button type="button" class="secondary" style="padding:4px 10px;" data-t="${esc(tipe)}" data-j="${esc(j.jenis)}" data-a="${j.aktif ? '0' : '1'}" onclick="kwToggleJenis(this)">${j.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
+      </div>`).join('') || '<div class="kas-empty">Belum ada jenis.</div>';
+  });
+}
+function kwAddJenis(tipe) {
+  const inp = $(tipe === 'PEMASUKAN' ? 'kwNewIn' : 'kwNewOut');
+  const v = inp.value.trim();
+  if (!v) return msg('Nama jenis wajib diisi.', 'error');
+  call('saveKaswJenis', [{ tipe: tipe, jenis: v }], res => {
+    msg(res.message, 'success');
+    inp.value = '';
+    kwLoad(kwRenderCurrent);
+  });
+}
+function kwToggleJenis(btn) {
+  const aktif = btn.dataset.a === '1';
+  if (!aktif && !confirm('Nonaktifkan jenis "' + btn.dataset.j + '"? Transaksi lama tetap tersimpan; jenis ini hanya tidak muncul lagi di form input.')) return;
+  call('setKaswJenisAktif', [{ tipe: btn.dataset.t, jenis: btn.dataset.j, aktif: aktif }], res => {
+    msg(res.message, 'success');
+    kwLoad(kwRenderCurrent);
+  });
+}
+function kwSaveSaldoAwal() {
+  call('saveKaswSaldoAwal', [kasParseNominal($('kwSaldoAwal').value)], res => {
+    msg(res.message, 'success');
+    kwLoad(kwRenderCurrent);
+  });
+}
+
+
+/* ---------- EXPORT & CETAK ---------- */
+function kwExportExcel() {
+  if (typeof XLSX === 'undefined') return msg('Pustaka Excel belum termuat. Periksa koneksi internet lalu coba lagi.', 'error');
+  const g = kwGetRows();
+  if (!g.rows.length) return msg('Tidak ada transaksi untuk diunduh pada periode / filter ini.', 'error');
+  const data = [['TANGGAL', 'TIPE', 'JENIS', 'URAIAN', 'NO BUKTI', 'KETERANGAN', 'PEMASUKAN', 'PENGELUARAN', 'SALDO']];
+  data.push(['', '', '', 'SALDO AWAL PERIODE', '', '', '', '', g.c.awal]);
+  g.rows.forEach(r => data.push([r.tanggal, r.tipe, r.jenis, r.uraian, r.noBukti, r.keterangan,
+    r.tipe === 'PEMASUKAN' ? r.nominal : '', r.tipe === 'PENGELUARAN' ? r.nominal : '', r.saldo]));
+  const rekap = {};
+  g.rows.forEach(r => { const k = r.tipe + '|' + r.jenis; rekap[k] = (rekap[k] || 0) + r.nominal; });
+  const data2 = [['TIPE', 'JENIS', 'TOTAL']].concat(Object.keys(rekap).sort().map(k => [k.split('|')[0], k.split('|')[1], rekap[k]]));
+  const ws = XLSX.utils.aoa_to_sheet(data), ws2 = XLSX.utils.aoa_to_sheet(data2);
+  ws['!cols'] = [{ wch: 12 }, { wch: 13 }, { wch: 16 }, { wch: 42 }, { wch: 16 }, { wch: 28 }, { wch: 15 }, { wch: 15 }, { wch: 15 }];
+  ws2['!cols'] = [{ wch: 14 }, { wch: 18 }, { wch: 16 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Buku Kas');
+  XLSX.utils.book_append_sheet(wb, ws2, 'Rekap Jenis');
+  XLSX.writeFile(wb, 'Kas_Wabkeu_' + kwF.tahun + (kwF.bulan ? '-' + kwF.bulan : '') + '.xlsx');
+}
+
+function kwPrint() {
+  const g = kwGetRows(), c = g.c;
+  if (!g.rows.length) return msg('Tidak ada transaksi pada periode / filter ini untuk dicetak.', 'error');
+  const ksk = { jabatanResmi: 'WABKEU', nama: '', pangkat: '', nrp: '' };
+  const per = kwPeriodLabel().toUpperCase();
+  let tin = 0, tout = 0;
+  const body = g.rows.map((r, i) => {
+    if (r.tipe === 'PEMASUKAN') tin += r.nominal; else tout += r.nominal;
+    return `<tr><td style="text-align:center;">${i + 1}</td><td style="text-align:center;">${esc(r.tanggal.split('-').reverse().join('/'))}</td><td>${esc(r.jenis)}</td><td>${esc(r.uraian)}</td><td>${esc(r.noBukti)}</td><td class="num">${r.tipe === 'PEMASUKAN' ? kasNum(r.nominal) : ''}</td><td class="num">${r.tipe === 'PENGELUARAN' ? kasNum(r.nominal) : ''}</td><td class="num">${kasNum(r.saldo)}</td></tr>`;
+  }).join('');
+  const w = window.open('', '_blank', 'width=1120,height=800');
+  if (!w) return msg('Pop-up cetak diblokir browser. Izinkan pop-up lalu klik Cetak kembali.', 'error');
+  w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Laporan Kas Wabkeu ${esc(per)}</title>
+<style>
+@page { size: A4 landscape; margin: 10mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; color: #000; margin: 0; }
+.kop { text-align: center; font-weight: bold; line-height: 1.3; border-bottom: 1.5px solid #000; padding-bottom: 4px; margin-bottom: 8px; }
+.judul { text-align: center; font-weight: bold; font-size: 11.5pt; margin-bottom: 8px; text-transform: uppercase; }
+.ringkas { width: auto; margin: 0 0 10px; border-collapse: collapse; }
+.ringkas td { border: 0; padding: 1px 12px 1px 0; }
+table.t { width: 100%; border-collapse: collapse; }
+table.t th, table.t td { border: 1px solid #000; padding: 4px 5px; vertical-align: top; }
+table.t th { background: #e2e8f0; text-align: center; }
+.num { text-align: right; white-space: nowrap; }
+tr.tot td { font-weight: bold; background: #f1f5f9; }
+.ttd { margin-top: 22px; width: 300px; margin-left: auto; text-align: center; page-break-inside: avoid; }
+</style></head><body>
+<div class="kop">POLRES TABANAN<br>SI KEUANGAN</div>
+<div class="judul">Laporan Kas Wabkeu — ${esc(per)}</div>
+<table class="ringkas">
+<tr><td>Saldo awal periode</td><td>: Rp ${kasNum(c.awal)}</td></tr>
+<tr><td>Total pemasukan</td><td>: Rp ${kasNum(c.inT)}</td></tr>
+<tr><td>Total pengeluaran</td><td>: Rp ${kasNum(c.outT)}</td></tr>
+<tr><td><b>Saldo akhir periode</b></td><td>: <b>Rp ${kasNum(c.akhir)}</b></td></tr>
+</table>
+<table class="t"><thead><tr><th style="width:30px;">NO</th><th style="width:70px;">TANGGAL</th><th>JENIS</th><th>URAIAN</th><th>NO. BUKTI</th><th>PEMASUKAN</th><th>PENGELUARAN</th><th>SALDO</th></tr></thead>
+<tbody><tr class="tot"><td colspan="7" style="text-align:right;">SALDO AWAL PERIODE</td><td class="num">${kasNum(c.awal)}</td></tr>${body}
+<tr class="tot"><td colspan="5" style="text-align:right;">JUMLAH</td><td class="num">${kasNum(tin)}</td><td class="num">${kasNum(tout)}</td><td class="num">${kasNum(c.akhir)}</td></tr></tbody></table>
+<div class="ttd"><div>Tabanan, ${esc(kasToday().split('-').reverse().join('-'))}</div><div>${esc(ksk.jabatanResmi || 'WABKEU')}</div><div style="height:56px;"></div>
+<div style="font-weight:bold;text-decoration:underline;">${esc(ksk.nama || '')}</div><div>${esc((ksk.pangkat || '') + (ksk.nrp ? ' NRP ' + ksk.nrp : ''))}</div></div>
+<script>window.onload = function() { setTimeout(function() { window.print(); }, 250); };<\/script>
+</body></html>`);
+  w.document.close();
+}
+
+/* ---------- BOT TELEGRAM KAS WABKEU ---------- */
+function kwBotLoad() {
+  call('getKaswBotInfo', [], d => {
+    $('kwBotAktif').value = d.aktif ? '1' : '0';
+    $('kwBotGrup').value = d.grup || '';
+    $('kwBotOperator').value = d.operator || '';
+    $('kwBotKata').value = d.kataKunci || '';
+    $('kwBotSecret').value = d.secret || '';
+    $('kwBotToken').placeholder = d.tgAda ? 'Token tersimpan (isi hanya bila ingin mengganti)' : 'Tempel token dari @BotFather';
+    ['kwBotAktif', 'kwBotGrup', 'kwBotOperator', 'kwBotKata', 'kwBotToken', 'btnKwBotSave', 'btnKwBotHook', 'btnKwBotCek', 'btnKwBotKey'].forEach(id => { $(id).disabled = !d.admin; });
+    const b = $('kwBotBadge');
+    if (!d.tgAda) { b.textContent = 'TOKEN BELUM DIISI'; b.className = 'kas-badge off'; }
+    else if (!d.aktif) { b.textContent = 'NONAKTIF'; b.className = 'kas-badge off'; }
+    else { b.textContent = 'AKTIF'; b.className = 'kas-badge in'; }
+    const warna = { BERHASIL: '#15803d', GAGAL: '#b91c1c', DITOLAK: '#b45309', DIBATALKAN: '#6b7280' };
+    $('kwBotRows').innerHTML = (d.log || []).map(r => `<tr>
+      <td style="white-space:nowrap;">${esc(r.waktu)}</td><td>${esc(r.pengirim)}</td><td>${esc(r.pesan)}</td>
+      <td><b style="color:${warna[r.status] || 'inherit'}">${esc(r.status)}</b></td><td>${esc(r.hasil)}</td></tr>`).join('')
+      || '<tr><td colspan="5" class="muted">Belum ada pesan yang diproses.</td></tr>';
+  });
+}
+function kwBotSave(buatKunciBaru) {
+  call('saveKaswBotSetting', [{
+    aktif: $('kwBotAktif').value === '1', operator: $('kwBotOperator').value, grup: $('kwBotGrup').value,
+    kataKunci: $('kwBotKata').value, tgToken: $('kwBotToken').value.trim(), buatKunciBaru: !!buatKunciBaru
+  }], res => { $('kwBotToken').value = ''; msg(res.message, 'success'); kwBotLoad(); });
+}
+function kwBotPasang() {
+  call('setKaswTgWebhook', [GAS_API_URL], res => { msg(res.message, 'success'); kwBotCek(); });
+}
+function kwBotCek() {
+  const box = $('kwBotCekHasil');
+  box.classList.remove('hidden');
+  box.textContent = 'Memeriksa bot…';
+  call('cekKaswBot', [], d => {
+    const ya = (v, okTxt, noTxt) => (v ? '✅ ' + okTxt : '⚠️ ' + noTxt);
+    box.innerHTML = [
+      '✅ Bot terhubung: <b>' + esc(d.namaBot) + '</b> (@' + esc(d.username) + ')',
+      ya(d.webhookTerpasang && d.webhookBenar, 'Webhook terpasang', 'Webhook belum terpasang / bukan milik bot Wabkeu → klik “Pasang Webhook”'),
+      ya(d.bacaSemuaPesan, 'Group Privacy sudah dimatikan (bot membaca semua pesan grup)', 'Group Privacy MASIH AKTIF → di @BotFather ketik /setprivacy → pilih bot → Disable, lalu keluarkan & tambahkan lagi bot ke grup (atau jadikan bot admin grup)'),
+      d.antrean ? '⏳ Pesan menunggu di antrean Telegram: ' + d.antrean : '✅ Tidak ada antrean pesan',
+      d.errorTerakhir ? '⚠️ Catatan Telegram: ' + esc(d.errorTerakhir) + ' (bila pesan di grup tetap tercatat, abaikan)' : '✅ Tidak ada galat dari Telegram'
+    ].join('<br>');
+  }, () => { box.classList.add('hidden'); });
 }
 
 /* ===================== MODUL SURAT MENYURAT (Perkap No. 1 Tahun 2023) ===================== */
