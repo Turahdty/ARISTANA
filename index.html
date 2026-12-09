@@ -1495,8 +1495,14 @@
     /* ===== Alat PDF lanjutan ===== */
     #pdf .pdf-bar button.px-on, #pdfx-main .pdf-bar button.px-on { background: var(--sakti-blue); color: #fff; border-color: var(--sakti-blue); }
     #pdfx-main .pdf-bar button:disabled { opacity: .5; cursor: not-allowed; }
-    #pdfx-main .px-opsi { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
-    #pdfx-main .px-radio { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+    input[type="radio"], input[type="checkbox"] { width: auto; flex: 0 0 auto; padding: 0; margin: 0; accent-color: var(--sakti-blue); cursor: pointer; }
+    #pdfx-main .px-opsi { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; margin: 12px 0; }
+    #pdfx-main .px-radio { display: flex; gap: 10px; align-items: center; justify-content: flex-start; text-align: left; cursor: pointer; margin: 0; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; line-height: 1.35; transition: border-color .15s, background .15s; }
+    #pdfx-main .px-radio:hover { border-color: var(--sakti-blue); }
+    #pdfx-main .px-radio:has(input:checked) { border-color: var(--sakti-blue); background: rgba(13, 71, 161, 0.08); box-shadow: 0 0 0 1px var(--sakti-blue) inset; }
+    html[data-theme="dark"] #pdfx-main .px-radio { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.18); color: #e2e8f0; }
+    html[data-theme="dark"] #pdfx-main .px-radio:hover { border-color: #60a5fa; }
+    html[data-theme="dark"] #pdfx-main .px-radio:has(input:checked) { border-color: #60a5fa; background: rgba(96, 165, 250, 0.16); box-shadow: 0 0 0 1px #60a5fa inset; }
     #pdfx-main .px-kotak { border: 1px solid var(--sakti-border); border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: var(--sakti-surface); }
     #pdfx-main .px-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; margin-top: 8px; }
     #pdfx-main .px-pg { border: 2px solid var(--sakti-border); border-radius: 10px; padding: 6px; background: var(--sakti-surface); cursor: pointer; text-align: center; user-select: none; }
