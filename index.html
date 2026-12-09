@@ -3373,7 +3373,7 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
               </div>
               <div class="row">
                 <div class="field">
-                  <label for="kwBotKata">Kata kunci jenis (opsional) — satu jenis per baris, contoh: <code>KONSUMSI: nasi, snack</code></label>
+                  <label for="kwBotKata">Kata kunci jenis (opsional) — satu jenis per baris, contoh: <code>KONSUMSI: nasi, snack, lc</code></label>
                   <textarea id="kwBotKata" rows="3" maxlength="1500" placeholder="KONSUMSI: nasi, snack&#10;OPERASIONAL: atk, listrik, pulsa"></textarea>
                 </div>
               </div>
@@ -10094,6 +10094,8 @@ function setujuiSprin() {
       $('sprinModal').classList.add('hidden');
       const html = '<strong>Tersimpan.</strong> Sprin: <a href="' + safeUrl(r.sprin.url) + '" target="_blank" rel="noopener"><strong>' + esc(r.sprin.name) + '</strong></a>' +
         (r.sppd ? ' &nbsp;|&nbsp; SPPD: <a href="' + safeUrl(r.sppd.url) + '" target="_blank" rel="noopener"><strong>' + esc(r.sppd.name) + '</strong></a>' : '') +
+        (r.sppd && r.sppd.pdfSpdUrl ? ' &nbsp;|&nbsp; <a href="' + safeUrl(r.sppd.pdfSpdUrl) + '" target="_blank" rel="noopener">PDF SPD (A4 portrait)</a>' : '') +
+        (r.sppd && r.sppd.pdfNominatifUrl ? ' &nbsp;|&nbsp; <a href="' + safeUrl(r.sppd.pdfNominatifUrl) + '" target="_blank" rel="noopener">PDF Nominatif (A4 landscape)</a>' : '') +
         ((r.warnings || []).length ? '<br>Perhatian: ' + r.warnings.map(esc).join(' | ') : '');
       ['sprinHasil', 'message'].forEach(id => {
         const e = $(id);
@@ -11670,7 +11672,7 @@ function susun(jenis,d,tgl,nomor){
  }
  return h;
 }
-var CSS='@page{size:A4;margin:2cm 2cm 3cm 3cm;@top-center{content:counter(page);font:12pt Arial}}@page:first{@top-center{content:""}}'
+var CSS='@page{size:A4 portrait;margin:2cm 2cm 3cm 3cm;@top-center{content:counter(page);font:12pt Arial}}@page:first{@top-center{content:""}}'
 +'body{font:12pt/1.25 Arial,Helvetica,sans-serif;color:#000;background:#fff;margin:0}@media screen{body{width:160mm;margin:0 auto;padding:20mm 20mm 30mm 30mm;width:210mm;box-sizing:border-box}}'
 +'.c{text-align:center}.kop{display:flex}.kop>div{text-align:center;border-bottom:1.5px solid #000;padding-bottom:2px}.kop span{font-size:11pt}'
 +'.logo{width:20mm;height:22mm;object-fit:contain}.logobox{display:inline-block;width:20mm;height:22mm;border:1px dashed #999;color:#999;font-size:8pt;padding-top:7mm;box-sizing:border-box}'
