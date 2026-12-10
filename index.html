@@ -12020,17 +12020,17 @@ function ikPeriksaUlang() {
   ikState.siap = false; $('ikBtnSimpan').disabled = true;
   $('ikBadge').className = 'kas-badge off'; $('ikBadge').textContent = 'MEMERIKSA…';
   call('importPotonganKoperasi', [{ periode: per, namaFile: ikState.namaFile, simpan: false, rows: ikState.rows }], r => {
-    ikState.hasil = r; ikState.siap = r.ringkas.jumlahOk > 0 && !r.ringkas.snapshotAda;
+    ikState.hasil = r; ikState.siap = r.ringkas.jumlahOk > 0;
     ikRender();
   }, () => { $('ikBadge').className = 'kas-badge off'; $('ikBadge').textContent = 'GAGAL DIPERIKSA'; });
 }
 function ikSimpan() {
   const r = ikState.hasil; if (!r || !ikState.siap || ikState.sibuk) return;
   const per = $('ikPeriode').value, rg = r.ringkas;
-  if (!confirm('Simpan potongan koperasi periode ' + per + '?\n\n' + rg.jumlahOk + ' personel, total ' + ikRp(rg.totalOk) + '.' + (rg.jumlahGantiLama ? '\n' + rg.jumlahGantiLama + ' baris impor lama pada periode ini akan digantikan.' : ''))) return;
+  if (!confirm('Simpan potongan koperasi periode ' + per + '?\n\n' + rg.jumlahOk + ' personel, total ' + ikRp(rg.totalOk) + '.' + (rg.jumlahGantiLama ? '\n' + rg.jumlahGantiLama + ' baris impor lama pada periode ini akan digantikan.' : '') + (rg.snapshotAda ? '\nSnapshot periode ini ikut diperbarui (' + rg.jumlahDiSnapshot + ' personel).' : ''))) return;
   ikState.sibuk = true; $('ikBtnSimpan').disabled = true;
   msg('Menyimpan potongan koperasi…', 'notice');
-  call('importPotonganKoperasi', [{ periode: per, namaFile: ikState.namaFile, simpan: true, rows: ikState.rows }], res => {
+  call('importPotonganKoperasi', [{ periode: per, namaFile: ikState.namaFile, simpan: true, terapkanSnapshot: !!rg.snapshotAda, rows: ikState.rows }], res => {
     ikState.sibuk = false; ikState.hasil = res; ikState.siap = false;
     msg(res.message, 'success'); ikRender(true);
   }, () => { ikState.sibuk = false; $('ikBtnSimpan').disabled = !ikState.siap; });
@@ -12050,8 +12050,8 @@ function ikRender(tersimpan) {
       const sel = Math.round(ikState.totalDeklarasi - rg.totalFile);
       info.push(sel === 0 ? '✅ Cocok dengan baris "JUMLAH TOTAL" di file (' + ikRp(ikState.totalDeklarasi) + ').' : '⚠️ Jumlah baris data (' + ikRp(rg.totalFile) + ') berbeda ' + ikRp(Math.abs(sel)) + ' dari baris "JUMLAH TOTAL" di file (' + ikRp(ikState.totalDeklarasi) + '). Periksa file.');
     }
-    if (rg.snapshotAda) info.push('⛔ Periode ' + esc(rg.periode) + ' sudah dikunci Snapshot, jadi tidak bisa disimpan. Reset snapshot periode ini dulu, atau pilih periode lain.');
-    else if (rg.jumlahGantiLama && !tersimpan) info.push('ℹ️ Sudah ada ' + rg.jumlahGantiLama + ' baris koperasi hasil impor/copas pada periode ini; baris itu akan digantikan (bukan dihapus).');
+    if (rg.snapshotAda && !tersimpan) info.push('ℹ️ Periode ' + esc(rg.periode) + ' sudah memiliki Snapshot. Saat disimpan, kolom Koperasi, Total Potongan, dan Sisa Tunkin pada snapshot ikut diperbarui untuk ' + rg.jumlahDiSnapshot + ' personel. Kolom lain tidak berubah, dan tidak perlu reset snapshot.');
+    if (rg.jumlahGantiLama && !tersimpan) info.push('ℹ️ Sudah ada ' + rg.jumlahGantiLama + ' baris koperasi hasil impor/copas pada periode ini; baris itu akan digantikan (bukan dihapus).');
     if (tersimpan) info.push('✅ Tersimpan di sheet potongan dan dicatat di ARSIP_IMPOR_KOPERASI. Cek hasilnya di menu Daftar & Unduh Permintaan Tunkin atau Dashboard.');
     const beda = rows.filter(x => x.bedaNama).length;
     if (beda) info.push('⚠️ ' + beda + ' baris namanya berbeda antara file dan database (ditandai). Tetap diimpor berdasarkan NRP; mohon dicek.');
