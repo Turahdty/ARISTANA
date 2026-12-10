@@ -2362,6 +2362,66 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
             </div>
           </section>
 
+          <!-- SUB-MENU: DAFTAR PERMINTAAN TUNKIN (FILTER & UNDUH EXCEL) -->
+          <section id="daftar-tunkin" class="view-section hidden">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>📋 Daftar Permintaan Tunkin per Bulan</h3>
+                  <div class="muted">Tampilkan permintaan tunkin satu bulan, saring menurut jenis personel dan grade, lalu unduh sebagai Excel untuk dicocokkan dengan data Puskeu. Kolom pengurangan memuat potongan akibat absen, sakit, ijin atau terlambat.</div>
+                </div>
+                <span id="dtSumber" class="kas-badge off">BELUM DIMUAT</span>
+              </div>
+              <div class="row">
+                <div class="field" style="max-width:190px;"><label for="dtPeriode">Periode bulan</label><input id="dtPeriode" type="month" list="availablePeriodsList" onchange="dtMuat()"></div>
+                <div class="field" style="max-width:260px;"><label for="dtKelompok">Jenis personel</label>
+                  <select id="dtKelompok" onchange="dtTerapkan()">
+                    <option value="ALL">Semua jenis personel</option>
+                    <option value="POLRI">POLRI (Umum + Tipikor)</option>
+                    <option value="POLRI UMUM">POLRI Umum</option>
+                    <option value="POLRI TIPIKOR">POLRI Tipikor</option>
+                    <option value="SIPIL">PNS + PPPK</option>
+                    <option value="PNS">PNS</option>
+                    <option value="PPPK">PPPK</option>
+                  </select></div>
+                <div class="field" style="max-width:170px;"><label for="dtGrade">Grade</label><select id="dtGrade" onchange="dtTerapkan()"><option value="">Semua grade</option></select></div>
+                <div class="field" style="max-width:230px;"><label for="dtKurang">Pengurangan</label>
+                  <select id="dtKurang" onchange="dtTerapkan()">
+                    <option value="">Semua</option>
+                    <option value="ADA">Hanya yang ada pengurangan</option>
+                    <option value="TIDAK">Tanpa pengurangan</option>
+                  </select></div>
+                <div class="field"><label for="dtCari">Cari nama / NRP / jabatan / keterangan</label><input id="dtCari" type="text" placeholder="Ketik untuk menyaring…" oninput="dtTerapkan()"></div>
+              </div>
+              <div class="actions" style="margin-bottom:0;">
+                <button type="button" class="primary" onclick="dtMuat()">🔄 Muat Ulang</button>
+                <button type="button" class="success-btn" id="dtBtnUnduh" onclick="dtUnduh()" disabled>⬇️ Unduh Excel (sesuai filter)</button>
+                <button type="button" class="secondary" onclick="dtReset()">Reset Filter</button>
+              </div>
+              <div id="dtInfo" class="notice hidden" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="grid-4">
+              <div class="card"><div class="label">Jumlah personel (sesuai filter)</div><div class="metric" id="dtJml">0</div></div>
+              <div class="card"><div class="label">Total tunkin dasar</div><div class="metric" id="dtDasar" style="font-size:18px;">Rp 0</div></div>
+              <div class="card"><div class="label">Total pengurangan</div><div class="metric red" id="dtKurangTot" style="font-size:18px;">Rp 0</div></div>
+              <div class="card"><div class="label">Total tunkin dibayarkan</div><div class="metric green" id="dtBayarTot" style="font-size:18px;">Rp 0</div></div>
+            </div>
+
+            <div class="card">
+              <div class="tablewrap" style="max-height:62vh;">
+                <table>
+                  <thead><tr>
+                    <th>NO</th><th>NAMA</th><th>PANGKAT</th><th>NRP/NIP</th><th>JABATAN</th><th>GRADE</th><th>JENIS</th>
+                    <th style="text-align:right">TUNKIN DASAR</th><th style="text-align:right">PENGURANGAN</th><th style="text-align:right">PAJAK PPPK</th><th style="text-align:right">DIBAYARKAN</th><th>KETERANGAN PENGURANGAN</th>
+                  </tr></thead>
+                  <tbody id="dtBody"><tr><td colspan="12" class="muted">Pilih periode untuk menampilkan data.</td></tr></tbody>
+                </table>
+              </div>
+              <div class="muted" style="margin-top:8px;">Rumus: Dibayarkan = Tunkin Dasar − Pengurangan − Pajak PPPK. Potongan lain (koperasi, letting, polwan, lainnya) tidak ikut dihitung di daftar ini karena tidak mengurangi nilai permintaan tunkin.</div>
+            </div>
+          </section>
+
           <!-- SUB-MENU: MONITORING GRADE & PERUBAHAN DATA BULANAN (TANPA SNAPSHOT) -->
           <section id="monitor-grade" class="view-section hidden">
             <div class="card no-print">
@@ -5228,6 +5288,7 @@ const SUB_GROUPS = {
         { id: 'dashboard', label: '▦ Dashboard, Snapshot & Pencairan', title: 'Dashboard, Snapshot, Sinkron, Backup & Pencairan Tunkin', crumb: 'Permintaan Tunkin / Proses Bulanan / Snapshot & Pencairan' },
         { id: 'import-excel', label: '📥 Import Excel POLRI & PNS', title: 'Import Data Gaji Excel Multi-Periode (POLRI & PNS Terpisah)', crumb: 'Permintaan Tunkin / Proses Bulanan / Import Excel POLRI & PNS' },
         { id: 'potongan', label: '− Input Potongan & Tetap', title: 'Input Potongan & Pengurangan Tunkin', crumb: 'Permintaan Tunkin / Proses Bulanan / Potongan' },
+        { id: 'daftar-tunkin', label: '📋 Daftar & Unduh Permintaan Tunkin', title: 'Daftar Permintaan Tunkin per Bulan (Filter & Unduh Excel)', crumb: 'Permintaan Tunkin / Proses Bulanan / Daftar & Unduh' },
         { id: 'monitor-grade', label: '📈 Monitoring Grade & Perubahan', title: 'Monitoring Grade & Perubahan Data Personel Bulanan', crumb: 'Permintaan Tunkin / Proses Bulanan / Monitoring Grade' }
       ]
     },
@@ -5616,6 +5677,7 @@ function showSubSection(sectionId) {
   if (sectionId === 'periksa-data') pkPeriodeAwal('pkPeriode');
   if (sectionId === 'rekonsiliasi') pkPeriodeAwal('rkPeriode');
   if (sectionId === 'monitor-grade') initMonitoringGrade();
+  if (sectionId === 'daftar-tunkin') dtInit();
   if (sectionId.indexOf('surat-') === 0) smBuka(sectionId.slice(6));
   if (sectionId.indexOf('pdf-') === 0) pdfBukaAlat(sectionId);
   if (sectionId === 'kelola-akun') loadAuthAccounts();
@@ -11537,6 +11599,295 @@ function kwBotCek() {
   }, () => { box.classList.add('hidden'); });
 }
 
+/* ===================== DAFTAR PERMINTAAN TUNKIN: FILTER & UNDUH EXCEL ===================== */
+const dtState = { period: '', sumber: '', periodeKet: '', rows: [], tampil: [] };
+const DT_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const DT_JENIS_URUT = ['POLRI UMUM', 'POLRI TIPIKOR', 'PNS', 'PPPK'];
+
+function dtRp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+function dtAngka(n) { return (Number(n) || 0).toLocaleString('id-ID'); }
+function dtBulanTeks(per) {
+  const m = /^(\d{4})-(\d{2})$/.exec(per || '');
+  return m ? DT_BULAN[Number(m[2]) - 1] + ' ' + m[1] : String(per || '');
+}
+function dtInit() {
+  pkPeriodeAwal('dtPeriode');
+  if (!dtState.rows.length || dtState.period !== $('dtPeriode').value) dtMuat();
+}
+function dtMuat() {
+  const per = $('dtPeriode').value;
+  if (!/^\d{4}-\d{2}$/.test(per)) return msg('Pilih periode bulan terlebih dahulu.', 'error');
+  $('dtBody').innerHTML = '<tr><td colspan="12" class="muted">Memuat data…</td></tr>';
+  $('dtBtnUnduh').disabled = true;
+  call('getDaftarTunkinRinci', [per], res => {
+    dtState.period = res.period;
+    dtState.sumber = res.sumber;
+    dtState.periodeKet = res.periodeKet;
+    dtState.rows = res.rows || [];
+    const g = $('dtGrade'), lama = g.value;
+    const daftar = Array.from(new Set(dtState.rows.map(r => r.grade).filter(Boolean))).sort((a, b) => (Number(b) || 0) - (Number(a) || 0));
+    g.innerHTML = '<option value="">Semua grade</option>' + daftar.map(x => '<option value="' + esc(x) + '">Grade ' + esc(x) + '</option>').join('');
+    if (daftar.indexOf(lama) >= 0) g.value = lama;
+    const b = $('dtSumber'), info = $('dtInfo');
+    const peta = { SNAPSHOT: ['SNAPSHOT TUNKIN', 'in'], PRATINJAU: ['PRATINJAU (BELUM SNAPSHOT)', 'out'], ESTIMASI: ['ESTIMASI', 'out'], KOSONG: ['TIDAK ADA DATA', 'off'] };
+    b.textContent = (peta[res.sumber] || ['—', 'off'])[0];
+    b.className = 'kas-badge ' + (peta[res.sumber] || ['', 'off'])[1];
+    if (res.sumber === 'SNAPSHOT') { info.classList.add('hidden'); }
+    else {
+      info.classList.remove('hidden');
+      info.textContent = res.sumber === 'KOSONG'
+        ? 'Belum ada data tunkin untuk ' + dtBulanTeks(per) + '.'
+        : (res.sumber === 'ESTIMASI'
+          ? 'Snapshot ' + dtBulanTeks(per) + ' belum dibuat. Data adalah perhitungan sementara dan pengurangan masih memakai potongan bulan ' + dtBulanTeks(res.periodeKet) + '. Buat Snapshot TUNKIN dahulu bila ingin angka final.'
+          : 'Snapshot ' + dtBulanTeks(per) + ' belum dibuat. Data adalah perhitungan sementara dari database personel dan potongan bulan ini.');
+    }
+    dtTerapkan();
+  }, () => { $('dtBody').innerHTML = '<tr><td colspan="12" class="muted">Data gagal dimuat.</td></tr>'; });
+}
+function dtFilterAktif() {
+  return { kel: $('dtKelompok').value, grade: $('dtGrade').value, kurang: $('dtKurang').value, cari: $('dtCari').value.trim().toLowerCase() };
+}
+function dtLolos(r, f) {
+  if (f.kel === 'POLRI' && !/^POLRI/.test(r.jenis)) return false;
+  if (f.kel === 'SIPIL' && !/^(PNS|PPPK)$/.test(r.jenis)) return false;
+  if (/^(POLRI UMUM|POLRI TIPIKOR|PNS|PPPK)$/.test(f.kel) && r.jenis !== f.kel) return false;
+  if (f.grade && String(r.grade) !== f.grade) return false;
+  if (f.kurang === 'ADA' && !(r.kurang > 0)) return false;
+  if (f.kurang === 'TIDAK' && r.kurang > 0) return false;
+  if (f.cari && (r.nama + ' ' + r.nrp + ' ' + r.jabatan + ' ' + r.pangkat + ' ' + r.ket).toLowerCase().indexOf(f.cari) < 0) return false;
+  return true;
+}
+function dtTerapkan() {
+  const f = dtFilterAktif();
+  dtState.tampil = dtState.rows.filter(r => dtLolos(r, f));
+  dtRender();
+}
+function dtReset() {
+  $('dtKelompok').value = 'ALL'; $('dtGrade').value = ''; $('dtKurang').value = ''; $('dtCari').value = '';
+  dtTerapkan();
+}
+function dtRender() {
+  const t = dtState.tampil;
+  const jml = t.length;
+  const sum = k => t.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  $('dtJml').textContent = dtAngka(jml);
+  $('dtDasar').textContent = dtRp(sum('dasar'));
+  $('dtKurangTot').textContent = dtRp(sum('kurang'));
+  $('dtBayarTot').textContent = dtRp(sum('bayar'));
+  $('dtBtnUnduh').disabled = jml === 0;
+  if (!jml) {
+    $('dtBody').innerHTML = '<tr><td colspan="12" class="muted">' + (dtState.rows.length ? 'Tidak ada personel yang sesuai filter.' : 'Belum ada data tunkin untuk periode ini.') + '</td></tr>';
+    return;
+  }
+  $('dtBody').innerHTML = t.map((r, i) => '<tr>'
+    + '<td>' + (i + 1) + '</td><td>' + esc(r.nama) + '</td><td>' + esc(r.pangkat) + '</td><td>' + esc(r.nrp) + '</td><td>' + esc(r.jabatan) + '</td>'
+    + '<td style="text-align:center">' + esc(r.grade) + '</td><td>' + esc(r.jenis) + '</td>'
+    + '<td style="text-align:right">' + dtAngka(r.dasar) + '</td>'
+    + '<td style="text-align:right;' + (r.kurang > 0 ? 'color:#b91c1c;font-weight:700;' : '') + '">' + dtAngka(r.kurang) + '</td>'
+    + '<td style="text-align:right">' + dtAngka(r.pajak) + '</td>'
+    + '<td style="text-align:right;font-weight:700;">' + dtAngka(r.bayar) + '</td>'
+    + '<td style="min-width:240px">' + esc(r.ket) + '</td></tr>').join('');
+}
+function dtRingkasFilter() {
+  const f = dtFilterAktif(), p = [];
+  const nm = { ALL: 'Semua jenis personel', POLRI: 'POLRI (Umum + Tipikor)', SIPIL: 'PNS + PPPK' };
+  p.push('Jenis personel: ' + (nm[f.kel] || f.kel));
+  p.push('Grade: ' + (f.grade || 'Semua'));
+  p.push('Pengurangan: ' + (f.kurang === 'ADA' ? 'Hanya yang ada' : (f.kurang === 'TIDAK' ? 'Tanpa pengurangan' : 'Semua')));
+  if (f.cari) p.push('Pencarian: "' + f.cari + '"');
+  return p.join('  |  ');
+}
+function dtNamaFile() {
+  const f = dtFilterAktif();
+  const kel = { ALL: '', POLRI: 'POLRI', SIPIL: 'PNS PPPK' }[f.kel] !== undefined ? { ALL: '', POLRI: 'POLRI', SIPIL: 'PNS PPPK' }[f.kel] : f.kel;
+  const n = ['Permintaan Tunkin', dtState.period, kel, f.grade ? 'Grade ' + f.grade : ''].filter(Boolean).join(' ');
+  return n.replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim();
+}
+async function dtUnduh() {
+  try {
+    if (typeof ExcelJS === 'undefined') throw new Error('Pustaka ExcelJS belum selesai dimuat. Muat ulang halaman lalu coba kembali.');
+    const t = dtState.tampil;
+    if (!t.length) throw new Error('Tidak ada data untuk diunduh. Ubah filter terlebih dahulu.');
+    const wb = dtBangunExcel(t);
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = dtNamaFile() + '.xlsx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+    msg('File Excel berisi ' + t.length + ' personel berhasil dibuat.', 'success');
+  } catch (e) { fail(e); }
+}
+function dtBangunExcel(t) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'ARISTANA'; wb.created = new Date();
+  const garis = { style: 'thin', color: { argb: 'FF000000' } };
+  const kotak = { top: garis, left: garis, bottom: garis, right: garis };
+  const FMT = '#,##0;[Red]-#,##0;0';
+  const bulan = dtBulanTeks(dtState.period);
+  const sumberTeks = { SNAPSHOT: 'Snapshot tunkin', PRATINJAU: 'Pratinjau (belum snapshot)', ESTIMASI: 'Estimasi (pengurangan mengikuti bulan ' + dtBulanTeks(dtState.periodeKet) + ')' }[dtState.sumber] || dtState.sumber;
+  const tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const kop = (ws, jumlahKol, judul) => {
+    const baris = [
+      [judul, { bold: true, size: 14, h: 'center' }],
+      ['POLRES TABANAN  -  Periode ' + bulan, { bold: true, size: 11, h: 'center' }],
+      [dtRingkasFilter(), { size: 10, h: 'left' }],
+      ['Sumber data: ' + sumberTeks + '  |  Dibuat: ' + tgl + ' (ARISTANA)', { size: 10, h: 'left' }]
+    ];
+    baris.forEach((b, i) => {
+      ws.mergeCells(i + 1, 1, i + 1, jumlahKol);
+      const c = ws.getCell(i + 1, 1);
+      c.value = b[0];
+      c.font = { name: 'Calibri', size: b[1].size || 11, bold: !!b[1].bold };
+      c.alignment = { horizontal: b[1].h, vertical: 'middle', wrapText: true };
+    });
+    ws.getRow(3).height = 28;
+    return 6;
+  };
+  const kepala = (ws, r, teks) => {
+    teks.forEach((x, i) => {
+      const c = ws.getCell(r, i + 1);
+      c.value = x;
+      c.font = { name: 'Calibri', size: 11, bold: true };
+      c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      c.border = kotak;
+      c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE5E7EB' } };
+    });
+    ws.getRow(r).height = 34;
+  };
+  const isi = (ws, r, c, v, o) => {
+    o = o || {};
+    const x = ws.getCell(r, c);
+    x.value = v;
+    x.font = { name: 'Calibri', size: 11, bold: !!o.bold };
+    x.alignment = { horizontal: o.h || 'left', vertical: 'middle', wrapText: !!o.wrap };
+    x.border = kotak;
+    if (o.fmt) x.numFmt = o.fmt;
+    if (o.fill) x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: o.fill } };
+    return x;
+  };
+  const cetak = (ws, lebar, barisKepala) => {
+    lebar.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    ws.views = [{ state: 'frozen', ySplit: barisKepala, xSplit: 0 }];
+    ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+      margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 }, printTitlesRow: barisKepala + ':' + barisKepala };
+    ws.headerFooter = { oddFooter: '&C&"Calibri,Regular"&10Halaman &P dari &N' };
+  };
+  const huruf = n => String.fromCharCode(64 + n);
+
+  /* ---- Sheet 1: rincian per personel ---- */
+  const ws = wb.addWorksheet('Permintaan Tunkin');
+  const kol = ['NO', 'JENIS PERSONEL', 'NRP / NIP', 'NAMA', 'PANGKAT', 'JABATAN', 'GRADE', 'TUNKIN DASAR (Rp)', 'PENGURANGAN ABSEN / SAKIT / IJIN / TERLAMBAT (Rp)', '% PENGURANGAN', 'PAJAK PPPK (Rp)', 'TUNKIN DIBAYARKAN (Rp)', 'KETERANGAN PENGURANGAN'];
+  const awal = kop(ws, kol.length, 'DAFTAR PERMINTAAN TUNKIN');
+  kepala(ws, awal, kol);
+  let r = awal + 1;
+  const r1 = r;
+  t.forEach((x, i) => {
+    isi(ws, r, 1, i + 1, { h: 'center' });
+    isi(ws, r, 2, x.jenis);
+    isi(ws, r, 3, String(x.nrp), { fmt: '@' });
+    isi(ws, r, 4, x.nama);
+    isi(ws, r, 5, x.pangkat);
+    isi(ws, r, 6, x.jabatan, { wrap: true });
+    const gr = Number(x.grade);
+    isi(ws, r, 7, isFinite(gr) && x.grade !== '' ? gr : x.grade, { h: 'center' });
+    isi(ws, r, 8, x.dasar, { fmt: FMT });
+    isi(ws, r, 9, x.kurang, { fmt: FMT, fill: x.kurang > 0 ? 'FFFEE2E2' : undefined });
+    isi(ws, r, 10, { formula: 'IF(H' + r + '>0,I' + r + '/H' + r + ',0)', result: x.dasar > 0 ? x.kurang / x.dasar : 0 }, { fmt: '0.0%', h: 'right' });
+    isi(ws, r, 11, x.pajak, { fmt: FMT });
+    isi(ws, r, 12, x.bayar, { fmt: FMT, bold: true });
+    isi(ws, r, 13, x.ket, { wrap: true });
+    r++;
+  });
+  const r2 = r - 1;
+  ws.mergeCells(r, 1, r, 7);
+  isi(ws, r, 1, 'JUMLAH (' + t.length + ' personel)', { bold: true, h: 'center', fill: 'FFF3F4F6' });
+  for (let c = 2; c <= 7; c++) ws.getCell(r, c).border = kotak;
+  const sm = k => t.reduce((a, y) => a + (Number(y[k]) || 0), 0);
+  [[8, 'H', 'dasar'], [9, 'I', 'kurang'], [11, 'K', 'pajak'], [12, 'L', 'bayar']].forEach(a => {
+    isi(ws, r, a[0], { formula: 'SUM(' + a[1] + r1 + ':' + a[1] + r2 + ')', result: sm(a[2]) }, { fmt: FMT, bold: true, fill: 'FFF3F4F6' });
+  });
+  isi(ws, r, 10, { formula: 'IF(H' + r + '>0,I' + r + '/H' + r + ',0)', result: sm('dasar') > 0 ? sm('kurang') / sm('dasar') : 0 }, { fmt: '0.0%', h: 'right', bold: true, fill: 'FFF3F4F6' });
+  isi(ws, r, 13, '', { fill: 'FFF3F4F6' });
+  ws.getRow(r).height = 22;
+  ws.getCell(r + 2, 1).value = 'Rumus: Tunkin dibayarkan = Tunkin dasar - Pengurangan - Pajak PPPK. Potongan lain (koperasi, letting, polwan, lainnya) tidak termasuk.';
+  ws.getCell(r + 2, 1).font = { name: 'Calibri', size: 10, italic: true };
+  cetak(ws, [5, 15, 21, 30, 17, 36, 8, 17, 22, 12, 14, 18, 38], awal);
+  ws.autoFilter = { from: { row: awal, column: 1 }, to: { row: r2, column: kol.length } };
+
+  /* ---- Sheet 2: rekap per jenis & grade ---- */
+  const w2 = wb.addWorksheet('Rekap per Grade');
+  const k2 = ['JENIS PERSONEL', 'GRADE', 'JUMLAH PERSONEL', 'JUMLAH YANG ADA PENGURANGAN', 'TUNKIN DASAR (Rp)', 'PENGURANGAN (Rp)', 'PAJAK PPPK (Rp)', 'TUNKIN DIBAYARKAN (Rp)'];
+  const a2 = kop(w2, k2.length, 'REKAPITULASI PERMINTAAN TUNKIN PER JENIS & GRADE');
+  kepala(w2, a2, k2);
+  let rr = a2 + 1;
+  const peta = {};
+  t.forEach(x => {
+    const kj = x.jenis, kg = String(x.grade);
+    peta[kj] = peta[kj] || {};
+    const o = peta[kj][kg] = peta[kj][kg] || { n: 0, nk: 0, dasar: 0, kurang: 0, pajak: 0, bayar: 0 };
+    o.n++; if (x.kurang > 0) o.nk++;
+    o.dasar += x.dasar; o.kurang += x.kurang; o.pajak += x.pajak; o.bayar += x.bayar;
+  });
+  const jenisAda = Object.keys(peta).sort((a, b) => {
+    const ia = DT_JENIS_URUT.indexOf(a), ib = DT_JENIS_URUT.indexOf(b);
+    return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib);
+  });
+  const tot = { n: 0, nk: 0, dasar: 0, kurang: 0, pajak: 0, bayar: 0 };
+  jenisAda.forEach(j => {
+    const sub = { n: 0, nk: 0, dasar: 0, kurang: 0, pajak: 0, bayar: 0 };
+    Object.keys(peta[j]).sort((a, b) => (Number(b) || 0) - (Number(a) || 0)).forEach(g => {
+      const o = peta[j][g];
+      isi(w2, rr, 1, j); isi(w2, rr, 2, isFinite(Number(g)) && g !== '' ? Number(g) : g, { h: 'center' });
+      isi(w2, rr, 3, o.n, { fmt: FMT }); isi(w2, rr, 4, o.nk, { fmt: FMT });
+      isi(w2, rr, 5, o.dasar, { fmt: FMT }); isi(w2, rr, 6, o.kurang, { fmt: FMT }); isi(w2, rr, 7, o.pajak, { fmt: FMT }); isi(w2, rr, 8, o.bayar, { fmt: FMT });
+      Object.keys(sub).forEach(k => { sub[k] += o[k]; });
+      rr++;
+    });
+    isi(w2, rr, 1, 'Subtotal ' + j, { bold: true, fill: 'FFF3F4F6' }); isi(w2, rr, 2, '', { fill: 'FFF3F4F6' });
+    [sub.n, sub.nk, sub.dasar, sub.kurang, sub.pajak, sub.bayar].forEach((v, i) => isi(w2, rr, 3 + i, v, { fmt: FMT, bold: true, fill: 'FFF3F4F6' }));
+    Object.keys(tot).forEach(k => { tot[k] += sub[k]; });
+    rr++;
+  });
+  isi(w2, rr, 1, 'TOTAL', { bold: true, fill: 'FFE5E7EB' }); isi(w2, rr, 2, '', { fill: 'FFE5E7EB' });
+  [tot.n, tot.nk, tot.dasar, tot.kurang, tot.pajak, tot.bayar].forEach((v, i) => isi(w2, rr, 3 + i, v, { fmt: FMT, bold: true, fill: 'FFE5E7EB' }));
+  cetak(w2, [26, 9, 16, 20, 20, 20, 16, 22], a2);
+
+  /* ---- Sheet 3: hanya yang ada pengurangan ---- */
+  const kur = t.filter(x => x.kurang > 0).sort((a, b) => b.kurang - a.kurang);
+  const w3 = wb.addWorksheet('Daftar Pengurangan');
+  const k3 = ['NO', 'NRP / NIP', 'NAMA', 'PANGKAT', 'JABATAN', 'GRADE', 'JENIS PERSONEL', 'TUNKIN DASAR (Rp)', 'PENGURANGAN (Rp)', '% PENGURANGAN', 'KETERANGAN PENGURANGAN'];
+  const a3 = kop(w3, k3.length, 'DAFTAR PERSONEL DENGAN PENGURANGAN TUNKIN (ABSEN / SAKIT / IJIN / TERLAMBAT)');
+  kepala(w3, a3, k3);
+  let r3 = a3 + 1;
+  const s3 = r3;
+  if (!kur.length) {
+    w3.mergeCells(r3, 1, r3, k3.length);
+    isi(w3, r3, 1, 'Tidak ada personel dengan pengurangan pada filter ini.', { h: 'center' });
+  } else {
+    kur.forEach((x, i) => {
+      isi(w3, r3, 1, i + 1, { h: 'center' }); isi(w3, r3, 2, String(x.nrp), { fmt: '@' }); isi(w3, r3, 3, x.nama); isi(w3, r3, 4, x.pangkat);
+      isi(w3, r3, 5, x.jabatan, { wrap: true });
+      isi(w3, r3, 6, isFinite(Number(x.grade)) && x.grade !== '' ? Number(x.grade) : x.grade, { h: 'center' });
+      isi(w3, r3, 7, x.jenis); isi(w3, r3, 8, x.dasar, { fmt: FMT }); isi(w3, r3, 9, x.kurang, { fmt: FMT, bold: true });
+      isi(w3, r3, 10, { formula: 'IF(H' + r3 + '>0,I' + r3 + '/H' + r3 + ',0)', result: x.dasar > 0 ? x.kurang / x.dasar : 0 }, { fmt: '0.0%', h: 'right' });
+      isi(w3, r3, 11, x.ket, { wrap: true });
+      r3++;
+    });
+    w3.mergeCells(r3, 1, r3, 7);
+    isi(w3, r3, 1, 'JUMLAH (' + kur.length + ' personel)', { bold: true, h: 'center', fill: 'FFF3F4F6' });
+    for (let c = 2; c <= 7; c++) w3.getCell(r3, c).border = kotak;
+    const e3 = r3 - 1;
+    isi(w3, r3, 8, { formula: 'SUM(H' + s3 + ':H' + e3 + ')', result: kur.reduce((a, y) => a + y.dasar, 0) }, { fmt: FMT, bold: true, fill: 'FFF3F4F6' });
+    isi(w3, r3, 9, { formula: 'SUM(I' + s3 + ':I' + e3 + ')', result: kur.reduce((a, y) => a + y.kurang, 0) }, { fmt: FMT, bold: true, fill: 'FFF3F4F6' });
+    isi(w3, r3, 10, '', { fill: 'FFF3F4F6' }); isi(w3, r3, 11, '', { fill: 'FFF3F4F6' });
+  }
+  cetak(w3, [5, 21, 30, 17, 36, 8, 15, 17, 18, 12, 44], a3);
+  return wb;
+}
+
 /* ===================== MODUL SURAT MENYURAT (Perkap No. 1 Tahun 2023) ===================== */
 (function(){
 var S={jenis:{},setting:null,arsip:[],tab:'buat',edit:null,form:{},token:''};
@@ -11690,7 +12041,16 @@ var CSS='@page{size:A4 portrait;margin:2cm 2cm 3cm 3cm;@top-center{content:count
 +'.grid{width:100%;margin:8px 0}.grid th,.grid td{border:1px solid #000;padding:5px;vertical-align:top}'
 +'.kaki{display:flex;justify-content:space-between;margin-top:24pt;break-inside:avoid;align-items:flex-end;gap:8mm}.kaki>div:first-child{max-width:70mm}.sig{text-align:center;min-width:75mm;max-width:108mm;margin-left:auto;flex-shrink:0}.jb{text-transform:none}.ruang{height:22mm}.nm{text-decoration:underline}.pkt{white-space:nowrap}ol>li:last-child{break-inside:avoid;break-after:avoid}.akhir{break-inside:avoid}.paraf{margin-top:8mm;font-size:11pt}.paraf td{padding:1px 4px 1px 0}.paraf .isian{width:28mm}.rinci{margin:4pt 0 0}.rinci td{padding:0 8px 2px 0;vertical-align:top}.tg{margin-bottom:6px}.tg2{text-align:right;margin-top:18pt}'
 +'.temb{margin:0}.temb ol{padding-left:6mm;margin:0}.keluar{text-align:left;margin-bottom:8px}'
++'body>*:has(+.akhir){break-after:avoid}ol.body>li:last-child{break-after:avoid}'
++'html.k1 .kaki{margin-top:14pt}html.k1 ol.body li{margin-bottom:5pt}html.k1 p{margin-bottom:8pt}html.k1 .ruang{height:18mm}html.k1 .paraf{margin-top:5mm}html.k1 .paraf table{display:block}html.k1 .paraf tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:8mm}html.k1 .paraf tr{display:flex}html.k1 .paraf td:nth-child(2){flex:1}'
++'html.k2 body{line-height:1.2}html.k2 .kaki{margin-top:10pt}html.k2 ol.body li{margin-bottom:3pt}html.k2 ol.body{margin-bottom:8pt}html.k2 p{margin-bottom:6pt}html.k2 .ruang{height:15mm}html.k2 .jarak{height:4mm}html.k2 .kv.head{margin:4mm 0 4mm 28mm}html.k2 .atas3{margin:8px 0 10px}html.k2 .atas2{margin-top:6px}html.k2 .paraf{margin-top:3mm}html.k2 ol.body ol{margin-top:3pt}'
 +'.draf{position:fixed;top:40%;left:0;right:0;text-align:center;font-size:90pt;color:rgba(200,0,0,.13);transform:rotate(-30deg);pointer-events:none}';
+
+/* Surat yang tidak terlalu panjang dipadatkan bertahap (jarak saja, huruf tetap 12) agar muat 1 halaman A4 */
+var FIT='(function(){var H=document.documentElement,mm=function(p){return p*25.4/96};'
++'function t(){return mm(document.body.scrollHeight)-50}'
++'function fit(){var L=["","k1","k2"],i;for(i=0;i<L.length;i++){H.className=L[i];if(t()<=241)return}H.className="k1"}'
++'if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);fit();window.addEventListener("beforeprint",fit)})();';
 
 function periksa(jenis,d){
  var w=[],teks=[d.rujukan,d.isi,d.penutup].join(' ');
@@ -11711,7 +12071,7 @@ function pratinjau(jenis,d,tgl,nomor,status){
 }
 function pratinjauHtml(jenis,d,tgl,nomor,status){
  var draf=status==='BATAL'?'BATAL':(S.jenis[jenis].pola!=='tanpa'&&!status?'DRAF':'');
- var html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(S.jenis[jenis].label)+'</title><style>'+CSS+(d.font==='Arial Narrow'?'body{font-family:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif}':'')+'</style></head><body>'+(draf?'<div class="draf">'+draf+'</div>':'')+susun(jenis,d,tgl,nomor||polaNomor(jenis,d,tgl))+'</body></html>';
+ var html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(S.jenis[jenis].label)+'</title><style>'+CSS+(d.font==='Arial Narrow'?'body{font-family:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif}':'')+'</style></head><body>'+(draf?'<div class="draf">'+draf+'</div>':'')+susun(jenis,d,tgl,nomor||polaNomor(jenis,d,tgl))+'<script>'+FIT+'<\/script></body></html>';
  return html;
 }
 
