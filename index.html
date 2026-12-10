@@ -2496,6 +2496,48 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
             </div>
           </section>
 
+          <section id="import-koperasi" class="view-section hidden">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>🏦 Import Potongan Koperasi dari Excel</h3>
+                  <div class="muted">Unggah file Excel daftar potongan koperasi (kolom NRP dan TOTAL, mis. "REMON DESEMBER 2026.xls"). Aplikasi memeriksa dulu, lalu menyimpannya ke sheet potongan sebagai jenis KOPERASI. Potongan lain (letting, polwan, lainnya, pengurangan) dan koperasi yang diinput manual tidak diubah.</div>
+                </div>
+                <span id="ikBadge" class="kas-badge off">BELUM ADA FILE</span>
+              </div>
+              <div class="row">
+                <div class="field" style="max-width:200px;"><label for="ikPeriode">Potongan untuk periode tunkin</label><input id="ikPeriode" type="month" list="availablePeriodsList" onchange="ikPeriksaUlang()"></div>
+                <div class="field" style="max-width:430px;"><label for="ikFile">File Excel (.xls / .xlsx)</label><input id="ikFile" type="file" accept=".xls,.xlsx,.csv" onchange="ikBaca()"></div>
+              </div>
+              <div class="actions">
+                <button type="button" class="primary" id="ikBtnSimpan" onclick="ikSimpan()" disabled>💾 Simpan ke Sheet Potongan</button>
+                <button type="button" class="secondary" onclick="ikReset()">Reset</button>
+              </div>
+              <div id="ikInfo" class="notice hidden" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="grid-4">
+              <div class="card"><div class="label">Baris di file</div><div class="metric" id="ikJml">0</div></div>
+              <div class="card"><div class="label">Siap diimpor</div><div class="metric green" id="ikOk">0</div></div>
+              <div class="card"><div class="label">Tidak diimpor</div><div class="metric red" id="ikLewat">0</div></div>
+              <div class="card"><div class="label">Total yang masuk</div><div class="metric" id="ikTotal" style="font-size:18px;">Rp 0</div></div>
+            </div>
+
+            <div class="card">
+              <div class="row" style="margin-bottom:8px;">
+                <div class="field" style="max-width:260px;"><label for="ikTampil">Tampilkan</label>
+                  <select id="ikTampil" onchange="ikRender()"><option value="">Semua baris</option><option value="MASALAH">Hanya yang bermasalah</option><option value="OK">Hanya yang siap diimpor</option></select></div>
+              </div>
+              <div class="tablewrap" style="max-height:60vh;">
+                <table>
+                  <thead><tr><th>NO</th><th>NRP/NIP</th><th>NAMA (FILE)</th><th>NAMA (DATABASE)</th><th>SATUAN</th><th style="text-align:right">POTONGAN KOPERASI</th><th>STATUS</th></tr></thead>
+                  <tbody id="ikBody"><tr><td colspan="7" class="muted">Pilih periode dan file Excel.</td></tr></tbody>
+                </table>
+              </div>
+              <div class="muted" style="margin-top:8px;">Setiap impor dicatat di sheet ARSIP_IMPOR_KOPERASI. Mengimpor ulang pada periode yang sama hanya menggantikan koperasi hasil impor sebelumnya (statusnya menjadi BATAL), tidak menghapus data.</div>
+            </div>
+          </section>
+
           <!-- SUB-MENU: MONITORING GRADE & PERUBAHAN DATA BULANAN (TANPA SNAPSHOT) -->
           <section id="monitor-grade" class="view-section hidden">
             <div class="card no-print">
@@ -5362,6 +5404,7 @@ const SUB_GROUPS = {
         { id: 'dashboard', label: '▦ Dashboard, Snapshot & Pencairan', title: 'Dashboard, Snapshot, Sinkron, Backup & Pencairan Tunkin', crumb: 'Permintaan Tunkin / Proses Bulanan / Snapshot & Pencairan' },
         { id: 'import-excel', label: '📥 Import Excel POLRI & PNS', title: 'Import Data Gaji Excel Multi-Periode (POLRI & PNS Terpisah)', crumb: 'Permintaan Tunkin / Proses Bulanan / Import Excel POLRI & PNS' },
         { id: 'potongan', label: '− Input Potongan & Tetap', title: 'Input Potongan & Pengurangan Tunkin', crumb: 'Permintaan Tunkin / Proses Bulanan / Potongan' },
+        { id: 'import-koperasi', label: '🏦 Import Potongan Koperasi (Excel)', title: 'Import Potongan Koperasi dari Excel', crumb: 'Permintaan Tunkin / Proses Bulanan / Import Potongan Koperasi' },
         { id: 'daftar-tunkin', label: '📋 Daftar & Unduh Permintaan Tunkin', title: 'Daftar Permintaan Tunkin per Bulan (Filter & Unduh Excel)', crumb: 'Permintaan Tunkin / Proses Bulanan / Daftar & Unduh' },
         { id: 'monitor-grade', label: '📈 Monitoring Grade & Perubahan', title: 'Monitoring Grade & Perubahan Data Personel Bulanan', crumb: 'Permintaan Tunkin / Proses Bulanan / Monitoring Grade' }
       ]
@@ -5766,6 +5809,7 @@ function showSubSection(sectionId) {
   if (sectionId === 'rekonsiliasi') pkPeriodeAwal('rkPeriode');
   if (sectionId === 'monitor-grade') initMonitoringGrade();
   if (sectionId === 'daftar-tunkin') dtInit();
+  if (sectionId === 'import-koperasi') ikInit();
   if (sectionId.indexOf('surat-') === 0) smBuka(sectionId.slice(6));
   if (sectionId.indexOf('pdf-') === 0) pdfBukaAlat(sectionId);
   if (sectionId === 'kelola-akun') loadAuthAccounts();
@@ -11895,6 +11939,133 @@ function kwBotCek() {
 const dtState = { period: '', sumber: '', periodeKet: '', rows: [], tampil: [] };
 const DT_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const DT_JENIS_URUT = ['POLRI UMUM', 'POLRI TIPIKOR', 'PNS', 'PPPK'];
+
+/* ===================== IMPORT POTONGAN KOPERASI (EXCEL) ===================== */
+const ikState = { rows: [], namaFile: '', totalDeklarasi: null, hasil: null, siap: false, sibuk: false };
+const ikLabel = { OK: ['Siap diimpor', 'ok'], NRP_TIDAK_VALID: ['NRP tidak valid', 'bad'], NOMINAL_KOSONG: ['Nominal kosong', 'warn'], TIDAK_ADA: ['Tidak ada di database', 'bad'], NONAKTIF: ['Personel non-aktif', 'warn'], SUDAH_MANUAL: ['Sudah ada input manual', 'warn'] };
+function ikRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
+function ikInit() {
+  if (!$('ikPeriode').value) $('ikPeriode').value = (typeof pkPeriodeAwal === 'function' ? pkPeriodeAwal('periodDash') : '') || ((($('periodDash') || {}).value) || '');
+}
+function ikReset() {
+  ikState.rows = []; ikState.namaFile = ''; ikState.totalDeklarasi = null; ikState.hasil = null; ikState.siap = false;
+  $('ikFile').value = ''; $('ikInfo').classList.add('hidden');
+  $('ikBadge').className = 'kas-badge off'; $('ikBadge').textContent = 'BELUM ADA FILE';
+  ikRender();
+}
+function ikAngka(v) {
+  if (typeof v === 'number') return v;
+  const t = String(v == null ? '' : v).replace(/[^\d,.-]/g, '');
+  if (!t) return 0;
+  const koma = t.indexOf(',') >= 0 && t.lastIndexOf(',') > t.lastIndexOf('.');
+  return Number(koma ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '')) || 0;
+}
+function ikNrp(v) {
+  if (typeof v === 'number') return String(Math.round(v));
+  return String(v == null ? '' : v).replace(/\.0+$/, '').replace(/\D/g, '');
+}
+function ikUraiSheet(aoa) {
+  let h = -1, col = {};
+  for (let i = 0; i < Math.min(aoa.length, 60); i++) {
+    const r = aoa[i].map(x => String(x == null ? '' : x).trim().toUpperCase());
+    const nrp = r.findIndex(x => /^(NRP|NIP|NRP\/NIP|NRP \/ NIP)$/.test(x));
+    let tot = r.findIndex(x => x === 'TOTAL');
+    if (tot < 0) tot = r.findIndex(x => /^(JUMLAH|NOMINAL|POTONGAN|POT\.? KOPERASI|KOPERASI)/.test(x));
+    if (nrp >= 0 && tot >= 0) {
+      h = i; col = { nrp, tot, nama: r.findIndex(x => /^NAMA/.test(x)), pangkat: r.findIndex(x => /^(PANGKAT|GOL)/.test(x)), satuan: r.findIndex(x => /^(SATUAN|SATKER|UNIT)/.test(x)), rek: r.findIndex(x => /^REK/.test(x)) };
+      break;
+    }
+  }
+  if (h < 0) return null;
+  const rows = []; let deklarasi = null;
+  for (let i = h + 1; i < aoa.length; i++) {
+    const r = aoa[i];
+    const awal = r.slice(0, col.tot).map(x => String(x == null ? '' : x).toUpperCase()).join(' ');
+    if (deklarasi === null && /JUMLAH\s*TOTAL|^\s*JUMLAH\b/.test(awal) && ikAngka(r[col.tot]) > 0) deklarasi = ikAngka(r[col.tot]);
+    const nrp = ikNrp(r[col.nrp]);
+    if (!/^(\d{8}|\d{18})$/.test(nrp)) continue;
+    rows.push({
+      nrp, nama: String(r[col.nama] == null ? '' : r[col.nama]).trim(), pangkat: col.pangkat >= 0 ? String(r[col.pangkat] || '').trim() : '',
+      satuan: col.satuan >= 0 ? String(r[col.satuan] || '').trim() : '', rekening: col.rek >= 0 ? ikNrp(r[col.rek]) : '', nominal: Math.round(ikAngka(r[col.tot]))
+    });
+  }
+  return { rows, deklarasi };
+}
+function ikBaca() {
+  const f = $('ikFile').files && $('ikFile').files[0];
+  if (!f) return;
+  if (typeof XLSX === 'undefined') return msg('Pustaka pembaca Excel belum termuat (butuh internet). Muat ulang halaman dengan Ctrl+F5 lalu coba lagi.', 'error');
+  const fr = new FileReader();
+  fr.onerror = () => msg('File tidak bisa dibaca.', 'error');
+  fr.onload = () => {
+    try {
+      const wb = XLSX.read(new Uint8Array(fr.result), { type: 'array' });
+      let hasil = null, namaSheet = '';
+      for (const nm of wb.SheetNames) {
+        const aoa = XLSX.utils.sheet_to_json(wb.Sheets[nm], { header: 1, raw: true, defval: '' });
+        const u = ikUraiSheet(aoa);
+        if (u && u.rows.length) { hasil = u; namaSheet = nm; break; }
+      }
+      if (!hasil) return msg('Kolom NRP dan TOTAL tidak ditemukan di file ini. Pastikan ada judul kolom "NRP" dan "TOTAL" dan datanya berisi NRP 8 digit atau NIP 18 digit.', 'error');
+      ikState.rows = hasil.rows; ikState.namaFile = f.name; ikState.totalDeklarasi = hasil.deklarasi; ikState.namaSheet = namaSheet;
+      ikPeriksaUlang();
+    } catch (e) { msg('File Excel gagal dibaca: ' + (e && e.message ? e.message : e), 'error'); }
+  };
+  fr.readAsArrayBuffer(f);
+}
+function ikPeriksaUlang() {
+  if (!ikState.rows.length) return;
+  const per = $('ikPeriode').value;
+  if (!/^\d{4}-\d{2}$/.test(per)) return msg('Pilih periode tunkin tujuan potongan terlebih dahulu.', 'error');
+  ikState.siap = false; $('ikBtnSimpan').disabled = true;
+  $('ikBadge').className = 'kas-badge off'; $('ikBadge').textContent = 'MEMERIKSA…';
+  call('importPotonganKoperasi', [{ periode: per, namaFile: ikState.namaFile, simpan: false, rows: ikState.rows }], r => {
+    ikState.hasil = r; ikState.siap = r.ringkas.jumlahOk > 0 && !r.ringkas.snapshotAda;
+    ikRender();
+  }, () => { $('ikBadge').className = 'kas-badge off'; $('ikBadge').textContent = 'GAGAL DIPERIKSA'; });
+}
+function ikSimpan() {
+  const r = ikState.hasil; if (!r || !ikState.siap || ikState.sibuk) return;
+  const per = $('ikPeriode').value, rg = r.ringkas;
+  if (!confirm('Simpan potongan koperasi periode ' + per + '?\n\n' + rg.jumlahOk + ' personel, total ' + ikRp(rg.totalOk) + '.' + (rg.jumlahGantiLama ? '\n' + rg.jumlahGantiLama + ' baris impor lama pada periode ini akan digantikan.' : ''))) return;
+  ikState.sibuk = true; $('ikBtnSimpan').disabled = true;
+  msg('Menyimpan potongan koperasi…', 'notice');
+  call('importPotonganKoperasi', [{ periode: per, namaFile: ikState.namaFile, simpan: true, rows: ikState.rows }], res => {
+    ikState.sibuk = false; ikState.hasil = res; ikState.siap = false;
+    msg(res.message, 'success'); ikRender(true);
+  }, () => { ikState.sibuk = false; $('ikBtnSimpan').disabled = !ikState.siap; });
+}
+function ikRender(tersimpan) {
+  const r = ikState.hasil, rows = r ? r.rows : [];
+  const rg = r ? r.ringkas : null;
+  $('ikJml').textContent = rg ? rg.jumlahFile : 0;
+  $('ikOk').textContent = rg ? rg.jumlahOk : 0;
+  $('ikLewat').textContent = rg ? rg.jumlahFile - rg.jumlahOk : 0;
+  $('ikTotal').textContent = rg ? ikRp(rg.totalOk) : 'Rp 0';
+  $('ikBtnSimpan').disabled = !ikState.siap;
+  const info = [];
+  if (rg) {
+    info.push('File: <b>' + esc(ikState.namaFile) + '</b>' + (ikState.namaSheet ? ' (sheet ' + esc(ikState.namaSheet) + ')' : '') + ' — total di file ' + ikRp(rg.totalFile) + '.');
+    if (ikState.totalDeklarasi != null) {
+      const sel = Math.round(ikState.totalDeklarasi - rg.totalFile);
+      info.push(sel === 0 ? '✅ Cocok dengan baris "JUMLAH TOTAL" di file (' + ikRp(ikState.totalDeklarasi) + ').' : '⚠️ Jumlah baris data (' + ikRp(rg.totalFile) + ') berbeda ' + ikRp(Math.abs(sel)) + ' dari baris "JUMLAH TOTAL" di file (' + ikRp(ikState.totalDeklarasi) + '). Periksa file.');
+    }
+    if (rg.snapshotAda) info.push('⛔ Periode ' + esc(rg.periode) + ' sudah dikunci Snapshot, jadi tidak bisa disimpan. Reset snapshot periode ini dulu, atau pilih periode lain.');
+    else if (rg.jumlahGantiLama && !tersimpan) info.push('ℹ️ Sudah ada ' + rg.jumlahGantiLama + ' baris koperasi hasil impor/copas pada periode ini; baris itu akan digantikan (bukan dihapus).');
+    if (tersimpan) info.push('✅ Tersimpan di sheet potongan dan dicatat di ARSIP_IMPOR_KOPERASI. Cek hasilnya di menu Daftar & Unduh Permintaan Tunkin atau Dashboard.');
+    const beda = rows.filter(x => x.bedaNama).length;
+    if (beda) info.push('⚠️ ' + beda + ' baris namanya berbeda antara file dan database (ditandai). Tetap diimpor berdasarkan NRP; mohon dicek.');
+    $('ikInfo').innerHTML = info.join('<br>'); $('ikInfo').classList.remove('hidden');
+    $('ikBadge').className = 'kas-badge ' + (tersimpan ? 'on' : (ikState.siap ? 'on' : 'off'));
+    $('ikBadge').textContent = tersimpan ? 'TERSIMPAN' : (ikState.siap ? 'SIAP DISIMPAN' : 'PERIKSA FILE');
+  } else { $('ikInfo').classList.add('hidden'); }
+  const mode = $('ikTampil').value;
+  const tampil = rows.filter(x => !mode || (mode === 'OK' ? x.status === 'OK' : x.status !== 'OK' || x.bedaNama));
+  $('ikBody').innerHTML = tampil.map((x, i) => {
+    const lb = ikLabel[x.status] || [x.status, 'warn'];
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc(x.nrp) + '</td><td>' + esc(x.namaFile) + '</td><td>' + esc(x.namaDb || '—') + (x.bedaNama ? ' <span class="pk-badge pk-warn">NAMA BEDA</span>' : '') + '</td><td>' + esc(x.satuan) + '</td><td style="text-align:right">' + ikRp(x.nominal) + (x.ganda > 1 ? ' <span class="pk-badge pk-warn" title="NRP muncul ' + x.ganda + 'x di file, nominal dijumlahkan">GANDA×' + x.ganda + '</span>' : '') + '</td><td><span class="pk-badge pk-' + (lb[1] === 'ok' ? 'ok' : lb[1]) + '">' + esc(lb[0]) + '</span></td></tr>';
+  }).join('') || '<tr><td colspan="7" class="muted">' + (rows.length ? 'Tidak ada baris untuk filter ini.' : 'Pilih periode dan file Excel.') + '</td></tr>';
+}
 
 function dtRp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
 function dtAngka(n) { return (Number(n) || 0).toLocaleString('id-ID'); }
