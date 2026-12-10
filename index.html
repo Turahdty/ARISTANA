@@ -1541,6 +1541,56 @@
       --dm-bg-fffbeb:#fffbeb;--dm-fg-92400e:#92400e;--dm-fg-b45309:#b45309;--dm-fg-1d4ed8:#1d4ed8;--dm-bg-fef2f2:#fef2f2;--dm-fg-991b1b:#991b1b;--dm-bg-e8f0fe:#e8f0fe;--dm-bd-93b4f0:#93b4f0;--dm-fg-0a2540:#0a2540;--dm-bg-fef3c7:#fef3c7;--dm-bd-fde68a:#fde68a;--dm-bg-f1f5f9:#f1f5f9;--dm-bd-cbd5e1:#cbd5e1;--dm-fg-334155:#334155;--dm-bg-ecfdf5:#ecfdf5;--dm-bd-6ee7b7:#6ee7b7;--dm-fg-065f46:#065f46;--dm-bd-fca5a5:#fca5a5;--dm-fg-b91c1c:#b91c1c;--dm-bg-ffffff:#ffffff;--dm-bd-eef2f7:#eef2f7;--dm-bd-e2e8f0:#e2e8f0;--dm-fg-64748b:#64748b;--dm-fg-15803d:#15803d;--dm-fg-166534:#166534;--dm-bg-f8fafc:#f8fafc;
     }
 
+
+    /* ================= DATABASE PERSONEL (gaya Puskeu: tabel ikon + panel filter kanan) ================= */
+    #personel .pp-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+    #personel .pp-bar .pp-cari { flex:1 1 280px; position:relative; min-width:220px; }
+    #personel .pp-bar .pp-cari input { padding-left:34px; }
+    #personel .pp-bar .pp-cari span { position:absolute; left:11px; top:50%; transform:translateY(-50%); opacity:.55; pointer-events:none; }
+    #personel .pp-info { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin:6px 0 10px; font-weight:700; }
+    #personel .pp-info .pp-sub { font-weight:500; color:var(--sakti-muted); font-size:12.5px; }
+    #personel .pp-chip { display:inline-flex; align-items:center; gap:6px; background:var(--info-bg); border:1px solid var(--info-bd); color:var(--info-fg); border-radius:999px; padding:2px 10px; font-size:12px; font-weight:600; }
+    #personel .pp-chip button { all:unset; cursor:pointer; font-weight:800; line-height:1; }
+    #personel .pp-tabel { border:1px solid var(--sakti-border); border-radius:8px; max-height:68vh; overflow:auto; background:var(--sakti-surface); }
+    #personel table.pp { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; min-width:1000px; }
+    #personel table.pp thead th { position:sticky; top:0; z-index:2; background:#1e3a5f; color:#fff; padding:10px 10px; text-align:left; font-weight:700; white-space:nowrap; border-right:1px solid rgba(255,255,255,.15); }
+    #personel table.pp thead th.c { text-align:center; }
+    #personel table.pp thead th.ic { white-space:normal; width:86px; min-width:78px; max-width:110px; line-height:1.2; font-size:12px; padding:8px 6px; }
+    #personel table.pp td.c { padding-left:4px; padding-right:4px; }
+    #personel table.pp tbody td { padding:7px 10px; border-bottom:1px solid var(--sakti-border); vertical-align:middle; }
+    #personel table.pp tbody tr:nth-child(even) td { background:rgba(100,116,139,.06); }
+    #personel table.pp tbody tr:hover td { background:rgba(37,99,235,.10); }
+    #personel table.pp td.c { text-align:center; }
+    #personel table.pp td.no { color:var(--sakti-muted); text-align:center; width:48px; }
+    #personel table.pp td.nrp { font-variant-numeric:tabular-nums; white-space:nowrap; }
+    #personel table.pp td.nama { font-weight:600; min-width:170px; }
+    #personel .pp-ico { all:unset; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; width:32px; height:30px; border-radius:6px; font-size:16px; transition:background .12s; }
+    #personel .pp-ico:hover { background:rgba(37,99,235,.16); }
+    #personel .pp-ico:focus-visible { outline:2px solid var(--sakti-blue-mid); }
+    #personel .pp-jns { display:inline-block; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:4px; border:1px solid var(--soft-bd); background:var(--soft-bg); color:var(--soft-fg); white-space:nowrap; }
+    #personel .pp-kosong { color:#b45309; font-weight:700; }
+    #personel .pp-foot { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-top:12px; }
+    #personel .pp-foot label { display:flex; align-items:center; gap:8px; font-weight:700; margin:0; }
+    #personel .pp-foot select { width:auto; min-width:84px; }
+    #personel .pp-hal { display:flex; gap:6px; align-items:center; }
+    #personel .pp-hal button { min-width:34px; padding:6px 10px; }
+    .pp-tirai { position:fixed; inset:0; background:rgba(2,6,23,.45); z-index:9000; }
+    .pp-panel { position:fixed; top:0; right:0; height:100%; width:min(360px,94vw); background:var(--sakti-surface); color:var(--sakti-text); z-index:9001; box-shadow:-8px 0 30px rgba(0,0,0,.28); padding:18px 18px 22px; overflow:auto; display:flex; flex-direction:column; gap:12px; transform:translateX(0); animation:ppMasuk .18s ease-out; }
+    @keyframes ppMasuk { from { transform:translateX(40px); opacity:0; } to { transform:none; opacity:1; } }
+    .pp-panel h4 { margin:0; font-size:16px; display:flex; justify-content:space-between; align-items:center; }
+    .pp-panel .pp-tutup { all:unset; cursor:pointer; font-size:20px; line-height:1; padding:4px 8px; border-radius:6px; }
+    .pp-panel .pp-tutup:hover { background:rgba(100,116,139,.18); }
+    .pp-panel label { font-size:12px; font-weight:700; color:var(--sakti-muted); margin-bottom:3px; display:block; }
+    .pp-panel .pp-aksi { display:flex; gap:10px; margin-top:6px; }
+    .pp-panel .pp-aksi button { flex:1; }
+    .pp-kotak { position:fixed; z-index:9001; left:50%; top:50%; transform:translate(-50%,-50%); width:min(520px,94vw); max-height:92vh; overflow:auto; background:var(--sakti-surface); color:var(--sakti-text); border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.4); padding:20px; display:flex; flex-direction:column; gap:12px; }
+    .pp-kotak h4 { margin:0; font-size:16px; }
+    .pp-kotak .pp-ket { background:var(--info-bg); border:1px solid var(--info-bd); color:var(--info-fg); border-radius:8px; padding:8px 10px; font-size:12.5px; }
+    .pp-kotak .pp-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .pp-kotak label { font-size:12px; font-weight:700; color:var(--sakti-muted); display:block; margin-bottom:3px; }
+    .pp-kotak .pp-aksi { display:flex; gap:10px; justify-content:flex-end; margin-top:4px; }
+    @media (max-width:600px) { .pp-kotak .pp-2 { grid-template-columns:1fr; } }
+
     /* ================= PEMERIKSAAN DATA & REKONSILIASI ================= */
     .pk-tiles { display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .pk-tile { border: 1px solid var(--soft-bd); border-left-width: 4px; border-radius: 8px; padding: 10px 12px; background: var(--sakti-surface); }
@@ -2277,25 +2327,49 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
             <div class="card">
               <div class="card-head">
                 <h3>Database Personel Polres Tabanan</h3>
-                <span class="muted" id="peopleSearchInfo">Masukkan nama atau NRP untuk mencari personel.</span>
+                <span class="muted" id="peopleSearchInfo">Memuat data personel…</span>
               </div>
-              <div class="row">
-                <div class="field"><label for="search">Cari Personel (Nama atau NRP/NIP)</label><input id="search" placeholder="Ketik nama atau NRP…" oninput="schedulePeopleSearch()" onkeydown="if(event.key==='Enter'){clearPeopleSearchTimer();loadPeople();}"></div>
-                <div class="field" style="justify-content:end;max-width:250px;">
-                  <div class="actions">
-                    <button type="button" class="secondary" onclick="clearPeopleSearch()">Reset</button>
-                    <button type="button" class="primary" onclick="loadPeople()">Muat Ulang</button>
-                  </div>
-                </div>
+              <div class="pp-bar">
+                <div class="pp-cari"><span>🔍</span><input id="search" placeholder="Cari nama, NRP/NIP, pangkat, atau jabatan…" autocomplete="off" oninput="schedulePeopleSearch()" onkeydown="if(event.key==='Enter'){clearPeopleSearchTimer();ppTerapkan(true);}"></div>
+                <button type="button" class="primary" id="ppBtnFilter" onclick="ppBukaFilter()">🔽 Filter <span id="ppBadgeFilter"></span></button>
+                <button type="button" class="secondary" onclick="loadPeople(true)">🔄 Muat Ulang</button>
+                <button type="button" class="secondary" onclick="clearPeopleSearch()">Reset</button>
               </div>
-              <div class="table-scroll-hint"><span>👉 Geser tabel ke kanan untuk melihat rincian jabatan &amp; tombol aksi</span></div>
-              <div class="tablewrap">
-                <table id="personelTable">
-                  <thead><tr><th>NRP/NIP</th><th>Nama</th><th>Pangkat</th><th>Jabatan</th><th>Grade</th><th>Jenis</th><th>Aksi</th></tr></thead>
+              <div id="ppChips" class="pp-bar" style="margin:0 0 6px;"></div>
+              <div class="pp-info"><span id="ppTotal">Total Page : 0 / 0 | 0 Personel</span><span class="pp-sub" id="ppSub"></span></div>
+              <div class="pp-tabel">
+                <table class="pp" id="personelTable">
+                  <thead id="ppHead"></thead>
                   <tbody id="peopleRows"></tbody>
                 </table>
               </div>
+              <div class="pp-foot">
+                <label>Data Ditampilkan
+                  <select id="ppUkuran" onchange="ppUbahUkuran()">
+                    <option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option><option value="0">ALL</option>
+                  </select>
+                </label>
+                <div class="pp-hal" id="ppHal"></div>
+              </div>
             </div>
+
+            <div id="ppTirai" class="pp-tirai hidden" onclick="ppTutupSemua()"></div>
+            <aside id="ppFilter" class="pp-panel hidden" role="dialog" aria-label="Form Filter">
+              <h4><span>Form Filter</span><button type="button" class="pp-tutup" onclick="ppTutupSemua()" aria-label="Tutup">✕</button></h4>
+              <div><label for="ppfJenis">Jenis Personel</label>
+                <select id="ppfJenis"><option value="">Semua Jenis Personel</option><option value="POLRI">POLRI (Umum + Tipikor)</option><option value="POLRI UMUM">POLRI Umum</option><option value="POLRI TIPIKOR">POLRI Tipikor</option><option value="SIPIL">PNS + PPPK</option><option value="PNS">PNS</option><option value="PPPK">PPPK</option></select></div>
+              <div><label for="ppfPangkat">Pangkat</label><select id="ppfPangkat"></select></div>
+              <div><label for="ppfGol">Golongan</label><select id="ppfGol"></select></div>
+              <div><label for="ppfGrade">Grade Tunkin</label><select id="ppfGrade"></select></div>
+              <div><label for="ppfBank">Rekening</label>
+                <select id="ppfBank"><option value="">Semua Rekening</option><option value="BNI">Punya rekening BNI</option><option value="BRI">Punya rekening BRI</option><option value="KOSONG">Belum ada rekening</option></select></div>
+              <div><label for="ppfLengkap">Kelengkapan Data</label>
+                <select id="ppfLengkap"><option value="">Semua Data</option><option value="GRADE">Grade belum terisi</option><option value="JABATAN">Jabatan belum terisi</option><option value="PANGKAT">Pangkat belum terisi</option></select></div>
+              <div><label for="ppfCari">Pencarian</label><input id="ppfCari" placeholder="Nama / NRP / Jabatan" onkeydown="if(event.key==='Enter')ppFilterTerapkan()"></div>
+              <div class="pp-aksi"><button type="button" class="danger" style="background:#dc2626;color:#fff;border-color:#dc2626;" onclick="ppFilterReset()">Reset</button><button type="button" class="primary" onclick="ppFilterTerapkan()">Filter</button></div>
+            </aside>
+
+            <div id="ppKotak" class="pp-kotak hidden" role="dialog" aria-modal="true"></div>
           </section>
 
           <section id="form" class="view-section hidden">
@@ -5407,16 +5481,30 @@ async function runGasApi(fn, fullArgs) {
   if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(GAS_API_URL)) {
     throw new Error('GAS_API_URL di index.html belum diisi dengan URL Web App Apps Script (berakhiran /exec).');
   }
-  const res = await fetch(GAS_API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({
-      action: fn,
-      args: fullArgs || [],
-      token: authToken
-    })
-  });
-  const rawText = await res.text();
+  const aman = /^(get|search|load|cek)/.test(String(fn));   // hanya pembacaan data yang boleh diulang otomatis
+  let res, rawText;
+  for (let i = 0; ; i++) {
+    try {
+      res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: fn,
+          args: fullArgs || [],
+          token: authToken
+        })
+      });
+      rawText = await res.text();
+      break;
+    } catch (netErr) {
+      if (i < 1 && aman) { await new Promise(r => setTimeout(r, 1500)); continue; }
+      const er = new Error('Tidak bisa terhubung ke server Google Apps Script (Failed to fetch). Periksa koneksi internet. '
+        + 'Jika Code.gs baru diganti, pastikan sudah Deploy > Manage deployments > Edit > Versi baru > Deploy, lalu tekan Ctrl+F5. '
+        + 'Proses yang berat dapat terputus oleh batas waktu Google; periksa hasilnya dahulu sebelum mengulang.');
+      er.name = 'TypeError'; er.jaringan = true;
+      throw er;
+    }
+  }
   let parsed;
   try {
     parsed = JSON.parse(rawText);
@@ -6414,6 +6502,7 @@ function executeExcelImport(targetType) {
     .then(res => {
       btn.textContent = `Proses Import Data ${targetType}`;
       if (res && res.ok) {
+        ppState.kotor = true;
         msg(res.message, 'success');
         resetImportBox(targetType);
         loadImportSheetInfo();
@@ -7148,12 +7237,17 @@ function renderKartuRincianTerpadu(index, listSource) {
 function createTunkin() {
   const period = $('periodDash').value;
   if (!period) return msg('Pilih periode terlebih dahulu.', 'error');
+  msg('Sedang membuat snapshot TUNKIN ' + period + '. Mohon tunggu, jangan tutup halaman…', 'notice');
   call('createMonthlyTunkin', [period], r => {
     msg(r.message, 'success');
     $('viewPeriod').value = period;
     if ($('monImpPeriode')) $('monImpPeriode').value = period;
     if ($('pgPeriode')) $('pgPeriode').value = period;
     switchTopMenu('mon-terpadu');
+  }, e => {
+    if (e && e.jaringan) setTimeout(() => {
+      msg('Koneksi terputus saat membuat snapshot ' + period + '. Proses di server mungkin tetap selesai. Buka menu Monitoring Gaji & Tunkin atau Daftar & Unduh Permintaan Tunkin untuk memeriksa. Jika datanya sudah ada, tidak perlu diulang. Jika belum, klik tombol ini sekali lagi (personel yang sudah masuk tidak akan digandakan).', 'error');
+    }, 0);
   });
 }
 
@@ -8772,31 +8866,227 @@ function backupArsip() {
   });
 }
 
+/* ===================== DATABASE PERSONEL (gaya Puskeu) ===================== */
+const ppState = { semua: [], tampil: [], hal: 1, ukuran: 25, termuat: false, kotor: false, terbatas: false };
+const ppF = { jenis: '', pangkat: '', gol: '', grade: '', bank: '', lengkap: '', cari: '' };
+const ppIkon = { jenis: '🏷️', jabatan: '✏️', status: '🔄', lengkap: '📝' };
 let peopleSearchTimer = null;
+
 function schedulePeopleSearch() {
   clearTimeout(peopleSearchTimer);
-  peopleSearchTimer = setTimeout(loadPeople, 220);
+  peopleSearchTimer = setTimeout(() => ppTerapkan(true), 160);
 }
-function clearPeopleSearchTimer() {
-  if (peopleSearchTimer) clearTimeout(peopleSearchTimer);
-}
+function clearPeopleSearchTimer() { if (peopleSearchTimer) clearTimeout(peopleSearchTimer); }
 function clearPeopleSearch() {
   clearPeopleSearchTimer();
   $('search').value = '';
-  loadPeople();
+  Object.keys(ppF).forEach(k => ppF[k] = '');
+  ppIsiFilterForm();
+  ppTerapkan(true);
 }
 
-function loadPeople() {
-  const q = $('search').value.trim();
-  call('searchPersonnel', [q], rows => {
-    $('peopleSearchInfo').textContent = rows.length ? `Menampilkan ${rows.length} personel aktif.` : 'Tidak ada data.';
-    $('peopleRows').innerHTML = rows.map(p =>
-      '<tr><td>' + esc(p.nrp) + '</td><td>' + esc(p.nama) + '</td><td>' + esc(p.pangkat) + '</td><td>' + esc(p.jabatan) + '</td><td>' + esc(p.grade) + '</td><td>' + esc(p.jenis) + '</td><td>'
-      + '<button type="button" class="secondary" data-nrp="' + esc(p.nrp) + '" onclick="editPerson(this.dataset.nrp)">Ubah</button> '
-      + '<button type="button" class="secondary" data-nrp="' + esc(p.nrp) + '" onclick="prepStatus(this.dataset.nrp)">Status</button></td></tr>'
-    ).join('') || '<tr><td colspan="7" class="muted">Tidak ada data.</td></tr>';
+function ppSemuaBaru(rows) {
+  ppState.semua = (rows || []).map(p => ({
+    nrp: String(p.nrp || ''), nama: String(p.nama || ''), pangkat: String(p.pangkat || ''), jabatan: String(p.jabatan || ''),
+    gol: String(p.gol || ''), grade: String(p.grade == null ? '' : p.grade), jenis: String(p.jenis || '').toUpperCase(),
+    rekening: String(p.rekening || ''), rekeningBni: String(p.rekeningBni || p.rekening || ''), rekeningBri: String(p.rekeningBri || '')
+  }));
+  ppState.termuat = true; ppState.kotor = false;
+}
+
+function loadPeople(paksa) {
+  if (paksa !== true && ppState.termuat && !ppState.kotor) { ppIsiFilterForm(); return ppTerapkan(false); }
+  $('peopleSearchInfo').textContent = 'Memuat data personel…';
+  $('peopleRows').innerHTML = '<tr><td colspan="14" class="muted" style="padding:16px;">Memuat data…</td></tr>';
+  const sukses = (rows, terbatas) => {
+    ppSemuaBaru(rows); ppState.terbatas = !!terbatas;
+    ppIsiFilterForm(); ppTerapkan(false);
+    if (terbatas) msg('Server belum memakai Code.gs terbaru, sehingga daftar dibatasi 150 personel pertama. Deploy Code.gs versi baru agar seluruh personel tampil.', 'notice');
+  };
+  runGasApi('getDaftarPersonel', [authToken]).then(r => sukses(r, false)).catch(e1 => {
+    if (!/tidak dikenal/i.test(String(e1 && e1.message || ''))) { $('peopleRows').innerHTML = '<tr><td colspan="14" class="muted" style="padding:16px;">Data gagal dimuat. Klik "Muat Ulang".</td></tr>'; $('peopleSearchInfo').textContent = 'Gagal memuat.'; return fail(e1); }
+    runGasApi('searchPersonnel', ['', authToken]).then(r => sukses(r, true)).catch(fail);
   });
 }
+
+function ppNorm(t) { return String(t == null ? '' : t).toLowerCase().replace(/\s+/g, ' ').trim(); }
+function ppLolos(p, f, cari) {
+  const j = p.jenis;
+  if (f.jenis === 'POLRI' && !/^POLRI/.test(j)) return false;
+  if (f.jenis === 'SIPIL' && !/^(PNS|PPPK)$/.test(j)) return false;
+  if (/^(POLRI UMUM|POLRI TIPIKOR|PNS|PPPK)$/.test(f.jenis) && j !== f.jenis) return false;
+  if (f.pangkat && p.pangkat.toUpperCase() !== f.pangkat) return false;
+  if (f.gol && p.gol.toUpperCase() !== f.gol) return false;
+  if (f.grade && p.grade !== f.grade) return false;
+  if (f.bank === 'BNI' && !p.rekeningBni) return false;
+  if (f.bank === 'BRI' && !p.rekeningBri) return false;
+  if (f.bank === 'KOSONG' && (p.rekeningBni || p.rekeningBri)) return false;
+  if (f.lengkap === 'GRADE' && p.grade) return false;
+  if (f.lengkap === 'JABATAN' && p.jabatan) return false;
+  if (f.lengkap === 'PANGKAT' && p.pangkat) return false;
+  if (cari.length) {
+    const h = ppNorm(p.nama + ' ' + p.nrp + ' ' + p.jabatan + ' ' + p.pangkat) + ' ' + p.nrp.replace(/\D/g, '');
+    for (const k of cari) if (h.indexOf(k) < 0) return false;
+  }
+  return true;
+}
+
+function ppTerapkan(kembaliHal1) {
+  ppF.cari = ($('search').value || '').trim();
+  const cari = ppNorm(ppF.cari).split(' ').filter(Boolean);
+  ppState.tampil = ppState.semua.filter(p => ppLolos(p, ppF, cari));
+  if (kembaliHal1) ppState.hal = 1;
+  ppRender();
+}
+
+function ppRender() {
+  const aktif = ppState.tampil, n = aktif.length;
+  const uk = ppState.ukuran > 0 ? ppState.ukuran : (n || 1);
+  const totalHal = Math.max(1, Math.ceil(n / uk));
+  if (ppState.hal > totalHal) ppState.hal = totalHal;
+  if (ppState.hal < 1) ppState.hal = 1;
+  const mulai = (ppState.hal - 1) * uk;
+  const potong = aktif.slice(mulai, mulai + uk);
+  const tulis = !!(appPermissions && appPermissions.canWrite);
+
+  $('ppHead').innerHTML = '<tr><th class="c">No</th>'
+    + (tulis ? '<th class="c ic">Ubah Jenis</th><th class="c ic">Ubah Pangkat / Grade / Jabatan</th><th class="c ic">Ubah Status</th><th class="c ic">Data Lengkap</th>' : '')
+    + '<th>NRP/NIP</th><th>Nama</th><th>Pangkat</th><th>Jabatan</th><th class="c">Gol</th><th class="c">Grade</th><th>Jenis</th><th>Rekening</th></tr>';
+
+  const ico = (mode, nrp, tip) => '<button type="button" class="pp-ico" title="' + esc(tip) + '" aria-label="' + esc(tip) + '" data-nrp="' + esc(nrp) + '" onclick="ppAksi(\'' + mode + '\',this.dataset.nrp)">' + ppIkon[mode] + '</button>';
+  $('peopleRows').innerHTML = potong.map((p, i) =>
+    '<tr><td class="no">' + (mulai + i + 1) + '</td>'
+    + (tulis ? '<td class="c">' + ico('jenis', p.nrp, 'Ubah jenis personel') + '</td><td class="c">' + ico('jabatan', p.nrp, 'Ubah pangkat, grade, jabatan') + '</td><td class="c">' + ico('status', p.nrp, 'Ubah status (mutasi/pensiun)') + '</td><td class="c">' + ico('lengkap', p.nrp, 'Ubah data lengkap') + '</td>' : '')
+    + '<td class="nrp">' + esc(p.nrp) + '</td><td class="nama">' + esc(p.nama) + '</td>'
+    + '<td>' + (p.pangkat ? esc(p.pangkat) : '<span class="pp-kosong">—</span>') + '</td>'
+    + '<td>' + (p.jabatan ? esc(p.jabatan) : '<span class="pp-kosong">—</span>') + '</td>'
+    + '<td class="c">' + esc(p.gol) + '</td>'
+    + '<td class="c">' + (p.grade ? esc(p.grade) : '<span class="pp-kosong">—</span>') + '</td>'
+    + '<td><span class="pp-jns">' + esc(p.jenis) + '</span></td>'
+    + '<td>' + (p.rekeningBni ? 'BNI ' + esc(p.rekeningBni) : '') + (p.rekeningBni && p.rekeningBri ? '<br>' : '') + (p.rekeningBri ? 'BRI ' + esc(p.rekeningBri) : '') + (!p.rekeningBni && !p.rekeningBri ? '<span class="pp-kosong">belum ada</span>' : '') + '</td></tr>'
+  ).join('') || '<tr><td colspan="14" class="muted" style="padding:16px;text-align:center;">Tidak ada data yang cocok. Ubah kata pencarian atau filter.</td></tr>';
+
+  $('ppTotal').textContent = 'Total Page : ' + ppState.hal + ' / ' + totalHal + ' | ' + n + ' Personel';
+  $('ppSub').textContent = n !== ppState.semua.length ? 'Disaring dari ' + ppState.semua.length + ' personel aktif' : '';
+  $('peopleSearchInfo').textContent = ppState.semua.length ? ppState.semua.length + ' personel aktif' + (ppState.terbatas ? ' (dibatasi 150)' : '') : 'Tidak ada data.';
+
+  // halaman
+  const h = [];
+  const tb = (txt, hal, nonaktif, aktif) => '<button type="button" class="' + (aktif ? 'primary' : 'secondary') + '" ' + (nonaktif ? 'disabled ' : '') + 'onclick="ppKeHal(' + hal + ')">' + txt + '</button>';
+  if (totalHal > 1) {
+    h.push(tb('«', 1, ppState.hal === 1)); h.push(tb('‹', ppState.hal - 1, ppState.hal === 1));
+    const a = Math.max(1, ppState.hal - 2), z = Math.min(totalHal, ppState.hal + 2);
+    for (let x = a; x <= z; x++) h.push(tb(String(x), x, false, x === ppState.hal));
+    h.push(tb('›', ppState.hal + 1, ppState.hal === totalHal)); h.push(tb('»', totalHal, ppState.hal === totalHal));
+  }
+  $('ppHal').innerHTML = h.join('');
+
+  // lencana & chip filter
+  const chips = [];
+  const lab = { jenis: 'Jenis', pangkat: 'Pangkat', gol: 'Gol', grade: 'Grade', bank: 'Rekening', lengkap: 'Kelengkapan' };
+  Object.keys(lab).forEach(k => { if (ppF[k]) chips.push('<span class="pp-chip">' + lab[k] + ': ' + esc(ppF[k]) + ' <button type="button" aria-label="Hapus filter" onclick="ppHapusFilter(\'' + k + '\')">✕</button></span>'); });
+  $('ppChips').innerHTML = chips.join('');
+  $('ppBadgeFilter').textContent = chips.length ? '(' + chips.length + ')' : '';
+}
+function ppKeHal(x) { ppState.hal = x; ppRender(); const t = document.querySelector('#personel .pp-tabel'); if (t) t.scrollTop = 0; }
+function ppUbahUkuran() { ppState.ukuran = Number($('ppUkuran').value) || 0; ppState.hal = 1; ppRender(); }
+function ppHapusFilter(k) { ppF[k] = ''; ppIsiFilterForm(); ppTerapkan(true); }
+
+/* ---- panel filter kanan ---- */
+function ppIsiFilterForm() {
+  const uniq = (fn, urut) => Array.from(new Set(ppState.semua.map(fn).filter(Boolean))).sort(urut);
+  const opsi = (id, semuaTeks, arr, nilai) => {
+    const el = $(id); if (!el) return;
+    el.innerHTML = '<option value="">' + semuaTeks + '</option>' + arr.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
+    el.value = arr.indexOf(nilai) >= 0 ? nilai : '';
+  };
+  opsi('ppfPangkat', 'Semua Pangkat', uniq(p => p.pangkat.toUpperCase(), (a, b) => a.localeCompare(b)), ppF.pangkat);
+  opsi('ppfGol', 'Semua Golongan', uniq(p => p.gol.toUpperCase(), (a, b) => a.localeCompare(b)), ppF.gol);
+  opsi('ppfGrade', 'Semua Grade', uniq(p => p.grade, (a, b) => (Number(b) || 0) - (Number(a) || 0)), ppF.grade);
+  $('ppfJenis').value = ppF.jenis; $('ppfBank').value = ppF.bank; $('ppfLengkap').value = ppF.lengkap;
+  $('ppfCari').value = $('search').value;
+}
+function ppBukaFilter() {
+  ppIsiFilterForm();
+  $('ppTirai').classList.remove('hidden'); $('ppFilter').classList.remove('hidden');
+  setTimeout(() => { try { $('ppfCari').focus(); } catch (e) {} }, 50);
+}
+function ppTutupSemua() {
+  ['ppTirai', 'ppFilter', 'ppKotak'].forEach(id => { if ($(id)) $(id).classList.add('hidden'); });
+}
+function ppFilterTerapkan() {
+  ppF.jenis = $('ppfJenis').value; ppF.pangkat = $('ppfPangkat').value; ppF.gol = $('ppfGol').value;
+  ppF.grade = $('ppfGrade').value; ppF.bank = $('ppfBank').value; ppF.lengkap = $('ppfLengkap').value;
+  $('search').value = $('ppfCari').value.trim();
+  ppTutupSemua(); ppTerapkan(true);
+}
+function ppFilterReset() {
+  Object.keys(ppF).forEach(k => ppF[k] = '');
+  $('search').value = '';
+  ppIsiFilterForm(); ppTutupSemua(); ppTerapkan(true);
+}
+
+/* ---- jendela ubah cepat ---- */
+function ppOrang(nrp) { return ppState.semua.find(p => p.nrp === nrp); }
+function ppPeriodeAwal() {
+  const d = ($('periodDash') && $('periodDash').value) || '';
+  if (/^\d{4}-\d{2}$/.test(d)) return d;
+  const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0');
+}
+function ppAksi(mode, nrp) {
+  const p = ppOrang(nrp);
+  if (!p) return msg('Personel tidak ditemukan di daftar. Klik Muat Ulang.', 'error');
+  if (mode === 'lengkap') return editPerson(nrp);
+  const sipil = /^(PNS|PPPK)$/.test(p.jenis);
+  const kepala = '<h4>' + (mode === 'jenis' ? 'Ubah Jenis Personel' : mode === 'jabatan' ? 'Ubah Pangkat / Grade / Jabatan' : 'Ubah Status Personel') + '</h4>'
+    + '<div class="pp-ket"><b>' + esc(p.nama) + '</b><br>' + esc(p.nrp) + ' · ' + esc(p.pangkat || '-') + ' · Grade ' + esc(p.grade || '-') + ' · ' + esc(p.jenis) + '</div>';
+  let isi = '';
+  if (mode === 'jenis') {
+    isi = '<div><label for="ppmJenis">Jenis personel baru</label><select id="ppmJenis">'
+      + ['POLRI UMUM', 'POLRI TIPIKOR', 'PNS', 'PPPK'].map(j => '<option' + (j === p.jenis ? ' selected' : '') + '>' + j + '</option>').join('') + '</select></div>';
+  } else if (mode === 'jabatan') {
+    isi = '<div class="pp-2"><div><label for="ppmPangkat">Pangkat</label><input id="ppmPangkat" value="' + esc(p.pangkat) + '" oninput="ppIsiOtomatis(' + (sipil ? 'true' : 'false') + ')"></div>'
+      + '<div><label for="ppmGol">Golongan</label><input id="ppmGol" value="' + esc(p.gol) + '"></div></div>'
+      + '<div class="pp-2"><div><label for="ppmGrade">Grade tunkin</label><input id="ppmGrade" type="number" min="1" max="20" value="' + esc(p.grade) + '"></div><div></div></div>'
+      + '<div><label for="ppmJabatan">Jabatan</label><input id="ppmJabatan" value="' + esc(p.jabatan) + '"></div>';
+  } else {
+    isi = '<div class="pp-2"><div><label for="ppmStatus">Status</label><select id="ppmStatus"><option>MUTASI</option><option>PENSIUN</option><option>SUSULAN</option><option>DUMMY</option><option>AKTIF</option></select></div>'
+      + '<div><label for="ppmTgl">Tanggal efektif</label><input id="ppmTgl" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></div></div>'
+      + '<div><label for="ppmAlasan">Alasan / tujuan mutasi</label><input id="ppmAlasan" placeholder="Contoh: Mutasi ke Polres Badung"></div>';
+  }
+  const bawah = '<div><label for="ppmPeriode">Berlaku mulai periode tunkin</label><input id="ppmPeriode" type="month" value="' + ppPeriodeAwal() + '"></div>'
+    + '<div class="muted" style="font-size:12px;">Snapshot TUNKIN dihitung ulang mulai periode ini dan sesudahnya. Bulan sebelumnya tidak berubah.</div>'
+    + '<div class="pp-aksi"><button type="button" class="secondary" onclick="ppTutupSemua()">Batal</button><button type="button" class="primary" id="ppmSimpan" onclick="ppSimpan(\'' + mode + '\',this.dataset.nrp)" data-nrp="' + esc(nrp) + '">Simpan</button></div>';
+  $('ppKotak').innerHTML = kepala + isi + bawah;
+  $('ppTirai').classList.remove('hidden'); $('ppKotak').classList.remove('hidden');
+  setTimeout(() => { const f = $('ppKotak').querySelector('input,select'); if (f) f.focus(); }, 50);
+}
+function ppIsiOtomatis(sipil) {
+  if (sipil) return;
+  const info = POLRI_RANKS_CLIENT[($('ppmPangkat').value || '').trim().toUpperCase()];
+  if (info) { $('ppmGol').value = info.gol; $('ppmGrade').value = info.grade; }
+}
+function ppSimpan(mode, nrp) {
+  const p = ppOrang(nrp);
+  if (!p) return msg('Personel tidak ditemukan.', 'error');
+  const per = ($('ppmPeriode').value || '').trim();
+  if (!/^\d{4}-\d{2}$/.test(per)) return msg('Isi "Berlaku mulai periode tunkin" terlebih dahulu.', 'error');
+  if (!periodeBerlakuAman(per)) return;
+  const tombol = $('ppmSimpan'); tombol.disabled = true; tombol.textContent = 'Menyimpan…';
+  const selesai = r => { ppTutupSemua(); msg((r && r.message) || 'Perubahan tersimpan.', 'success'); ppState.kotor = true; loadPeople(true); };
+  const galat = () => { tombol.disabled = false; tombol.textContent = 'Simpan'; };
+  if (mode === 'status') {
+    const alasan = ($('ppmAlasan').value || '').trim();
+    if (!alasan) { galat(); return msg('Alasan / tujuan mutasi wajib diisi.', 'error'); }
+    return call('setPersonnelStatus', [{ nrp: p.nrp, status: $('ppmStatus').value, tanggal: $('ppmTgl').value, alasan: alasan, periodeBerlaku: per }], selesai, galat);
+  }
+  const d = { nama: p.nama, nrp: p.nrp, jenis: p.jenis, pangkat: p.pangkat, jabatan: p.jabatan, grade: p.grade, gol: p.gol, rekening: p.rekening, periodeBerlaku: per };
+  if (mode === 'jenis') d.jenis = $('ppmJenis').value;
+  else { d.pangkat = ($('ppmPangkat').value || '').trim(); d.gol = ($('ppmGol').value || '').trim(); d.grade = ($('ppmGrade').value || '').trim(); d.jabatan = ($('ppmJabatan').value || '').trim(); }
+  call('updatePersonnel', [d], selesai, galat);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ppKotak') && (!$('ppKotak').classList.contains('hidden') || !$('ppFilter').classList.contains('hidden'))) ppTutupSemua(); });
+
 
 // Mengisi kolom "Berlaku Mulai Periode" dengan Periode Kerja di Dashboard (paksa = timpa isian yang ada).
 function isiPeriodeBerlaku(idField, paksa) {
@@ -8872,6 +9162,7 @@ function savePerson() {
   call(isEdit ? 'updatePersonnel' : 'savePersonnel', [p], r => {
     msg(r.message + (r.warning ? ' — ' + r.warning : ''), 'success');
     resetForm();
+    ppState.kotor = true;
     showSubSection('personel');
   });
 }
@@ -8897,6 +9188,7 @@ function saveStatus() {
     periodeBerlaku: periodeBerlaku
   }], r => {
     msg(r.message, 'success');
+    ppState.kotor = true;
     $('stAlasan').value = '';
   });
 }
@@ -11617,7 +11909,7 @@ function dtInit() {
 /* Pemanggilan server untuk Daftar Tunkin: coba ulang saat koneksi/Apps Script terputus sesaat,
    dan bila fungsi baru belum ada di server, pakai data tunkin bulanan yang sudah ada sebagai cadangan. */
 function dtGalatJaringan(e) {
-  return !!e && (e.name === 'TypeError' || /failed to fetch|networkerror|load failed|network request failed/i.test(String(e.message || e)));
+  return !!e && (e.jaringan === true || e.name === 'TypeError' || /failed to fetch|networkerror|load failed|network request failed/i.test(String(e.message || e)));
 }
 function dtPesanGalat(e) {
   if (dtGalatJaringan(e)) {
@@ -11637,7 +11929,7 @@ function dtPanggil(per, ok, gagal) {
   };
   (async () => {
     try {
-      return await coba('getDaftarTunkinRinci', 3);
+      return await coba('getDaftarTunkinRinci', 2);
     } catch (e1) {
       const belumAda = /tidak dikenal/i.test(String(e1 && e1.message || ''));
       if (!dtGalatJaringan(e1) && !belumAda) throw e1;
