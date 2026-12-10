@@ -11614,12 +11614,65 @@ function dtInit() {
   pkPeriodeAwal('dtPeriode');
   if (!dtState.rows.length || dtState.period !== $('dtPeriode').value) dtMuat();
 }
+/* Pemanggilan server untuk Daftar Tunkin: coba ulang saat koneksi/Apps Script terputus sesaat,
+   dan bila fungsi baru belum ada di server, pakai data tunkin bulanan yang sudah ada sebagai cadangan. */
+function dtGalatJaringan(e) {
+  return !!e && (e.name === 'TypeError' || /failed to fetch|networkerror|load failed|network request failed/i.test(String(e.message || e)));
+}
+function dtPesanGalat(e) {
+  if (dtGalatJaringan(e)) {
+    return 'Tidak bisa menghubungi server Google Apps Script. Periksa koneksi internet, lalu klik "Muat Ulang". Jika tetap gagal, buka editor Apps Script, pilih Deploy > Manage deployments > Edit > Versi baru > Deploy, lalu muat ulang halaman dengan Ctrl+F5.';
+  }
+  return (e && e.message) ? e.message : String(e);
+}
+function dtPanggil(per, ok, gagal) {
+  const tunda = ms => new Promise(r => setTimeout(r, ms));
+  const coba = async (fn, n) => {
+    let err;
+    for (let i = 0; i < n; i++) {
+      try { return await runGasApi(fn, [per, authToken]); }
+      catch (e) { err = e; if (!dtGalatJaringan(e)) throw e; await tunda(1500 * (i + 1)); }
+    }
+    throw err;
+  };
+  (async () => {
+    try {
+      return await coba('getDaftarTunkinRinci', 3);
+    } catch (e1) {
+      const belumAda = /tidak dikenal/i.test(String(e1 && e1.message || ''));
+      if (!dtGalatJaringan(e1) && !belumAda) throw e1;
+      // Cadangan: data tunkin bulanan yang sudah berjalan (tanpa keterangan pengurangan)
+      const rows = await coba('getMonthlyTunkin', 2);
+      const arr = rows || [];
+      const adaSnap = arr.length > 0 && !/^LIVE-/.test(String(arr[0][0]));
+      let sumber = adaSnap ? 'SNAPSHOT' : (arr.length ? 'PRATINJAU' : 'KOSONG'), ket = per;
+      if (!adaSnap && arr.length) {
+        const m = String(arr[0][19] || '').match(/^ESTIMASI POT\. TUNKIN (\d{4}-\d{2})/);
+        if (m) { sumber = 'ESTIMASI'; ket = m[1]; }
+      }
+      const urut = ['POLRI UMUM', 'POLRI TIPIKOR', 'PNS', 'PPPK'];
+      const n = v => Math.round(Number(String(v == null ? '' : v).replace(/[^\d,-]/g, '').replace(',', '.')) || 0);
+      const data = arr.map(r => ({
+        jenis: String(r[2] || '').trim().toUpperCase(), nrp: String(r[3] || '').trim(), nama: String(r[4] || '').trim(),
+        pangkat: String(r[5] || '').trim(), jabatan: String(r[6] || '').trim(), grade: String(r[7] || '').trim(),
+        dasar: n(r[8]), pajak: n(r[9]), kurang: n(r[10]), bayar: n(r[11]),
+        kop: n(r[12]), letting: n(r[13]), polwan: n(r[14]), lainnya: n(r[15]), totPot: n(r[16]), sisa: n(r[17]), ket: ''
+      }));
+      data.sort((a, b) => {
+        const ja = urut.indexOf(a.jenis), jb = urut.indexOf(b.jenis);
+        return ((ja < 0 ? 9 : ja) - (jb < 0 ? 9 : jb)) || ((Number(b.grade) || 0) - (Number(a.grade) || 0)) || a.nama.localeCompare(b.nama);
+      });
+      msg('Data dimuat lewat jalur cadangan: kolom keterangan pengurangan kosong. Deploy ulang Code.gs (versi baru) agar keterangan ikut tampil.', 'notice');
+      return { period: per, sumber: sumber, periodeKet: ket, rows: data };
+    }
+  })().then(ok).catch(gagal);
+}
 function dtMuat() {
   const per = $('dtPeriode').value;
   if (!/^\d{4}-\d{2}$/.test(per)) return msg('Pilih periode bulan terlebih dahulu.', 'error');
   $('dtBody').innerHTML = '<tr><td colspan="12" class="muted">Memuat data…</td></tr>';
   $('dtBtnUnduh').disabled = true;
-  call('getDaftarTunkinRinci', [per], res => {
+  dtPanggil(per, res => {
     dtState.period = res.period;
     dtState.sumber = res.sumber;
     dtState.periodeKet = res.periodeKet;
@@ -11642,7 +11695,10 @@ function dtMuat() {
           : 'Snapshot ' + dtBulanTeks(per) + ' belum dibuat. Data adalah perhitungan sementara dari database personel dan potongan bulan ini.');
     }
     dtTerapkan();
-  }, () => { $('dtBody').innerHTML = '<tr><td colspan="12" class="muted">Data gagal dimuat.</td></tr>'; });
+  }, e => {
+    $('dtBody').innerHTML = '<tr><td colspan="12" class="muted">Data gagal dimuat. Klik "Muat Ulang" untuk mencoba lagi.</td></tr>';
+    msg(dtPesanGalat(e), 'error');
+  });
 }
 function dtFilterAktif() {
   return { kel: $('dtKelompok').value, grade: $('dtGrade').value, kurang: $('dtKurang').value, cari: $('dtCari').value.trim().toLowerCase() };
