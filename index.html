@@ -1459,6 +1459,80 @@
     .kas-jenis-grid { display: grid; grid-template-columns: repeat(2, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
     .kas-jenis-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #eef2f6; font-size: 13px; }
     .kas-saldo-neg { color: var(--sakti-red); font-weight: 700; }
+    /* Daftar transaksi di dashboard kas (gaya mutasi rekening) */
+    .kas-kpi-d { font-size: 11px; color: var(--sakti-muted); margin-top: 3px; min-height: 14px; }
+    .kas-kpi-d.naik { color: #15803d; }
+    .kas-kpi.out .kas-kpi-d.naik { color: #b45309; }
+    .kas-kpi-d.turun { color: #b45309; }
+    .kas-kpi.out .kas-kpi-d.turun { color: #15803d; }
+    .kas-daftar { margin-top: 14px; }
+    .kas-df-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+    .kas-df-cari { flex: 1 1 280px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--sakti-border); border-radius: 10px; padding: 0 12px; background: var(--sakti-surface, #fff); min-height: 40px; cursor: text; }
+    .kas-df-cari:focus-within { border-color: var(--sakti-blue); box-shadow: 0 0 0 3px rgba(21, 101, 192, .15); }
+    .kas-df-cari input { border: 0 !important; box-shadow: none !important; outline: 0; flex: 1; min-width: 0; padding: 9px 0 !important; background: transparent !important; font-size: 13.5px; }
+    .kas-df-tools select { width: auto; min-height: 40px; border-radius: 10px; }
+    .kas-df-seg { display: inline-flex; background: #eef2f7; border-radius: 10px; padding: 3px; }
+    .kas-df-seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--sakti-muted); cursor: pointer; min-height: 0; height: auto; box-shadow: none; }
+    .kas-df-seg button.on { background: #fff; color: var(--sakti-navy); box-shadow: 0 1px 3px rgba(15, 23, 42, .15); }
+    .kas-df-cek { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--sakti-text); white-space: nowrap; cursor: pointer; }
+    .kas-df-aktif { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+    .kas-df-aktif:empty { display: none; }
+    .kas-df-chip { display: inline-flex; align-items: center; gap: 4px; background: #e8f1fd; color: #0b3d7a; border: 1px solid #bcd6f7; border-radius: 999px; padding: 3px 4px 3px 11px; font-size: 12px; font-weight: 600; }
+    .kas-df-chip button { border: 0; background: transparent; color: inherit; font-size: 15px; line-height: 1; width: 20px; height: 20px; min-height: 0; padding: 0; border-radius: 50%; cursor: pointer; box-shadow: none; }
+    .kas-df-chip button:hover { background: rgba(11, 61, 122, .12); }
+    .kas-df-reset { border: 0; background: transparent; color: var(--sakti-blue); font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; min-height: 0; height: auto; padding: 2px 4px; box-shadow: none; }
+    .kas-df-stat { display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)) minmax(200px, 2fr); gap: 8px; margin-top: 12px; }
+    .kas-df-stat:empty { display: none; }
+    .kas-df-stat > div { background: #f6f8fb; border: 1px solid #e3e9f1; border-radius: 10px; padding: 8px 11px; min-width: 0; }
+    .kas-df-stat span { display: block; font-size: 10.5px; font-weight: 700; color: var(--sakti-muted); text-transform: uppercase; letter-spacing: .3px; }
+    .kas-df-stat b { display: block; font-size: 14px; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sakti-text); }
+    .kas-df-stat .in b { color: var(--kas-in); }
+    .kas-df-stat .out b { color: var(--kas-out); }
+    .kas-df-stat b.neg { color: var(--sakti-red); }
+    .kas-df-list { margin-top: 12px; border: 1px solid var(--sakti-border); border-radius: 12px; overflow: hidden; }
+    .kas-df-tgl { display: flex; justify-content: space-between; align-items: center; padding: 7px 14px; background: #f3f6fa; font-size: 12px; font-weight: 700; color: var(--sakti-muted); border-top: 1px solid #e3e9f1; }
+    .kas-df-tgl:first-child { border-top: 0; }
+    .kas-df-tgl b { font-variant-numeric: tabular-nums; }
+    .kas-df-tgl b.pos { color: var(--kas-in); }
+    .kas-df-tgl b.neg { color: var(--kas-out); }
+    .kas-df-row { border-top: 1px solid #edf1f6; }
+    .kas-df-head { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; cursor: pointer; }
+    .kas-df-head:hover { background: #f7faff; }
+    .kas-df-head:focus-visible { outline: 2px solid var(--sakti-blue); outline-offset: -2px; }
+    .kas-df-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+    .kas-df-row.in .kas-df-ico { background: #e3eefc; color: var(--kas-in); }
+    .kas-df-row.out .kas-df-ico { background: #fdf0dc; color: var(--kas-out); }
+    .kas-df-main { min-width: 0; }
+    .kas-df-main b { display: block; font-size: 13.5px; font-weight: 600; color: var(--sakti-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kas-df-main small, .kas-df-amt small { display: block; font-size: 11.5px; color: var(--sakti-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kas-df-amt { text-align: right; font-variant-numeric: tabular-nums; }
+    .kas-df-amt b { font-size: 14px; white-space: nowrap; }
+    .kas-df-row.in .kas-df-amt b { color: var(--kas-in); }
+    .kas-df-row.out .kas-df-amt b { color: var(--sakti-text); }
+    .kas-df-det { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding: 4px 14px 12px 62px; font-size: 12.5px; }
+    .kas-df-row.buka .kas-df-det { display: grid; }
+    .kas-df-row.buka .kas-df-head { background: #f7faff; }
+    .kas-df-det span { display: block; font-size: 10.5px; font-weight: 700; color: var(--sakti-muted); text-transform: uppercase; }
+    .kas-df-aksi { grid-column: 1 / -1; display: flex; gap: 8px; }
+    .kas-df-list mark { background: #fff1a8; color: inherit; padding: 0 1px; border-radius: 2px; }
+    .kas-df-more { text-align: center; margin-top: 10px; }
+    .kas-df-more:empty { display: none; }
+    .kas-hit.klik { cursor: pointer; }
+    .kas-comp-row[data-jenis]:hover span:first-child { color: var(--sakti-blue); text-decoration: underline; }
+    html[data-theme="dark"] .kas-df-seg { background: #1b2a3d; }
+    html[data-theme="dark"] .kas-df-seg button.on { background: #2b3e57; color: #fff; }
+    html[data-theme="dark"] .kas-df-stat > div, html[data-theme="dark"] .kas-df-tgl { background: #16263a; border-color: #263a52; }
+    html[data-theme="dark"] .kas-df-row { border-color: #22354b; }
+    html[data-theme="dark"] .kas-df-head:hover, html[data-theme="dark"] .kas-df-row.buka .kas-df-head { background: #182b42; }
+    html[data-theme="dark"] .kas-df-chip { background: #1a3356; color: #cfe2ff; border-color: #2d5185; }
+    html[data-theme="dark"] .kas-df-list mark { background: #6b5b12; }
+    @media (max-width: 760px) {
+      .kas-df-stat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kas-df-stat .lebar { grid-column: 1 / -1; }
+      .kas-df-det { padding-left: 14px; grid-template-columns: 1fr; }
+      .kas-df-head { grid-template-columns: 30px 1fr auto; gap: 9px; padding: 9px 10px; }
+      .kas-df-ico { width: 30px; height: 30px; font-size: 14px; }
+    }
     @media (max-width: 860px) {
       .kas-kpi-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
       .kas-charts, .kas-jenis-grid { grid-template-columns: 1fr; }
@@ -2013,6 +2087,90 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
     .ab-ttd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
     .ab-sub { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: var(--sakti-muted); margin-bottom: 6px; }
     @media (max-width: 900px) { .ab-ringkas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ab-ttd-grid { grid-template-columns: 1fr; } }
+
+    /* ================= TEMA MODERN =================
+       Nuansa aplikasi perbankan korporat (permukaan bersih, sudut membulat, bayangan lembut, angka tegas)
+       dengan identitas SAKTI tetap: navy + aksen emas, menu atas & pohon sub menu di kiri. */
+    :root {
+      --ui-radius: 14px; --ui-btn-h: 38px;
+      --ui-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -12px rgba(16, 24, 40, 0.12);
+      --ui-shadow-hover: 0 2px 4px rgba(16, 24, 40, 0.06), 0 14px 32px -14px rgba(16, 24, 40, 0.22);
+      --ui-line: #e3e9f1;
+    }
+    html:not([data-theme="dark"]) body { background: #f2f5fa; }
+    body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+    /* header: gradasi navy lebih dalam + garis emas tipis */
+    .sakti-topbar { background: linear-gradient(115deg, #051424 0%, #0a2540 42%, #0e3a6b 78%, #13508f 100%); border-bottom: 0; padding: 10px 20px; }
+    .sakti-menubar { background: #071a2e; border-bottom: 2px solid var(--sakti-gold); }
+    .sakti-mod-btn { border-radius: 10px 10px 0 0; letter-spacing: 0.1px; }
+    .sakti-logos { border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+
+    /* sidebar */
+    .sakti-sidebar { background: linear-gradient(180deg, #0a2540 0%, #08203a 100%); }
+    .sakti-side-title { background: #0a2540; }
+    .sakti-tree-list button { border-radius: 10px; padding: 9px 11px 9px 14px; }
+    .sakti-tree-list button.active { background: linear-gradient(90deg, rgba(245, 183, 0, 0.2), rgba(245, 183, 0, 0.06)); }
+
+    /* judul halaman */
+    .sakti-breadcrumb { background: transparent; border-bottom: 0; padding: 18px 24px 4px; }
+    .sakti-breadcrumb h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.2px; }
+    .sakti-breadcrumb .crumb-path { font-size: 12px; margin-top: 2px; }
+    .sakti-content { padding: 12px 24px 24px; }
+    @media (max-width: 768px) { .sakti-breadcrumb { padding: 14px 12px 2px; } .sakti-content { padding: 10px 10px 18px; } }
+
+    /* kartu */
+    .card { border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); padding: 20px 22px; }
+    html:not([data-theme="dark"]) .card { border-color: var(--ui-line); }
+    @media (max-width: 768px) { .card { padding: 15px 13px; } }
+    .card-head { border-bottom-color: var(--ui-line); }
+    .card-head h3 { font-size: 15.5px; font-weight: 800; letter-spacing: -0.1px; }
+    .panel { margin-top: 16px; }
+
+    /* kartu angka (KPI) */
+    .grid-4 { gap: 14px; }
+    .grid-4 > .card { position: relative; overflow: hidden; border-top: 1px solid var(--ui-line); padding: 16px 18px 16px 22px; transition: box-shadow 0.2s ease, transform 0.2s ease; }
+    html[data-theme="dark"] .grid-4 > .card { border-top-color: var(--sakti-border); }
+    .grid-4 > .card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #1e7be0, #0a2540); }
+    .grid-4 > .card:hover { box-shadow: var(--ui-shadow-hover); transform: translateY(-1px); }
+    .metric { font-size: 23px; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+    .label { font-size: 10.5px; letter-spacing: 0.6px; }
+    .kas-kpi { border-radius: 12px; box-shadow: var(--ui-shadow); padding: 13px 15px; }
+    html:not([data-theme="dark"]) .kas-kpi { border-color: var(--ui-line); }
+    .kas-kpi .v { font-size: 19px; letter-spacing: -0.3px; }
+
+    /* isian & tombol */
+    input, select, textarea { border-radius: 10px; min-height: var(--ui-btn-h); transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    textarea { min-height: 0; }
+    input[type="checkbox"], input[type="radio"] { min-height: 0; accent-color: var(--sakti-blue-mid); }
+    html:not([data-theme="dark"]) input:not([type="checkbox"]):not([type="radio"]):hover,
+    html:not([data-theme="dark"]) select:hover { border-color: #a9bcd3; }
+    input:focus, select:focus, textarea:focus { border-color: var(--sakti-blue-mid); box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.16); outline: 0; }
+    button.primary, button.secondary, button.success-btn, button.gold-btn, button.danger-btn { border-radius: 10px; min-height: var(--ui-btn-h); padding: 0 18px; font-size: 13px; }
+    button.primary { background: linear-gradient(180deg, #1b72d6 0%, #1259b8 100%); box-shadow: 0 1px 2px rgba(13, 71, 161, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15); }
+    button.primary:hover { background: linear-gradient(180deg, #1665c4 0%, #0d47a1 100%); }
+    button.success-btn { background: linear-gradient(180deg, #13867c 0%, #0f6e66 100%); }
+
+    /* tabel: kepala navy khas SAKTI, bingkai membulat */
+    .tablewrap { border-radius: 12px; }
+    html:not([data-theme="dark"]) .tablewrap { border-color: var(--ui-line); }
+    thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; padding: 10px 10px; background: #0c2b4b; }
+    tbody td { padding: 9px 10px; }
+    html:not([data-theme="dark"]) th, html:not([data-theme="dark"]) td { border-bottom-color: #e8edf4; }
+
+    /* lain-lain */
+    .notice { border-radius: 10px; }
+    .modal-box { border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px -12px rgba(6, 24, 41, 0.45); }
+    .modal-head { background: linear-gradient(115deg, #0a2540, #13508f); }
+    .sub-box { border-radius: 12px; }
+    .terpadu-kartu { border-radius: 14px; }
+    .terpadu-ringkas-box { border-radius: 12px; }
+    .alur-langkah { border-radius: 14px; }
+    .login-card-main { border-radius: 18px; overflow: hidden; }
+    details > summary { border-radius: 10px; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); background-clip: padding-box; border: 2px solid transparent; }
   </style>
 
 </head>
@@ -3388,12 +3546,14 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
               <div class="kas-filterbar" id="kasFilterBar1"></div>
               <div class="kas-kpi-grid">
                 <div class="kas-kpi"><div class="label">Saldo Awal Periode</div><div class="v" id="kasKpiAwal">Rp 0</div></div>
-                <div class="kas-kpi in"><div class="label">Total Pemasukan</div><div class="v" id="kasKpiIn">Rp 0</div></div>
-                <div class="kas-kpi out"><div class="label">Total Pengeluaran</div><div class="v" id="kasKpiOut">Rp 0</div></div>
+                <div class="kas-kpi in"><div class="label">Total Pemasukan</div><div class="v" id="kasKpiIn">Rp 0</div><div class="kas-kpi-d" id="kasKpiInD"></div></div>
+                <div class="kas-kpi out"><div class="label">Total Pengeluaran</div><div class="v" id="kasKpiOut">Rp 0</div><div class="kas-kpi-d" id="kasKpiOutD"></div></div>
                 <div class="kas-kpi"><div class="label">Saldo Akhir Periode</div><div class="v" id="kasKpiAkhir">Rp 0</div></div>
               </div>
               <div id="kasWarn" class="notice hidden" style="background:var(--dm-bg-fef2f2);border-left-color:#dc2626;color:var(--dm-fg-991b1b);"></div>
             </div>
+
+            <div class="card kas-daftar" id="kasDaftar"></div>
 
             <div class="kas-charts">
               <div class="card kas-chart-card">
@@ -3644,12 +3804,14 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
               <div class="kas-filterbar" id="kwFilterBar1"></div>
               <div class="kas-kpi-grid">
                 <div class="kas-kpi"><div class="label">Saldo Awal Periode</div><div class="v" id="kwKpiAwal">Rp 0</div></div>
-                <div class="kas-kpi in"><div class="label">Total Pemasukan</div><div class="v" id="kwKpiIn">Rp 0</div></div>
-                <div class="kas-kpi out"><div class="label">Total Pengeluaran</div><div class="v" id="kwKpiOut">Rp 0</div></div>
+                <div class="kas-kpi in"><div class="label">Total Pemasukan</div><div class="v" id="kwKpiIn">Rp 0</div><div class="kas-kpi-d" id="kwKpiInD"></div></div>
+                <div class="kas-kpi out"><div class="label">Total Pengeluaran</div><div class="v" id="kwKpiOut">Rp 0</div><div class="kas-kpi-d" id="kwKpiOutD"></div></div>
                 <div class="kas-kpi"><div class="label">Saldo Akhir Periode</div><div class="v" id="kwKpiAkhir">Rp 0</div></div>
               </div>
               <div id="kwWarn" class="notice hidden" style="background:var(--dm-bg-fef2f2);border-left-color:#dc2626;color:var(--dm-fg-991b1b);"></div>
             </div>
+
+            <div class="card kas-daftar" id="kwDaftar"></div>
 
             <div class="kas-charts">
               <div class="card kas-chart-card">
@@ -4479,7 +4641,7 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
                   <div><label for="spTempatBerangkat">Tempat berangkat</label><input id="spTempatBerangkat"></div>
                   <div><label for="spAlatAngkut">Alat angkut</label><input id="spAlatAngkut" value="Darat"></div>
                   <div><label for="spUangHarian">Uang harian / hari (Rp)</label><input id="spUangHarian" inputmode="numeric" oninput="spHitungSppd()"></div>
-                  <div><label for="spLamaHari">Lama (hari)</label><input id="spLamaHari" inputmode="numeric" oninput="spHitungSppd()"></div>
+                  <div><label for="spLamaHari">Lama (hari, ikut tanggal Sprin)</label><input id="spLamaHari" inputmode="numeric" readonly title="Dihitung otomatis dari tanggal mulai s.d. selesai kegiatan pada Sprin" oninput="spHitungSppd()"></div>
                   <div><label for="spTglBayar">Tanggal rincian &amp; nominatif</label><input id="spTglBayar" type="date" onchange="spState.bayarManual=true"></div>
                 </div>
                 <div id="spEstimasi" class="muted" style="font-size:11.5px;margin:4px 0;"></div>
@@ -4514,7 +4676,7 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
     <div class="modal-box">
       <div class="modal-head">
         <strong>🔑 Ubah Password Akun Saya</strong>
-        <button type="button" onclick="closeChangePassModal()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" data-tutup-ganti onclick="closeChangePassModal()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;">✕</button>
       </div>
       <div class="modal-body">
         <div id="changePassWarn" class="notice error hidden" style="margin-bottom:10px;">Password Anda masih password bawaan (sama dengan NRP/NIP). Demi keamanan, silakan buat password baru sekarang.</div>
@@ -4536,7 +4698,8 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
           </div>
           <div class="actions" style="margin-top:14px;margin-bottom:0;">
             <button type="submit" class="primary" id="btnSubmitChangePass" style="flex:1;">Simpan Password Baru</button>
-            <button type="button" class="secondary" onclick="closeChangePassModal()">Batal</button>
+            <button type="button" class="secondary" data-tutup-ganti onclick="closeChangePassModal()">Batal</button>
+            <button type="button" class="secondary hidden" id="btnBatalGantiWajib" onclick="logoutSession()">Keluar</button>
           </div>
         </form>
       </div>
@@ -5741,7 +5904,7 @@ const SUB_GROUPS = {
       items: [
         { id: 'dashboard', label: '▦ Dashboard, Snapshot & Pencairan', title: 'Dashboard & Proses Tunkin Bulanan', crumb: 'Permintaan Tunkin / Proses Bulanan / Snapshot & Pencairan' },
         { id: 'import-excel', label: '📥 Import Excel POLRI & PNS', title: 'Import Data Gaji Excel Multi-Periode (POLRI & PNS Terpisah)', crumb: 'Permintaan Tunkin / Proses Bulanan / Import Excel POLRI & PNS' },
-        { id: 'potongan', label: '− Input Potongan & Tetap', title: 'Input Potongan & Pengurangan Tunkin', crumb: 'Permintaan Tunkin / Proses Bulanan / Potongan' },
+        { id: 'potongan', label: '✂️ Input Potongan & Tetap', title: 'Input Potongan & Pengurangan Tunkin', crumb: 'Permintaan Tunkin / Proses Bulanan / Potongan' },
         { id: 'import-koperasi', label: '🏦 Import Potongan Koperasi (Excel)', title: 'Import Potongan Koperasi dari Excel', crumb: 'Permintaan Tunkin / Proses Bulanan / Import Potongan Koperasi' },
         { id: 'absen-tunkin', label: '🗓️ Absen Tunkin (4 Sheet)', title: 'Absen Tunkin Otomatis: POLRI, PNS, TIPIKOR & PPPK (Excel A4)', crumb: 'Permintaan Tunkin / Proses Bulanan / Absen Tunkin' },
         { id: 'daftar-tunkin', label: '📋 Daftar & Unduh Permintaan Tunkin', title: 'Daftar Permintaan Tunkin per Bulan (Filter & Unduh Excel)', crumb: 'Permintaan Tunkin / Proses Bulanan / Daftar & Unduh' },
@@ -5798,7 +5961,7 @@ const SUB_GROUPS = {
     {
       group: 'Monitoring Kas Wabkeu',
       items: [
-        { id: 'kasw-dashboard', label: '📈 Dashboard & Grafik', title: 'Dashboard Kas Wabkeu Polres Tabanan', crumb: 'Kas Wabkeu / Dashboard & Grafik' },
+        { id: 'kasw-dashboard', label: '📈 Dashboard & Daftar Transaksi', title: 'Dashboard Kas Wabkeu Polres Tabanan', crumb: 'Kas Wabkeu / Dashboard & Daftar Transaksi' },
         { id: 'kasw-input', label: '✍️ Input Transaksi & Buku Kas', title: 'Pencatatan Pemasukan & Pengeluaran Kas Wabkeu', crumb: 'Kas Wabkeu / Input Transaksi & Buku Kas' }
       ]
     },
@@ -5814,7 +5977,7 @@ const SUB_GROUPS = {
     {
       group: 'Monitoring Kas Sikeu',
       items: [
-        { id: 'kas-dashboard', label: '📈 Dashboard & Grafik', title: 'Dashboard Kas Sikeu Polres Tabanan', crumb: 'Monitoring Kas / Dashboard & Grafik' },
+        { id: 'kas-dashboard', label: '📈 Dashboard & Daftar Transaksi', title: 'Dashboard Kas Sikeu Polres Tabanan', crumb: 'Monitoring Kas / Dashboard & Daftar Transaksi' },
         { id: 'kas-input', label: '✍️ Input Transaksi & Buku Kas', title: 'Pencatatan Pemasukan & Pengeluaran Kas', crumb: 'Monitoring Kas / Input Transaksi & Buku Kas' }
       ]
     },
@@ -6231,6 +6394,13 @@ function submitLoginForm(e) {
         $('loginUsername').value = '';
         $('loginPassword').value = '';
         btn.textContent = 'Memuat data...';
+        // Password masih bawaan (= NRP/NIP): server belum mengizinkan akses data apa pun sebelum password diganti.
+        if (res.mustChangePassword) {
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke Sistem ARISTANA';
+          bukaGantiPasswordWajib(res, p);
+          return;
+        }
         // Aplikasi BARU ditampilkan setelah hak akses dari server diterima (tidak ada lagi tampilan "bocor").
         init(false, ok => {
           btn.disabled = false;
@@ -6278,6 +6448,8 @@ function setAdminUi(show) {
 function logoutSession(reason) {
   clearInterval(idleTimer);
   idleTimer = null;
+  // cabut token di server juga (salinan token yang tercuri tidak bisa dipakai lagi)
+  if (authToken) { try { runGasApi('logoutSesi', [authToken]).catch(() => {}); } catch (e) {} }
   authToken = '';
   try {
     sessionStorage.removeItem('aristana_token');
@@ -6316,6 +6488,23 @@ function setPengingatPassword(aktif) {
   if (bar) bar.style.display = aktif ? 'flex' : 'none';
   const warn = $('changePassWarn');
   if (warn) warn.classList.toggle('hidden', !aktif);
+}
+
+// Login pertama dengan password bawaan: modal ganti password tidak bisa ditutup; setelah berhasil, aplikasi dimuat.
+let gantiWajib = null;
+function bukaGantiPasswordWajib(res, pwLama) {
+  gantiWajib = { nama: res.nama, role: res.role };
+  currentUserInfo = { name: res.nama, username: res.username, role: res.role };
+  $('changePassMsg').classList.add('hidden');
+  $('oldPassInput').value = pwLama || '';
+  $('newPassInput').value = '';
+  $('confirmPassInput').value = '';
+  $('changePassUserLabel').innerHTML = `Akun: <strong>${esc(res.nama)}</strong> (${esc(res.username)})`;
+  setPengingatPassword(true);
+  document.querySelectorAll('#changePasswordModal [data-tutup-ganti]').forEach(b => b.classList.add('hidden'));
+  $('btnBatalGantiWajib').classList.remove('hidden');
+  $('changePasswordModal').classList.remove('hidden');
+  $('newPassInput').focus();
 }
 
 function openChangePassModal() {
@@ -6370,8 +6559,20 @@ function submitChangePasswordForm(e) {
       btn.disabled = false;
       btn.textContent = 'Simpan Password Baru';
       if (res && res.ok) {
+        if (res.token) {
+          authToken = res.token;
+          try { sessionStorage.setItem('aristana_token', authToken); } catch (e) {}
+        }
         closeChangePassModal();
         setPengingatPassword(false);
+        if (gantiWajib) {
+          const info = gantiWajib;
+          gantiWajib = null;
+          document.querySelectorAll('#changePasswordModal [data-tutup-ganti]').forEach(b => b.classList.remove('hidden'));
+          $('btnBatalGantiWajib').classList.add('hidden');
+          init(false, ok => { if (ok) msg('Password berhasil diganti. Selamat datang, ' + info.nama + ' (' + info.role + ')', 'success'); });
+          return;
+        }
         msg(res.message || 'Password berhasil diubah.', 'success');
       } else {
         errBox.textContent = (res && res.message) || 'Gagal mengubah password.';
@@ -9422,7 +9623,8 @@ function ppSemuaBaru(rows) {
   ppState.semua = (rows || []).map(p => ({
     nrp: String(p.nrp || ''), nama: String(p.nama || ''), pangkat: String(p.pangkat || ''), jabatan: String(p.jabatan || ''),
     gol: String(p.gol || ''), grade: String(p.grade == null ? '' : p.grade), jenis: String(p.jenis || '').toUpperCase(),
-    rekening: String(p.rekening || ''), rekeningBni: String(p.rekeningBni || p.rekening || ''), rekeningBri: String(p.rekeningBri || '')
+    rekening: String(p.rekening || ''), rekeningBni: String(p.rekeningBni || p.rekening || ''), rekeningBri: String(p.rekeningBri || ''),
+    urutAbsen: Number.isFinite(Number(p.urutAbsen)) ? Number(p.urutAbsen) : 999999
   }));
   ppState.termuat = true; ppState.kotor = false;
 }
@@ -9710,8 +9912,9 @@ const AB_SHEET = [
 const AB_TTD_BAWAAN = {
   abKop1: 'KEPALA KEPOLISIAN NEGARA REPUBLIK INDONESIA', abKop2: 'DAERAH BALI', abKop3: 'RESOR TABANAN',
   abKiri1: 'MENGETAHUI', abKiri2: 'a.n. KEPALA KEPOLISIAN RESOR TABANAN', abKiri3: 'KEPALA BAGIAN SUMBER DAYA MANUSIA',
-  abKiriNama: 'NI MADE LESTARI, S.H., M.H.', abKiriNrp: 'KOMISARIS POLISI NRP 74070659',
-  abKanan1: 'KEPALA SEKSI PROPAM', abKananNama: 'I NYOMAN MULIARTA, S.H.', abKananNrp: 'INSPEKTUR POLISI SATU NRP 71040'
+  // Nama & NRP pejabat sengaja TIDAK ditulis di kode (data pribadi). Diisi sekali oleh operator, tersimpan di perangkat.
+  abKiriNama: '', abKiriNrp: '',
+  abKanan1: 'KEPALA SEKSI PROPAM', abKananNama: '', abKananNrp: ''
 };
 const ab = { tab: 'POLRI', isian: {}, simpanT: null, tok: 0 };
 
@@ -9740,6 +9943,10 @@ function abKelompok() {
   const out = {};
   AB_SHEET.forEach(s => out[s.kode] = []);
   (ppState.semua || []).forEach(p => { const s = AB_SHEET.find(x => x.jenis === p.jenis); if (s) out[s.kode].push(p); });
+  // Urutan dari server: Polres → anak satker Polres lain → Polsek (sesuai KODE ANAK SATKER),
+  // di dalam tiap tempat tugas: pangkat tertinggi lalu NRP.
+  const ur = p => (p.urutAbsen == null ? 999999 : p.urutAbsen);
+  Object.keys(out).forEach(k => out[k].sort((a, b) => ur(a) - ur(b)));
   return out;
 }
 
@@ -9965,6 +10172,12 @@ async function abUnduh() {
   if (!ppState.termuat) return msg('Daftar personel belum dimuat. Klik "Muat Ulang Daftar Personel".', 'error');
   const bulan = $('abBulan').value;
   if (!/^\d{4}-\d{2}$/.test(bulan)) return msg('Isi Bulan Absen terlebih dahulu.', 'error');
+  const kosong = ['abKiriNama', 'abKiriNrp', 'abKananNama', 'abKananNrp'].filter(id => !($(id).value || '').trim());
+  if (kosong.length) {
+    if ($('abTtdCard')) $('abTtdCard').open = true;
+    $(kosong[0]).focus();
+    return msg('Lengkapi nama & pangkat/NRP penanda tangan di bagian "Kop & Penanda Tangan" terlebih dahulu (cukup sekali, tersimpan otomatis).', 'error');
+  }
   const btn = $('abUnduhBtn');
   btn.disabled = true; btn.textContent = 'Menyusun file…';
   try {
@@ -11315,7 +11528,7 @@ function spAutoTeks() {
 function spBuatPerson(p) {
   let jab = String(p.jabatan || '').toUpperCase().trim();
   if (jab && jab.indexOf('POLRES') < 0) jab += ' POLRES TABANAN';
-  return { nama: p.nama || '', pangkat: String(p.pangkat || '').toUpperCase(), nrp: p.nrp || '', jabatan: jab };
+  return { nama: p.nama || '', pangkat: String(p.pangkat || '').toUpperCase(), nrp: p.nrp || '', jabatan: jab, gol: String(p.gol || '') };
 }
 
 function spOpsiPerson(nrp) {
@@ -11431,7 +11644,7 @@ function spKumpulkanPayload() {
     untukIsi: $('spUntukIsi').value.trim(),
     dasar: $('spDasar').value,
     personel: spState.personel.filter(p => p && p.nama && p.nama.trim())
-      .map(p => ({ nama: p.nama, pangkat: p.pangkat || '', nrp: p.nrp || '', jabatan: p.jabatan || '' })),
+      .map(p => ({ nama: p.nama, pangkat: p.pangkat || '', nrp: p.nrp || '', jabatan: p.jabatan || '', gol: p.gol || '' })),
     kegiatan: $('spKegiatan').value.trim(),
     tempat: $('spTempat').value.trim(),
     tglMulai: $('spTglMulai').value,
@@ -12248,8 +12461,9 @@ function kasRenderDash() {
   kasLineChart($('kasChartB'), labels, saldoSeries, ins, outs, fullLabel);
   $('kasCompInSub').textContent = kasPeriodLabel() + ' · total ' + kasRp(c.inT);
   $('kasCompOutSub').textContent = kasPeriodLabel() + ' · total ' + kasRp(c.outT);
-  kasComp('PEMASUKAN', $('kasCompIn'), KAS_C_IN, c);
-  kasComp('PENGELUARAN', $('kasCompOut'), KAS_C_OUT, c);
+  kasComp('PEMASUKAN', $('kasCompIn'), KAS_C_IN, c, 'kas');
+  kasComp('PENGELUARAN', $('kasCompOut'), KAS_C_OUT, c, 'kas');
+  kasDfDashboard('kas', c);
 }
 
 function kasScale(min, max, ticks) {
@@ -12289,8 +12503,9 @@ function kasBarChart(el, labels, a, b, fullLabel) {
   for (let i = 0; i < n; i++) {
     const cx = M.l + (i + 0.5) * gw;
     s += bar(cx - bw - 1, a[i], KAS_C_IN) + bar(cx + 1, b[i], KAS_C_OUT);
-    const tip = `<b>${esc(fullLabel(i))}</b><br>Pemasukan: ${kasRp(a[i])}<br>Pengeluaran: ${kasRp(b[i])}<br>Selisih: ${kasRp(a[i] - b[i])}`;
-    s += `<rect class="kas-hit" x="${(M.l + i * gw).toFixed(1)}" y="${M.t}" width="${gw.toFixed(1)}" height="${ph}" data-tip="${esc(tip)}"/>`;
+    const ada = a[i] || b[i];
+    const tip = `<b>${esc(fullLabel(i))}</b><br>Pemasukan: ${kasRp(a[i])}<br>Pengeluaran: ${kasRp(b[i])}<br>Selisih: ${kasRp(a[i] - b[i])}${ada ? '<br><i>Klik untuk melihat transaksinya</i>' : ''}`;
+    s += `<rect class="kas-hit${ada ? ' klik' : ''}" x="${(M.l + i * gw).toFixed(1)}" y="${M.t}" width="${gw.toFixed(1)}" height="${ph}" data-idx="${i}" data-tip="${esc(tip)}"/>`;
   }
   el.innerHTML = `<svg class="kas-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik batang pemasukan dan pengeluaran">${s}</svg>`;
 }
@@ -12313,7 +12528,7 @@ function kasLineChart(el, labels, vals, ins, outs, fullLabel) {
   el.innerHTML = `<svg class="kas-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik garis tren saldo kas">${s}</svg>`;
 }
 
-function kasComp(tipe, el, color, c) {
+function kasComp(tipe, el, color, c, pre) {
   const map = {};
   c.list.forEach(it => { if (it.tipe === tipe) map[it.jenis] = (map[it.jenis] || 0) + it.nominal; });
   const arr = Object.keys(map).map(k => ({ j: k, v: map[k] })).sort((p, q) => q.v - p.v);
@@ -12321,7 +12536,8 @@ function kasComp(tipe, el, color, c) {
   if (!total) { el.innerHTML = '<div class="kas-empty">Belum ada data pada periode ini.</div>'; return; }
   el.innerHTML = arr.map(r => {
     const pct = r.v / total * 100;
-    return `<div class="kas-comp-row" data-tip="${esc('<b>' + r.j + '</b><br>' + kasRp(r.v) + '<br>' + pct.toFixed(1).replace('.', ',') + '% dari total')}">
+    const klik = pre ? ` data-jenis="${esc(r.j)}" onclick="kasDfJenis('${pre}', this.dataset.jenis, '${tipe}')" style="cursor:pointer;"` : '';
+    return `<div class="kas-comp-row"${klik} data-tip="${esc('<b>' + esc(r.j) + '</b><br>' + kasRp(r.v) + '<br>' + pct.toFixed(1).replace('.', ',') + '% dari total' + (pre ? '<br><i>Klik untuk melihat transaksinya</i>' : ''))}">
       <span>${esc(r.j)}</span>
       <div class="kas-comp-bar"><span style="width:${pct.toFixed(1)}%;background:${color};"></span></div>
       <span class="kas-comp-val">${kasRp(r.v)} · ${pct.toFixed(1).replace('.', ',')}%</span></div>`;
@@ -12347,6 +12563,273 @@ function kasBindTips() {
   root.addEventListener('mousemove', show);
   root.addEventListener('click', show);
   root.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+}
+
+/* ---------- DAFTAR TRANSAKSI LANGSUNG DI DASHBOARD (Kas Sikeu & Kas Wabkeu) ----------
+   Cari & saring transaksi tanpa pindah menu: ketik → hasil langsung tampil.
+   Klik batang grafik / baris komposisi → daftar tersaring ke hari/bulan/jenis itu. */
+const KAS_DF = {
+  kas: { st: () => kasState, f: () => kasF, calc: () => kasCalc(), label: () => kasPeriodLabel(), el: 'kasDaftar', chart: 'kasChartA', input: 'kas-input',
+         edit: id => kasEdit(id), del: id => kasDelete(id), baru: () => { kasResetForm(); $('kasNominal').focus(); }, q: null },
+  kw:  { st: () => kwState, f: () => kwF, calc: () => kwCalc(), label: () => kwPeriodLabel(), el: 'kwDaftar', chart: 'kwChartA', input: 'kasw-input',
+         edit: id => kwEdit(id), del: id => kwDelete(id), baru: () => { kwResetForm(); $('kwNominal').focus(); }, q: null }
+};
+const KAS_DF_LANGKAH = 25;
+
+function kasDfQ(pre) {
+  const d = KAS_DF[pre];
+  if (!d.q) d.q = { cari: '', tipe: '', jenis: '', urut: 'baru', semua: false, tgl: '', batas: KAS_DF_LANGKAH };
+  return d.q;
+}
+function kasDfTgl(iso, panjang) {
+  const p = String(iso || '').split('-').map(Number);
+  if (p.length < 3) return esc(iso);
+  return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('id-ID', panjang
+    ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
+    : { day: '2-digit', month: 'short', year: 'numeric' });
+}
+// tandai kata yang dicari (aman: teks di-escape per potongan)
+function kasDfMark(teks, kata) {
+  const s = String(teks == null ? '' : teks);
+  if (!kata) return esc(s);
+  const low = s.toLowerCase();
+  let out = '', i = 0, j;
+  while ((j = low.indexOf(kata, i)) >= 0) { out += esc(s.slice(i, j)) + '<mark>' + esc(s.slice(j, j + kata.length)) + '</mark>'; i = j + kata.length; }
+  return out + esc(s.slice(i));
+}
+function kasDfCocok(r, kata, kataDig) {
+  const hay = [r.uraian, r.jenis, r.noBukti, r.keterangan, r.tanggal, r.tanggal.split('-').reverse().join('/'), /[a-z]/.test(kata) ? kasDfTgl(r.tanggal, true) : ''].join(' ').toLowerCase();
+  if (hay.indexOf(kata) >= 0) return true;
+  return kataDig.length >= 3 && /^[\d.,\s]+$/.test(kata) && String(Math.round(r.nominal)).indexOf(kataDig) >= 0;
+}
+// seluruh transaksi (lintas periode) dengan saldo berjalan
+function kasDfSemua(st) {
+  let s = st.saldoAwal;
+  return st.items.slice().sort(kasCmp).map(it => { s += kasSigned(it); return Object.assign({}, it, { saldo: s }); });
+}
+
+function kasDfShell(pre) {
+  const el = $(KAS_DF[pre].el);
+  if (!el || el.dataset.siap) return el;
+  el.dataset.siap = '1';
+  el.innerHTML = `
+    <div class="card-head">
+      <div>
+        <h3>📒 Daftar Transaksi</h3>
+        <div class="muted" data-df="sub">—</div>
+      </div>
+      <div class="actions" style="margin-bottom:0;">
+        <button type="button" class="primary" onclick="kasDfBaru('${pre}')">＋ Catat Transaksi</button>
+      </div>
+    </div>
+    <div class="kas-df-tools">
+      <label class="kas-df-cari"><span aria-hidden="true">🔍</span>
+        <input type="search" data-df="cari" placeholder="Cari uraian, jenis, no. bukti, tanggal atau nominal…" autocomplete="off" oninput="kasDfSet('${pre}', 'cari', this.value)">
+      </label>
+      <div class="kas-df-seg" data-df="tipe" role="group" aria-label="Tipe transaksi">
+        <button type="button" data-v="" onclick="kasDfSet('${pre}', 'tipe', '')">Semua</button>
+        <button type="button" data-v="PEMASUKAN" onclick="kasDfSet('${pre}', 'tipe', 'PEMASUKAN')">Masuk</button>
+        <button type="button" data-v="PENGELUARAN" onclick="kasDfSet('${pre}', 'tipe', 'PENGELUARAN')">Keluar</button>
+      </div>
+      <select data-df="jenis" aria-label="Saring jenis" onchange="kasDfSet('${pre}', 'jenis', this.value)"></select>
+      <select data-df="urut" aria-label="Urutkan" onchange="kasDfSet('${pre}', 'urut', this.value)">
+        <option value="baru">Terbaru dulu</option>
+        <option value="lama">Terlama dulu</option>
+        <option value="besar">Nominal terbesar</option>
+      </select>
+      <label class="kas-df-cek" title="Cari di seluruh periode, bukan hanya periode terpilih">
+        <input type="checkbox" data-df="semua" onchange="kasDfSet('${pre}', 'semua', this.checked)"> Semua periode
+      </label>
+    </div>
+    <div class="kas-df-aktif" data-df="aktif"></div>
+    <div class="kas-df-stat" data-df="stat"></div>
+    <div class="kas-df-list" data-df="list"></div>
+    <div class="kas-df-more" data-df="more"></div>`;
+  return el;
+}
+
+function kasDfSet(pre, k, v) {
+  const q = kasDfQ(pre);
+  q[k] = v;
+  q.batas = KAS_DF_LANGKAH;
+  kasDfIsi(pre);
+}
+function kasDfReset(pre) {
+  const q = kasDfQ(pre);
+  Object.assign(q, { cari: '', tipe: '', jenis: '', tgl: '', semua: false, batas: KAS_DF_LANGKAH });
+  kasDfIsi(pre);
+}
+function kasDfLagi(pre) { kasDfQ(pre).batas += KAS_DF_LANGKAH * 2; kasDfIsi(pre); }
+function kasDfGulir(pre) { const el = $(KAS_DF[pre].el); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function kasDfJenis(pre, jenis, tipe) {
+  const q = kasDfQ(pre);
+  Object.assign(q, { jenis: jenis, tipe: tipe || '', tgl: '', batas: KAS_DF_LANGKAH });
+  kasDfIsi(pre); kasDfGulir(pre);
+}
+function kasDfTanggal(pre, i) {
+  const f = KAS_DF[pre].f(), q = kasDfQ(pre);
+  q.tgl = f.bulan ? f.tahun + '-' + f.bulan + '-' + kasPad(i + 1) : f.tahun + '-' + kasPad(i + 1);
+  q.semua = false; q.batas = KAS_DF_LANGKAH;
+  kasDfIsi(pre); kasDfGulir(pre);
+}
+function kasDfToggle(btn) {
+  const row = btn.closest('.kas-df-row');
+  const buka = !row.classList.contains('buka');
+  row.classList.toggle('buka', buka);
+  btn.setAttribute('aria-expanded', String(buka));
+}
+function kasDfUbah(pre, id) {
+  const d = KAS_DF[pre];
+  showSubSection(d.input);
+  d.edit(id);
+}
+function kasDfBaru(pre) {
+  const d = KAS_DF[pre];
+  showSubSection(d.input);
+  d.baru();
+}
+
+// perbandingan dengan periode sebelumnya (bulan lalu / tahun lalu)
+function kasDfDelta(pre) {
+  const d = KAS_DF[pre], f = d.f(), st = d.st();
+  let pref, nama;
+  if (f.bulan) {
+    let y = Number(f.tahun), m = Number(f.bulan) - 1;
+    if (m < 1) { m = 12; y--; }
+    pref = y + '-' + kasPad(m); nama = KAS_BULAN[m - 1].slice(0, 3) + ' ' + y;
+  } else { pref = String(Number(f.tahun) - 1); nama = 'tahun ' + pref; }
+  let pin = 0, pout = 0, ada = false;
+  st.items.forEach(it => { if (it.tanggal.indexOf(pref) === 0) { ada = true; if (it.tipe === 'PEMASUKAN') pin += it.nominal; else pout += it.nominal; } });
+  const c = d.calc();
+  const tulis = (id, kini, dulu) => {
+    const el = $(id); if (!el) return;
+    if (!ada || !dulu) { el.textContent = ada ? 'Tidak ada pembanding di ' + nama : 'Belum ada data ' + nama; el.className = 'kas-kpi-d'; el.title = ''; return; }
+    const pct = Math.round((kini - dulu) / dulu * 100);
+    el.textContent = (pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : '= ') + Math.abs(pct) + '% vs ' + nama;
+    el.title = nama + ': ' + kasRp(dulu);
+    el.className = 'kas-kpi-d ' + (pct > 0 ? 'naik' : pct < 0 ? 'turun' : '');
+  };
+  tulis(pre + 'KpiInD', c.inT, pin);
+  tulis(pre + 'KpiOutD', c.outT, pout);
+}
+
+function kasDfDashboard(pre) {
+  kasDfDelta(pre);
+  const chart = $(KAS_DF[pre].chart);
+  if (chart && !chart.dataset.klik) {
+    chart.dataset.klik = '1';
+    chart.addEventListener('click', e => {
+      const r = e.target.closest ? e.target.closest('.kas-hit.klik') : null;
+      if (r) kasDfTanggal(pre, Number(r.dataset.idx));
+    });
+  }
+  kasDfIsi(pre);
+}
+
+function kasDfIsi(pre) {
+  const d = KAS_DF[pre], el = kasDfShell(pre);
+  if (!el) return;
+  const q = kasDfQ(pre), st = d.st(), f = d.f();
+  const ambil = k => el.querySelector('[data-df="' + k + '"]');
+
+  // tanggal dari grafik tidak berlaku lagi bila periode diganti
+  const prefPeriode = f.tahun + (f.bulan ? '-' + f.bulan : '');
+  if (q.tgl && !q.semua && q.tgl.indexOf(prefPeriode) !== 0 && prefPeriode.indexOf(q.tgl) !== 0) q.tgl = '';
+
+  // sinkronkan kontrol
+  const cari = ambil('cari');
+  if (document.activeElement !== cari) cari.value = q.cari;
+  ambil('tipe').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === q.tipe));
+  const names = new Set();
+  st.jenis.forEach(j => names.add(j.jenis));
+  st.items.forEach(i => names.add(i.jenis));
+  if (q.jenis && !names.has(q.jenis)) q.jenis = '';
+  ambil('jenis').innerHTML = '<option value="">Semua jenis</option>' + Array.from(names).sort().map(j => `<option value="${esc(j)}">${esc(j)}</option>`).join('');
+  ambil('jenis').value = q.jenis;
+  ambil('urut').value = q.urut;
+  ambil('semua').checked = q.semua;
+
+  const sumber = q.semua ? kasDfSemua(st) : d.calc().list;
+  const kata = q.cari.trim().toLowerCase(), kataDig = kata.replace(/\D/g, '');
+  const rows = sumber.filter(r =>
+    (!q.tipe || r.tipe === q.tipe) && (!q.jenis || r.jenis === q.jenis) &&
+    (!q.tgl || r.tanggal.indexOf(q.tgl) === 0) && (!kata || kasDfCocok(r, kata, kataDig)));
+  if (q.urut === 'besar') rows.sort((a, b) => b.nominal - a.nominal);
+  else if (q.urut === 'baru') rows.reverse();
+
+  // keterangan periode & filter aktif
+  ambil('sub').textContent = (q.semua ? 'Semua periode' : 'Periode ' + d.label()) + ' · ' + rows.length + ' dari ' + sumber.length + ' transaksi';
+  const chip = (t, fn) => `<span class="kas-df-chip">${t}<button type="button" aria-label="Hapus filter" onclick="${fn}">×</button></span>`;
+  const chips = [];
+  if (q.tgl) chips.push(chip('Tanggal: ' + esc(q.tgl.length === 10 ? kasDfTgl(q.tgl, true) : KAS_BULAN[Number(q.tgl.slice(5, 7)) - 1] + ' ' + q.tgl.slice(0, 4)), `kasDfSet('${pre}', 'tgl', '')`));
+  if (q.jenis) chips.push(chip('Jenis: ' + esc(q.jenis), `kasDfSet('${pre}', 'jenis', '')`));
+  if (q.tipe) chips.push(chip(q.tipe === 'PEMASUKAN' ? 'Hanya pemasukan' : 'Hanya pengeluaran', `kasDfSet('${pre}', 'tipe', '')`));
+  if (kata) chips.push(chip('Kata: “' + esc(q.cari.trim()) + '”', `kasDfSet('${pre}', 'cari', '')`));
+  ambil('aktif').innerHTML = chips.length ? chips.join('') + `<button type="button" class="kas-df-reset" onclick="kasDfReset('${pre}')">Hapus semua filter</button>` : '';
+
+  // ringkasan hasil
+  let tin = 0, tout = 0, terbesar = null;
+  rows.forEach(r => {
+    if (r.tipe === 'PEMASUKAN') tin += r.nominal; else tout += r.nominal;
+    if (r.tipe === 'PENGELUARAN' && (!terbesar || r.nominal > terbesar.nominal)) terbesar = r;
+  });
+  const nKeluar = rows.filter(r => r.tipe === 'PENGELUARAN').length;
+  ambil('stat').innerHTML = rows.length ? `
+    <div><span>Transaksi</span><b>${rows.length.toLocaleString('id-ID')}</b></div>
+    <div class="in"><span>Masuk</span><b>${kasRp(tin)}</b></div>
+    <div class="out"><span>Keluar</span><b>${kasRp(tout)}</b></div>
+    <div><span>Selisih</span><b class="${tin - tout < 0 ? 'neg' : ''}">${kasRp(tin - tout)}</b></div>
+    <div><span>Rata-rata keluar</span><b>${nKeluar ? kasRp(tout / nKeluar) : '—'}</b></div>
+    <div class="lebar"><span>Pengeluaran terbesar</span><b title="${terbesar ? esc(terbesar.uraian) : ''}">${terbesar ? kasRp(terbesar.nominal) + ' · ' + esc(terbesar.uraian) : '—'}</b></div>` : '';
+
+  // daftar (dikelompokkan per tanggal seperti mutasi rekening)
+  if (!rows.length) {
+    ambil('list').innerHTML = `<div class="kas-empty">${sumber.length ? 'Tidak ada transaksi yang cocok dengan pencarian / filter ini.' : 'Belum ada transaksi pada periode ini.'}</div>`;
+    ambil('more').innerHTML = '';
+    return;
+  }
+  const tampil = rows.slice(0, q.batas);
+  const baris = r => {
+    const masuk = r.tipe === 'PEMASUKAN';
+    return `<div class="kas-df-row ${masuk ? 'in' : 'out'}" data-id="${esc(r.id)}">
+      <button type="button" class="kas-df-head" aria-expanded="false" onclick="kasDfToggle(this)">
+        <span class="kas-df-ico" aria-hidden="true">${masuk ? '↓' : '↑'}</span>
+        <span class="kas-df-main">
+          <b>${kasDfMark(r.uraian, kata)}</b>
+          <small>${q.urut === 'besar' ? esc(kasDfTgl(r.tanggal)) + ' · ' : ''}${kasDfMark(r.jenis, kata)}${r.noBukti ? ' · No. ' + kasDfMark(r.noBukti, kata) : ''}</small>
+        </span>
+        <span class="kas-df-amt"><b>${masuk ? '+' : '−'}${kasRp(r.nominal)}</b><small>Saldo ${kasRp(r.saldo)}</small></span>
+      </button>
+      <div class="kas-df-det">
+        <div><span>Tanggal</span>${esc(kasDfTgl(r.tanggal, true))}</div>
+        <div><span>Tipe / Jenis</span>${masuk ? 'Pemasukan' : 'Pengeluaran'} · ${esc(r.jenis)}</div>
+        <div><span>No. Bukti</span>${r.noBukti ? esc(r.noBukti) : '—'}</div>
+        <div><span>Keterangan</span>${r.keterangan ? esc(r.keterangan) : '—'}</div>
+        <div class="kas-df-aksi">
+          <button type="button" class="secondary" onclick="kasDfUbah('${pre}', this.closest('.kas-df-row').dataset.id)">✏️ Ubah</button>
+          <button type="button" class="danger-btn" onclick="KAS_DF['${pre}'].del(this.closest('.kas-df-row').dataset.id)">🗑️ Hapus</button>
+        </div>
+      </div>
+    </div>`;
+  };
+  let html = '';
+  if (q.urut === 'besar') html = tampil.map(baris).join('');
+  else {
+    let i = 0;
+    while (i < tampil.length) {
+      const tgl = tampil[i].tanggal;
+      let j = i, net = 0;
+      while (j < tampil.length && tampil[j].tanggal === tgl) { net += kasSigned(tampil[j]); j++; }
+      html += `<div class="kas-df-tgl"><span>${esc(kasDfTgl(tgl, true))}</span><b class="${net < 0 ? 'neg' : 'pos'}">${net < 0 ? '−' : '+'}${kasRp(Math.abs(net))}</b></div>`;
+      html += tampil.slice(i, j).map(baris).join('');
+      i = j;
+    }
+  }
+  ambil('list').innerHTML = html;
+  const sisa = rows.length - tampil.length;
+  ambil('more').innerHTML = sisa > 0
+    ? `<button type="button" class="secondary" onclick="kasDfLagi('${pre}')">Tampilkan lebih banyak (${sisa.toLocaleString('id-ID')} lagi)</button>`
+    : (rows.length > KAS_DF_LANGKAH ? '<span class="muted">Semua transaksi sudah ditampilkan.</span>' : '');
 }
 
 /* ---------- FORM INPUT ---------- */
@@ -12734,8 +13217,9 @@ function kwRenderDash() {
   kasLineChart($('kwChartB'), labels, saldoSeries, ins, outs, fullLabel);
   $('kwCompInSub').textContent = kwPeriodLabel() + ' · total ' + kasRp(c.inT);
   $('kwCompOutSub').textContent = kwPeriodLabel() + ' · total ' + kasRp(c.outT);
-  kasComp('PEMASUKAN', $('kwCompIn'), KAS_C_IN, c);
-  kasComp('PENGELUARAN', $('kwCompOut'), KAS_C_OUT, c);
+  kasComp('PEMASUKAN', $('kwCompIn'), KAS_C_IN, c, 'kw');
+  kasComp('PENGELUARAN', $('kwCompOut'), KAS_C_OUT, c, 'kw');
+  kasDfDashboard('kw', c);
 }
 
 function kwBindTips() {
