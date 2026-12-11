@@ -460,6 +460,10 @@
 
     /* MAIN AREA */
     .sakti-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    /* Personil / Kasatker: tanpa sidebar sub menu, langsung Monitoring Gaji selebar layar */
+    #appMainShell.mode-personel .sakti-sidebar,
+    #appMainShell.mode-personel .btn-mobile-drawer,
+    #appMainShell.mode-personel .drawer-backdrop { display: none !important; }
 
     .sakti-breadcrumb {
       background: #ffffff;
@@ -1575,6 +1579,36 @@
     #pdf .pdf-pesan { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: var(--sakti-red-bg); color: var(--sakti-red); }
     #pdf .pdf-ok { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--sakti-green-bg); color: var(--sakti-green); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     @media (max-width: 700px) { #pdf .pdf-row { grid-template-columns: 24px 22px minmax(0, 1fr); } #pdf .pdf-range, #pdf .pdf-aksi { grid-column: 1 / -1; } }
+    /* Gabung PDF: kartu bergambar yang bisa ditarik */
+    #pdf .pdf-petunjuk { margin-top: 8px; font-size: 12.5px; padding: 8px 12px; border-radius: 10px; background: var(--sakti-bg); border: 1px dashed var(--sakti-border); }
+    #pdf .pdf-grid { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+    .pdf-card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--sakti-border); border-radius: 14px; background: var(--sakti-surface); overflow: hidden; cursor: grab; user-select: none; transition: box-shadow .15s, border-color .15s; outline: none; }
+    .pdf-card:hover, .pdf-card:focus-visible { border-color: var(--sakti-blue-mid); box-shadow: 0 6px 18px rgba(7, 26, 46, .12); }
+    .pdf-card:focus-visible { box-shadow: 0 0 0 3px rgba(37, 99, 235, .35); }
+    .pdf-card.pdf-depan { border-color: #d4a017; box-shadow: 0 0 0 2px rgba(212, 160, 23, .35); }
+    .pdf-card.pdf-err { border-color: var(--sakti-red); background: var(--sakti-red-bg); }
+    .pdf-card.pdf-ph { opacity: .35; border-style: dashed; }
+    .pdf-card.pdf-baru { animation: pdfKedip .6s ease; }
+    @keyframes pdfKedip { 0% { box-shadow: 0 0 0 0 rgba(212, 160, 23, .7); } 100% { box-shadow: 0 0 0 10px rgba(212, 160, 23, 0); } }
+    .pdf-card .pdf-thumb { position: relative; height: 170px; background: repeating-conic-gradient(var(--sakti-bg) 0 25%, transparent 0 50%) 0 0 / 14px 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 1px solid var(--sakti-border); }
+    .pdf-card .pdf-thumb img { max-width: 86%; max-height: 150px; box-shadow: 0 2px 8px rgba(0, 0, 0, .22); background: #fff; transition: transform .2s; pointer-events: none; }
+    .pdf-card .pdf-thumb-ikon { font-size: 44px; opacity: .7; }
+    .pdf-card .pdf-urut { position: absolute; left: 8px; top: 8px; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; background: #0c2b4b; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+    .pdf-card.pdf-depan .pdf-urut { background: linear-gradient(135deg, #d4a017, #b8860b); }
+    .pdf-card .pdf-label-depan { position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 10px; background: #d4a017; color: #1b1300; font-size: 10.5px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; }
+    .pdf-card .pdf-pegang { position: absolute; right: 8px; bottom: 8px; width: 32px; height: 32px; border-radius: 10px; background: rgba(12, 43, 75, .85); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: grab; touch-action: none; }
+    .pdf-card .pdf-aksi { position: absolute; right: 6px; top: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+    .pdf-card:hover .pdf-aksi, .pdf-card:focus-within .pdf-aksi { opacity: 1; }
+    .pdf-card .pdf-aksi button { width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 8px; background: rgba(255, 255, 255, .95); color: #0c2b4b; border: 1px solid var(--sakti-border); font-size: 14px; line-height: 1; cursor: pointer; }
+    .pdf-card .pdf-aksi button:hover { background: #0c2b4b; color: #fff; }
+    .pdf-card .pdf-info { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .pdf-card .pdf-nama { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+    .pdf-card .pdf-posisi { font-weight: 700; color: var(--sakti-blue-mid, #1d4ed8); font-size: 11.5px; }
+    .pdf-card .pdf-range { margin-top: 3px; height: 30px; min-height: 0; font-size: 12px; padding: 4px 8px; cursor: text; user-select: text; }
+    .pdf-ghost { position: fixed; z-index: 9999; pointer-events: none; transform: rotate(2.5deg) scale(1.04); box-shadow: 0 18px 40px rgba(7, 26, 46, .35); opacity: .95; cursor: grabbing; }
+    body.pdf-menarik, body.pdf-menarik * { cursor: grabbing !important; user-select: none !important; }
+    @media (hover: none) { .pdf-card .pdf-aksi { opacity: 1; } }
+    @media (max-width: 520px) { #pdf .pdf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .pdf-card .pdf-thumb { height: 140px; } .pdf-card .pdf-thumb img { max-height: 122px; } }
     /* ===== Alat PDF lanjutan ===== */
     #pdf .pdf-bar button.px-on, #pdfx-main .pdf-bar button.px-on { background: var(--sakti-blue); color: #fff; border-color: var(--sakti-blue); }
     #pdfx-main .pdf-bar button:disabled { opacity: .5; cursor: not-allowed; }
@@ -2171,6 +2205,22 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
     ::-webkit-scrollbar { width: 10px; height: 10px; }
     ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); background-clip: padding-box; border: 2px solid transparent; }
+    /* ===== Form login gaya SAKTI: langsung kotak isian berikon, tanpa judul di atas kolom ===== */
+    .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .login-form { display: flex; flex-direction: column; gap: 14px; }
+    .login-input { position: relative; }
+    .login-input .login-ikon { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: #94a3b8; pointer-events: none; transition: fill .15s; }
+    .login-input input { width: 100%; height: 46px; min-height: 46px; padding: 0 44px 0 44px; font-size: 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; box-sizing: border-box; transition: border-color .15s, box-shadow .15s, background .15s; }
+    .login-input input::placeholder { color: #94a3b8; }
+    .login-input input:focus { outline: none; background: #fff; border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29, 78, 216, .15); }
+    .login-input:focus-within .login-ikon { fill: #1d4ed8; }
+    .login-lihat { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: transparent !important; box-shadow: none !important; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .login-lihat svg { width: 18px; height: 18px; fill: #94a3b8; }
+    .login-lihat:hover svg, .login-lihat.aktif svg { fill: #1d4ed8; }
+    .login-masuk { width: 100%; height: 46px; min-height: 46px; margin-top: 4px; font-size: 14.5px; font-weight: 700; letter-spacing: .4px; border-radius: 10px; }
+    [data-theme="dark"] .login-input input { background: #0f1d2e; border-color: #2a3d55; color: #e2e8f0; }
+    [data-theme="dark"] .login-input input:focus { background: #13243a; border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .2); }
+    [data-theme="dark"] .login-input:focus-within .login-ikon, [data-theme="dark"] .login-lihat:hover svg, [data-theme="dark"] .login-lihat.aktif svg { fill: #60a5fa; }
   </style>
 
 </head>
@@ -2195,20 +2245,21 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
         <div class="login-card-body">
           <div id="loginMsg" class="notice error hidden"></div>
 
-          <form onsubmit="submitLoginForm(event)">
-            <div class="field">
-              <label for="loginUsername">Username (NRP / NIP atau Username Petugas)</label>
-              <input id="loginUsername" type="text" placeholder="Masukkan NRP / NIP atau username..." autocomplete="username" required>
+          <form class="login-form" onsubmit="submitLoginForm(event)" autocomplete="on">
+            <div class="login-input">
+              <label for="loginUsername" class="sr-only">Nama Pengguna</label>
+              <svg class="login-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.2-8-5.2Z"/></svg>
+              <input id="loginUsername" type="text" placeholder="Nama Pengguna" title="NRP / NIP atau username petugas" autocomplete="username" autocapitalize="off" spellcheck="false" required>
             </div>
-            <div class="field">
-              <label for="loginPassword">Password</label>
-              <input id="loginPassword" type="password" placeholder="Masukkan password..." autocomplete="current-password" required>
-            </div>
-            <div style="margin-top:16px;">
-              <button type="submit" class="primary" id="btnLoginSubmit" style="width:100%;padding:10px 14px;font-size:13.5px;">
-                Masuk ke Sistem ARISTANA
+            <div class="login-input">
+              <label for="loginPassword" class="sr-only">Kata Sandi</label>
+              <svg class="login-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 1 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-2a2 2 0 1 1 4 0v2h-4V7Zm2 10a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2Z"/></svg>
+              <input id="loginPassword" type="password" placeholder="Kata Sandi" autocomplete="current-password" required>
+              <button type="button" class="login-lihat" onclick="loginLihatSandi(this)" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2.2a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z"/></svg>
               </button>
             </div>
+            <button type="submit" class="primary login-masuk" id="btnLoginSubmit">Masuk</button>
           </form>
         </div>
       </div>
@@ -3539,9 +3590,6 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
                   <h3>📈 Dashboard Kas Sikeu Polres Tabanan</h3>
                   <div class="muted" id="kasDashSub">Ringkasan pemasukan, pengeluaran &amp; saldo kas.</div>
                 </div>
-                <div class="actions" style="margin-bottom:0;">
-                  <button type="button" class="secondary" onclick="showSubSection('kas-input')">✍️ Input Transaksi</button>
-                </div>
               </div>
               <div class="kas-filterbar" id="kasFilterBar1"></div>
               <div class="kas-kpi-grid">
@@ -3796,9 +3844,6 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
                 <div>
                   <h3>📈 Dashboard Kas Wabkeu Polres Tabanan</h3>
                   <div class="muted" id="kwDashSub">Ringkasan pemasukan, pengeluaran &amp; saldo kas.</div>
-                </div>
-                <div class="actions" style="margin-bottom:0;">
-                  <button type="button" class="secondary" onclick="showSubSection('kasw-input')">✍️ Input Transaksi</button>
                 </div>
               </div>
               <div class="kas-filterbar" id="kwFilterBar1"></div>
@@ -4723,6 +4768,15 @@ function terapkanTema(nama) {
   if (meta) meta.setAttribute('content', gelap ? '#061829' : '#0a2540');
 }
 
+function loginLihatSandi(btn) {
+  const inp = document.getElementById('loginPassword'); if (!inp) return;
+  const lihat = inp.type === 'password';
+  inp.type = lihat ? 'text' : 'password';
+  btn.classList.toggle('aktif', lihat);
+  btn.setAttribute('aria-label', lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+  btn.title = btn.getAttribute('aria-label');
+  inp.focus();
+}
 function toggleTema() {
   const baru = temaSaatIni() === 'gelap' ? 'terang' : 'gelap';
   try { localStorage.setItem('aristana_tema', baru); } catch (e) {}
@@ -4823,7 +4877,7 @@ const NB_TEMPLATES = {
 
 /* ---------- ALAT PDF ---------- */
 // Gabung PDF (+ gambar JPG/PNG) langsung di browser memakai pdf-lib. File TIDAK diunggah ke server mana pun.
-const PDFT = { items: [], seq: 0, url: null, dragIdx: -1, sibuk: false, pesan: '', hasil: null };
+const PDFT = { items: [], seq: 0, url: null, drag: null, sibuk: false, pesan: '', hasil: null, thumb: {}, thumbKunci: {}, thumbJalan: false };
 const PDF_MAKS_TOTAL_MB = 150;
 
 // "1-3,5,8-10" -> [0,1,2,4,7,8,9]; kosong = semua halaman.
@@ -4927,7 +4981,8 @@ async function pdfTambahFile(daftar) {
 function pdfReset() {
   if (typeof pxReset === 'function') pxReset();
   if (PDFT.url) { try { URL.revokeObjectURL(PDFT.url); } catch (e) {} }
-  PDFT.items = []; PDFT.url = null; PDFT.hasil = null; PDFT.pesan = ''; PDFT.sibuk = false;
+  Object.keys(PDFT.thumb).forEach(function (k) { const u = PDFT.thumb[k]; if (u && u.indexOf('blob:') === 0) { try { URL.revokeObjectURL(u); } catch (e) {} } });
+  PDFT.items = []; PDFT.url = null; PDFT.hasil = null; PDFT.pesan = ''; PDFT.sibuk = false; PDFT.thumb = {}; PDFT.thumbKunci = {}; PDFT.drag = null;
   if ($('pdf-main')) $('pdf-main').innerHTML = '';
 }
 
@@ -4942,20 +4997,33 @@ function pdfRender() {
     + '<div class="muted" style="font-size:12px">PDF, JPG, PNG · banyak file sekaligus</div></div>';
   if (PDFT.pesan) h += '<div class="pdf-pesan">' + esc(PDFT.pesan) + '</div>';
   if (items.length) {
-    h += '<div class="pdf-bar"><b>' + items.length + ' file</b> · ' + pdfUkuran(total) + ' · <span class="muted">urutan di bawah = urutan di PDF hasil (tarik baris atau gunakan ▲▼)</span>'
-      + '<span style="flex:1"></span><button type="button" data-pdf="az">Urutkan A–Z</button><button type="button" data-pdf="clear">Hapus Semua</button></div>';
+    const hal = pdfHalamanHasil(items);
+    h += '<div class="pdf-bar"><b>' + items.length + ' file</b> · ' + pdfUkuran(total) + (hal.total ? ' · <b>' + hal.total + ' halaman</b> di hasil' : '')
+      + '<span style="flex:1"></span><button type="button" data-pdf="az">Urutkan A–Z</button><button type="button" data-pdf="balik" title="Balik urutan (yang terakhir jadi pertama)">⇅ Balik</button><button type="button" data-pdf="clear">Hapus Semua</button></div>';
+    h += '<div class="pdf-petunjuk">👆 <b>Tarik kartu</b> untuk mengatur urutan. Kartu paling kiri-atas = <b>halaman depan</b> PDF hasil. '
+      + '<span class="muted">Di HP tarik lewat pegangan ⠿ · keyboard: pilih kartu lalu ← → (Home = jadikan pertama).</span></div>';
     if (total > PDF_MAKS_TOTAL_MB * 1048576) h += '<div class="pdf-pesan">Total ukuran melebihi ' + PDF_MAKS_TOTAL_MB + ' MB; browser bisa kehabisan memori. Bagi menjadi beberapa gabungan.</div>';
-    h += '<div class="pdf-list">';
+    h += '<div class="pdf-grid" id="pdf-grid">';
     items.forEach(function (it, i) {
-      h += '<div class="pdf-row' + (it.error ? ' pdf-err' : '') + '" draggable="true" data-i="' + i + '">'
-        + '<span class="pdf-no">' + (i + 1) + '</span>'
-        + '<span class="pdf-ikon">' + (it.type === 'pdf' ? '📕' : '🖼️') + '</span>'
-        + '<span class="pdf-nama"><b>' + esc(it.name) + '</b><br><small class="muted">' + (it.error ? '<span style="color:var(--sakti-red)">' + esc(it.error) + '</span>' : (it.type === 'pdf' ? it.pages + ' halaman' : 'gambar → 1 halaman A4') + ' · ' + pdfUkuran(it.size)) + (it.rotate ? ' · putar ' + it.rotate + '°' : '') + '</small></span>'
-        + (it.type === 'pdf' && !it.error ? '<input class="pdf-range" data-r="' + i + '" value="' + esc(it.range) + '" placeholder="Halaman: semua (mis. 1-3,5)" title="Kosongkan untuk semua halaman. Contoh: 1-3,5,8-10">' : '<span class="pdf-range"></span>')
-        + '<span class="pdf-aksi"><button type="button" data-pdf="rot" data-i="' + i + '" title="Putar 90°">↻</button>'
-        + '<button type="button" data-pdf="up" data-i="' + i + '" title="Naikkan"' + (i === 0 ? ' disabled' : '') + '>▲</button>'
-        + '<button type="button" data-pdf="down" data-i="' + i + '" title="Turunkan"' + (i === items.length - 1 ? ' disabled' : '') + '>▼</button>'
-        + '<button type="button" data-pdf="del" data-i="' + i + '" title="Hapus">✕</button></span></div>';
+      const r = hal.per[i];
+      const posisi = it.error ? 'tidak ikut' : (r && r.n ? (r.n === 1 ? 'hal. ' + r.awal : 'hal. ' + r.awal + '–' + (r.awal + r.n - 1)) + ' di hasil' : 'rentang belum benar');
+      const th = PDFT.thumb[it.id];
+      h += '<div class="pdf-card' + (it.error ? ' pdf-err' : '') + (i === 0 ? ' pdf-depan' : '') + '" tabindex="0" data-i="' + i + '" data-id="' + it.id + '" aria-label="Urutan ' + (i + 1) + ': ' + esc(it.name) + '">'
+        + '<div class="pdf-thumb">'
+        + (th ? '<img src="' + th + '" alt="" style="transform:rotate(' + (it.rotate || 0) + 'deg)">' : '<span class="pdf-thumb-ikon">' + (it.type === 'pdf' ? '📕' : '🖼️') + '</span>')
+        + '<span class="pdf-urut">' + (i + 1) + '</span>'
+        + (i === 0 ? '<span class="pdf-label-depan">Halaman depan</span>' : '')
+        + '<span class="pdf-pegang" title="Tarik untuk memindah">⠿</span>'
+        + '<span class="pdf-aksi">'
+        + (i > 0 ? '<button type="button" data-pdf="first" data-i="' + i + '" title="Jadikan halaman depan">⤒</button>' : '')
+        + '<button type="button" data-pdf="rot" data-i="' + i + '" title="Putar 90°">↻</button>'
+        + '<button type="button" data-pdf="del" data-i="' + i + '" title="Hapus dari daftar">✕</button></span>'
+        + '</div>'
+        + '<div class="pdf-info"><b class="pdf-nama" title="' + esc(it.name) + '">' + esc(it.name) + '</b>'
+        + '<small class="muted">' + (it.error ? '<span style="color:var(--sakti-red)">' + esc(it.error) + '</span>' : (it.type === 'pdf' ? it.pages + ' hal' : 'gambar → 1 hal A4') + ' · ' + pdfUkuran(it.size)) + (it.rotate ? ' · ↻' + it.rotate + '°' : '') + '</small>'
+        + '<small class="pdf-posisi">' + posisi + '</small>'
+        + (it.type === 'pdf' && !it.error ? '<input class="pdf-range" data-r="' + i + '" value="' + esc(it.range) + '" placeholder="Semua halaman" title="Pilih halaman yang diambil. Kosongkan = semua. Contoh: 1-3,5,8-10">' : '')
+        + '</div></div>';
     });
     h += '</div><div class="pdf-bar" style="margin-top:12px"><label>Nama file hasil: <input id="pdf-nama" value="' + esc(PDFT.nama || ('Gabungan_' + new Date().toISOString().slice(0, 10).replace(/-/g, ''))) + '" style="width:260px">.pdf</label>'
       + '<span style="flex:1"></span><button type="button" class="primary" id="pdf-gabung-btn"' + (bisa ? '' : ' disabled') + '>' + (PDFT.sibuk ? 'Menggabungkan...' : '🔗 Gabungkan PDF') + '</button></div>';
@@ -4965,6 +5033,145 @@ function pdfRender() {
       + ' <a id="pdf-unduh" href="' + PDFT.url + '" download="' + esc(PDFT.hasil.nama) + '"><button type="button" class="primary">⬇️ Unduh Lagi</button></a></div>';
   }
   el.innerHTML = h + '</div>';
+  pdfMuatThumb();
+}
+
+// Posisi halaman tiap file di PDF hasil: [{awal, n}] (n = 0 bila rentang salah / file rusak)
+function pdfHalamanHasil(items) {
+  let awal = 1;
+  const per = items.map(function (it) {
+    let n = 0;
+    if (!it.error) {
+      if (it.type !== 'pdf') n = 1;
+      else { try { n = pdfParseRange(it.range, it.pages).length; } catch (e) { n = 0; } }
+    }
+    const r = { awal: awal, n: n }; awal += n; return r;
+  });
+  return { per: per, total: awal - 1 };
+}
+
+// Gambar mini halaman pertama (yang diambil) tiap file; disimpan per file agar tidak dibuat ulang.
+async function pdfMuatThumb() {
+  if (PDFT.thumbJalan) return;
+  PDFT.thumbJalan = true;
+  try {
+    for (const it of PDFT.items.slice()) {
+      if (it.error) continue;
+      let hal = 1;
+      if (it.type === 'pdf') { try { hal = pdfParseRange(it.range, it.pages)[0] + 1; } catch (e) { hal = 1; } }
+      const kunci = it.id + ':' + hal;
+      if (PDFT.thumbKunci[it.id] === kunci) continue;
+      let src = '';
+      if (it.type !== 'pdf') {
+        src = URL.createObjectURL(new Blob([it.bytes], { type: it.type === 'png' ? 'image/png' : 'image/jpeg' }));
+      } else {
+        try {
+          const L = await pxPdfjs();
+          const doc = await L.getDocument({ data: new Uint8Array(it.bytes), isEvalSupported: false }).promise;
+          const pg = await doc.getPage(hal);
+          const vp0 = pg.getViewport({ scale: 1 });
+          const vp = pg.getViewport({ scale: 220 / Math.max(vp0.width, vp0.height) });
+          const cv = document.createElement('canvas');
+          cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+          const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+          await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+          src = cv.toDataURL('image/jpeg', 0.82);
+          try { doc.destroy(); } catch (e) {}
+        } catch (e) { PDFT.thumbKunci[it.id] = kunci; continue; } // offline / pdf.js gagal: tetap ikon
+      }
+      const lama = PDFT.thumb[it.id];
+      if (lama && lama.indexOf('blob:') === 0) { try { URL.revokeObjectURL(lama); } catch (e) {} }
+      PDFT.thumb[it.id] = src; PDFT.thumbKunci[it.id] = kunci;
+      const kartu = document.querySelector('#pdf-grid .pdf-card[data-id="' + it.id + '"] .pdf-thumb');
+      if (kartu && !PDFT.drag) {
+        const ik = kartu.querySelector('.pdf-thumb-ikon, img');
+        const img = document.createElement('img'); img.alt = ''; img.src = src; img.style.transform = 'rotate(' + (it.rotate || 0) + 'deg)';
+        if (ik) ik.replaceWith(img); else kartu.prepend(img);
+      }
+    }
+  } finally { PDFT.thumbJalan = false; }
+  // rentang/urutan berubah selagi berjalan → periksa sekali lagi
+  if (PDFT.items.some(function (it) { return !it.error && !PDFT.thumbKunci[it.id]; })) setTimeout(pdfMuatThumb, 50);
+}
+
+// Render ulang dengan animasi geser (FLIP): kartu meluncur dari posisi lama ke posisi barunya.
+function pdfRenderAnimasi() {
+  const lama = {};
+  document.querySelectorAll('#pdf-grid .pdf-card').forEach(function (c) { lama[c.dataset.id] = c.getBoundingClientRect(); });
+  pdfRender();
+  document.querySelectorAll('#pdf-grid .pdf-card').forEach(function (c) {
+    const a = lama[c.dataset.id]; if (!a) return;
+    const b = c.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    if (!dx && !dy) return;
+    c.style.transition = 'none'; c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    requestAnimationFrame(function () { c.style.transition = 'transform .22s ease'; c.style.transform = ''; });
+  });
+}
+
+/* ---- Tarik-lepas kartu (mouse, pena, sentuh) ---- */
+function pdfDragMulai(ev) {
+  const card = ev.target.closest('#pdf-grid .pdf-card');
+  if (!card || (ev.button !== undefined && ev.button > 0) || PDFT.sibuk) return;
+  if (ev.target.closest('button, input, a, label')) return;
+  if (ev.pointerType === 'touch' && !ev.target.closest('.pdf-pegang')) return; // di HP: lewat pegangan agar layar tetap bisa digulir
+  PDFT.drag = { card: card, x0: ev.clientX, y0: ev.clientY, aktif: false };
+}
+function pdfDragGerak(ev) {
+  const d = PDFT.drag; if (!d) return;
+  if (!d.aktif) {
+    if (Math.abs(ev.clientX - d.x0) + Math.abs(ev.clientY - d.y0) < 6) return;
+    const r = d.card.getBoundingClientRect();
+    d.aktif = true; d.dx = ev.clientX - r.left; d.dy = ev.clientY - r.top;
+    d.ghost = d.card.cloneNode(true);
+    d.ghost.classList.add('pdf-ghost'); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px';
+    document.body.appendChild(d.ghost);
+    d.card.classList.add('pdf-ph');
+    document.body.classList.add('pdf-menarik');
+  }
+  ev.preventDefault();
+  d.ghost.style.left = (ev.clientX - d.dx) + 'px'; d.ghost.style.top = (ev.clientY - d.dy) + 'px';
+  // gulir otomatis di tepi layar
+  const tepi = 60;
+  if (ev.clientY < tepi) window.scrollBy(0, -12); else if (ev.clientY > innerHeight - tepi) window.scrollBy(0, 12);
+  const grid = $('pdf-grid'); if (!grid) return;
+  const kartu = Array.from(grid.querySelectorAll('.pdf-card')).filter(function (c) { return c !== d.card; });
+  let target = null, sebelum = true, jarak = Infinity;
+  kartu.forEach(function (c) {
+    const b = c.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    const j = Math.hypot(ev.clientX - cx, ev.clientY - cy);
+    if (j < jarak) {
+      jarak = j; target = c;
+      const sebaris = ev.clientY >= b.top && ev.clientY <= b.bottom;
+      sebelum = sebaris ? ev.clientX < cx : ev.clientY < cy;
+    }
+  });
+  if (!target) return;
+  const ref = sebelum ? target : target.nextSibling;
+  if (ref === d.card || d.card.nextSibling === ref) return;
+  const lama = {};
+  grid.querySelectorAll('.pdf-card').forEach(function (c) { lama[c.dataset.id] = c.getBoundingClientRect(); });
+  grid.insertBefore(d.card, ref);
+  grid.querySelectorAll('.pdf-card').forEach(function (c, i) {
+    const n = c.querySelector('.pdf-urut'); if (n) n.textContent = i + 1;
+    const a = lama[c.dataset.id], b = c.getBoundingClientRect();
+    if (!a || c === d.card || (a.left === b.left && a.top === b.top)) return;
+    c.style.transition = 'none'; c.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px)';
+    requestAnimationFrame(function () { c.style.transition = 'transform .18s ease'; c.style.transform = ''; });
+  });
+}
+function pdfDragSelesai() {
+  const d = PDFT.drag; PDFT.drag = null;
+  if (!d || !d.aktif) return;
+  document.body.classList.remove('pdf-menarik');
+  if (d.ghost) d.ghost.remove();
+  const urut = Array.from(document.querySelectorAll('#pdf-grid .pdf-card')).map(function (c) { return Number(c.dataset.id); });
+  const peta = {}; PDFT.items.forEach(function (it) { peta[it.id] = it; });
+  const baru = urut.map(function (id) { return peta[id]; }).filter(Boolean);
+  if (baru.length === PDFT.items.length) PDFT.items = baru;
+  PDFT.hasil = null;
+  pdfRender();
+  const c = document.querySelector('#pdf-grid .pdf-card[data-id="' + urut[urut.indexOf(Number(d.card.dataset.id))] + '"]');
+  if (c) { c.classList.add('pdf-baru'); setTimeout(function () { c.classList.remove('pdf-baru'); }, 600); }
 }
 
 async function pdfJalankan() {
@@ -4988,7 +5195,8 @@ async function pdfJalankan() {
 function pdfPindah(dari, ke) {
   const a = PDFT.items;
   if (dari === ke || dari < 0 || ke < 0 || dari >= a.length || ke >= a.length) return;
-  const x = a.splice(dari, 1)[0]; a.splice(ke, 0, x); PDFT.hasil = null; pdfRender();
+  const x = a.splice(dari, 1)[0]; a.splice(ke, 0, x); PDFT.hasil = null; pdfRenderAnimasi();
+  return document.querySelector('#pdf-grid .pdf-card[data-id="' + x.id + '"]');
 }
 
 function pdfInit() {
@@ -5000,15 +5208,50 @@ function pdfInit() {
       const i = Number(b.dataset.i), act = b.dataset.pdf, a = PDFT.items;
       if (act === 'up') pdfPindah(i, i - 1);
       else if (act === 'down') pdfPindah(i, i + 1);
-      else if (act === 'del') { a.splice(i, 1); PDFT.hasil = null; PDFT.pesan = ''; pdfRender(); }
-      else if (act === 'rot') { a[i].rotate = (a[i].rotate + 90) % 360; PDFT.hasil = null; pdfRender(); }
+      else if (act === 'first') { const c = pdfPindah(i, 0); if (c) { c.classList.add('pdf-baru'); setTimeout(function () { c.classList.remove('pdf-baru'); }, 600); } }
+      else if (act === 'del') { a.splice(i, 1); PDFT.hasil = null; PDFT.pesan = ''; pdfRenderAnimasi(); }
+      else if (act === 'rot') {
+        a[i].rotate = (a[i].rotate + 90) % 360; PDFT.hasil = null;
+        const img = b.closest('.pdf-card').querySelector('.pdf-thumb img');
+        if (img) img.style.transform = 'rotate(' + a[i].rotate + 'deg)';
+        pdfRender();
+      }
       else if (act === 'clear') { if (confirm('Hapus semua file dari daftar?')) pdfReset(), pdfRender(); }
-      else if (act === 'az') { a.sort(function (x, y) { return x.name.localeCompare(y.name, 'id', { numeric: true, sensitivity: 'base' }); }); PDFT.hasil = null; pdfRender(); }
+      else if (act === 'az') { a.sort(function (x, y) { return x.name.localeCompare(y.name, 'id', { numeric: true, sensitivity: 'base' }); }); PDFT.hasil = null; pdfRenderAnimasi(); }
+      else if (act === 'balik') { a.reverse(); PDFT.hasil = null; pdfRenderAnimasi(); }
     });
+    // Keyboard: ← → / ↑ ↓ memindah kartu yang dipilih, Home = jadikan halaman depan, Delete = hapus
+    el.addEventListener('keydown', function (ev) {
+      const card = ev.target.classList && ev.target.classList.contains('pdf-card') ? ev.target : null;
+      if (!card) return;
+      const i = Number(card.dataset.i), n = PDFT.items.length;
+      let ke = -1;
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') ke = i - 1;
+      else if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ke = i + 1;
+      else if (ev.key === 'Home') ke = 0;
+      else if (ev.key === 'End') ke = n - 1;
+      else if (ev.key === 'Delete') { PDFT.items.splice(i, 1); PDFT.hasil = null; pdfRenderAnimasi(); const c = document.querySelectorAll('#pdf-grid .pdf-card')[Math.min(i, n - 2)]; if (c) c.focus(); ev.preventDefault(); return; }
+      if (ke < 0 || ke >= n || ke === i) return;
+      ev.preventDefault();
+      const c = pdfPindah(i, ke); if (c) c.focus();
+    });
+    el.addEventListener('pointerdown', pdfDragMulai);
+    document.addEventListener('pointermove', pdfDragGerak, { passive: false });
+    document.addEventListener('pointerup', pdfDragSelesai);
+    document.addEventListener('pointercancel', pdfDragSelesai);
     el.addEventListener('click', function (ev) { if (ev.target.closest('#pdf-gabung-btn')) pdfJalankan(); });
     el.addEventListener('input', function (ev) {
       const r = ev.target.dataset && ev.target.dataset.r;
-      if (r !== undefined && PDFT.items[Number(r)]) { PDFT.items[Number(r)].range = ev.target.value; PDFT.hasil = null; }
+      if (r !== undefined && PDFT.items[Number(r)]) {
+        PDFT.items[Number(r)].range = ev.target.value; PDFT.hasil = null;
+        // posisi halaman di hasil & gambar mini ikut diperbarui tanpa mengganggu ketikan
+        const hal = pdfHalamanHasil(PDFT.items);
+        document.querySelectorAll('#pdf-grid .pdf-card').forEach(function (c, i) {
+          const p = c.querySelector('.pdf-posisi'), x = hal.per[i], it = PDFT.items[i];
+          if (p && it && !it.error) p.textContent = x.n ? (x.n === 1 ? 'hal. ' + x.awal : 'hal. ' + x.awal + '–' + (x.awal + x.n - 1)) + ' di hasil' : 'rentang belum benar';
+        });
+        clearTimeout(PDFT.thumbT); PDFT.thumbT = setTimeout(pdfMuatThumb, 500);
+      }
       if (ev.target.id === 'pdf-nama') PDFT.nama = ev.target.value;
     });
     el.addEventListener('change', function (ev) { if (ev.target.id === 'pdf-input') { pdfTambahFile(ev.target.files).then(function () { ev.target.value = ''; }); } });
@@ -5017,14 +5260,11 @@ function pdfInit() {
     el.addEventListener('drop', function (ev) {
       ev.preventDefault();
       const z = ev.target.closest('#pdf-drop'); if (z) z.classList.remove('pdf-over');
-      if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length && z) { pdfTambahFile(ev.dataTransfer.files); return; }
-      const row = ev.target.closest('.pdf-row');
-      if (row && PDFT.dragIdx >= 0) { const ke = Number(row.dataset.i); const dari = PDFT.dragIdx; PDFT.dragIdx = -1; pdfPindah(dari, ke); }
+      // file dari komputer boleh dijatuhkan di kotak unggah maupun di atas daftar kartu
+      if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) pdfTambahFile(ev.dataTransfer.files);
     });
-    el.addEventListener('dragstart', function (ev) {
-      const row = ev.target.closest && ev.target.closest('.pdf-row');
-      if (row) { PDFT.dragIdx = Number(row.dataset.i); if (ev.dataTransfer) { try { ev.dataTransfer.setData('text/plain', String(PDFT.dragIdx)); ev.dataTransfer.effectAllowed = 'move'; } catch (e) {} } }
-    });
+    // gambar & teks di kartu tidak ikut "drag" bawaan browser
+    el.addEventListener('dragstart', function (ev) { if (ev.target.closest && ev.target.closest('#pdf-grid')) ev.preventDefault(); });
   }
   pdfRender();
 }
@@ -6382,6 +6622,8 @@ function submitLoginForm(e) {
   const u = $('loginUsername').value.trim();
   const p = $('loginPassword').value.trim();
   const btn = $('btnLoginSubmit');
+  if ($('loginPassword')) $('loginPassword').type = 'password'; // sandi tidak tetap terlihat setelah tombol Masuk
+  document.querySelectorAll('.login-lihat.aktif').forEach(b => b.classList.remove('aktif'));
   $('loginMsg').classList.add('hidden');
   btn.disabled = true;
   btn.textContent = 'Memverifikasi Akun...';
@@ -6397,14 +6639,14 @@ function submitLoginForm(e) {
         // Password masih bawaan (= NRP/NIP): server belum mengizinkan akses data apa pun sebelum password diganti.
         if (res.mustChangePassword) {
           btn.disabled = false;
-          btn.textContent = 'Masuk ke Sistem ARISTANA';
+          btn.textContent = 'Masuk';
           bukaGantiPasswordWajib(res, p);
           return;
         }
         // Aplikasi BARU ditampilkan setelah hak akses dari server diterima (tidak ada lagi tampilan "bocor").
         init(false, ok => {
           btn.disabled = false;
-          btn.textContent = 'Masuk ke Sistem ARISTANA';
+          btn.textContent = 'Masuk';
           if (ok) msg('Selamat datang, ' + res.nama + ' (' + res.role + ')', 'success');
           if (ok && res.mustChangePassword) {
             setPengingatPassword(true);
@@ -6415,14 +6657,14 @@ function submitLoginForm(e) {
         }, res.startup);
       } else {
         btn.disabled = false;
-        btn.textContent = 'Masuk ke Sistem ARISTANA';
+        btn.textContent = 'Masuk';
         $('loginMsg').textContent = (res && res.message) || 'Login gagal. Periksa NRP/NIP atau password Anda.';
         $('loginMsg').classList.remove('hidden');
       }
     })
     .catch(err => {
       btn.disabled = false;
-      btn.textContent = 'Masuk ke Sistem ARISTANA';
+      btn.textContent = 'Masuk';
       $('loginMsg').textContent = err && err.message ? err.message : String(err);
       $('loginMsg').classList.remove('hidden');
     });
@@ -6710,6 +6952,8 @@ function bacaStartupCache() {
 
 function applyBootstrapUi(d) {
   const badge = $('roleBadge');
+  // Pengguna non-operator (Personil / Kasatker) hanya memakai Monitoring Gaji: sidebar & tombol menu disembunyikan
+  $('appMainShell').classList.toggle('mode-personel', !appPermissions.canWrite);
   if (appPermissions.canWrite && d.user) {
     badge.className = 'sakti-status-chip ' + (d.user.role === 'ADMIN' ? 'admin' : 'operator');
     badge.textContent = d.user.role + ': ' + d.user.name;
