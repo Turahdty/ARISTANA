@@ -3193,7 +3193,7 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
             <div class="card" id="kasWaCard">
               <div class="card-head">
                 <div>
-                  <h3>💬 Input Kas via Grup WhatsApp</h3>
+                  <h3>✈️ Input Kas via Bot Telegram</h3>
                   <div class="muted">Operator cukup mengetik di grup (mis. <code>keluar makan 350rb nasi box piket</code>); transaksi masuk ke Buku Kas tanpa membuka aplikasi.</div>
                 </div>
               </div>
@@ -3209,23 +3209,13 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
               </div>
               <div class="row">
                 <div class="field">
-                  <label for="kasWaOperator">Operator yang boleh mencatat (nama kontak atau nomor, pisahkan koma)</label>
-                  <textarea id="kasWaOperator" rows="2" maxlength="1000" placeholder="Isi * = semua anggota grup boleh (nama grup wajib diisi). Atau: Budi, Sari, 0812xxxxxxx"></textarea>
+                  <label for="kasWaOperator">Operator yang boleh mencatat (nama atau @username Telegram, pisahkan koma)</label>
+                  <textarea id="kasWaOperator" rows="2" maxlength="1000" placeholder="Isi * = semua anggota grup boleh (nama grup wajib diisi). Atau: Budi, @sari"></textarea>
                 </div>
               </div>
               <div class="row">
                 <div class="field">
-                  <label for="kasWaUrl">Alamat tujuan (URL Web App)</label>
-                  <input id="kasWaUrl" type="text" readonly onclick="this.select()">
-                </div>
-                <div class="field">
-                  <label for="kasWaSecret">Kunci rahasia</label>
-                  <input id="kasWaSecret" type="text" readonly onclick="this.select()" placeholder="(dibuat saat pengaturan disimpan pertama kali)">
-                </div>
-              </div>
-              <div class="row">
-                <div class="field">
-                  <label for="kasTgToken">Token bot Telegram (opsional, bila memakai Telegram)</label>
+                  <label for="kasTgToken">Token bot Telegram (boleh dikosongkan dulu bila bot belum dibuat)</label>
                   <input id="kasTgToken" type="password" autocomplete="off" placeholder="Dari @BotFather; kosongkan bila tidak diubah">
                 </div>
                 <div class="field" style="flex:0 0 auto;min-width:0;justify-content:flex-end;">
@@ -3234,22 +3224,19 @@ html[data-theme="dark"] .kas-jenis-item { border-bottom: 1px solid #323b45; }
               </div>
               <div class="actions" style="margin-bottom:0;">
                 <button type="button" class="primary" id="btnKasWaSave" onclick="kasWaSave(false)">💾 Simpan Pengaturan</button>
-                <button type="button" class="secondary" onclick="if(confirm('Buat kunci baru? Kunci lama langsung tidak berlaku sampai aplikasi penerus pesan diperbarui.'))kasWaSave(true)">🔑 Buat Kunci Baru</button>
+                <button type="button" class="secondary" onclick="if(confirm('Buat kunci baru? Setelah itu klik Pasang Webhook Telegram agar berlaku.'))kasWaSave(true)">🔑 Buat Kunci Baru</button>
                 <button type="button" class="secondary" onclick="kasWaLoad()">🔄 Muat Ulang Log</button>
               </div>
               <details style="margin-top:12px;">
-                <summary style="cursor:pointer;font-weight:600;">Format pesan & cara memasang penerus pesan</summary>
+                <summary style="cursor:pointer;font-weight:600;">Format pesan & cara memasang bot Telegram</summary>
                 <div class="muted" style="margin-top:8px;line-height:1.6;">
                   <b>Format pesan</b> (urutan bebas; pesan tanpa kata kunci <code>masuk</code>/<code>keluar</code> diabaikan):<br>
                   <code>masuk dipa 15jt pencairan UP desember</code><br>
                   <code>keluar makan 350rb nasi box piket tgl 5/12 bukti 023</code><br>
                   <code>keluar 1.250.000 minum galon kemarin</code><br>
-                  <code>batal</code> → menghapus catatan WA terakhir milik pengirim (maks. 3 jam).<br>
+                  <code>batal</code> → menghapus catatan bot terakhir milik pengirim (maks. 3 jam).<br>
                   Jenis dicocokkan dengan daftar jenis di bawah (boleh disingkat, mis. <code>min</code> untuk MINUM); jika tidak dikenali, tercatat sebagai LAIN-LAIN. Tanggal kosong = hari pesan dikirim.<br><br>
-                  <b>Pemasangan (Android, satu HP operator)</b>: pasang aplikasi penerus notifikasi (mis. MacroDroid atau Tasker) dengan aturan: <i>notifikasi WhatsApp dari grup tersebut</i> → <i>HTTP POST</i> ke alamat tujuan di atas, jenis isi <code>application/x-www-form-urlencoded</code>, dengan isian:<br>
-                  <code>source=wa</code> · <code>secret=</code>(kunci di atas) · <code>group=</code>(judul notifikasi) · <code>text=</code>(teks notifikasi) · <code>ts=</code>(waktu notifikasi, opsional)<br>
-                  <br><b>Alternatif Telegram</b> (pesan yang diketik sendiri ikut tercatat dan bot membalas konfirmasi): buat bot lewat @BotFather, nonaktifkan Group Privacy (<code>/setprivacy</code> → Disable) atau jadikan bot admin grup, masukkan bot ke grup, isi token di atas, klik Simpan lalu Pasang Webhook Telegram. Format pesan, daftar operator dan nama grup sama dengan WhatsApp.<br><br>
-                  Syarat WhatsApp: grup tidak di-<i>mute</i> di HP itu, HP menyala dan terhubung internet, dan akses notifikasi untuk aplikasi penerus diizinkan.
+                  <b>Pemasangan bot</b>: buat bot lewat @BotFather, nonaktifkan Group Privacy (<code>/setprivacy</code> → Disable) atau jadikan bot admin grup, masukkan bot ke grup, isi token di atas, klik <b>Simpan Pengaturan</b>, lalu <b>Pasang Webhook Telegram</b>. Bot membalas konfirmasi setiap pesan yang tercatat.
                 </div>
               </details>
               <h4 style="margin:16px 0 6px;">Pesan terakhir yang diproses</h4>
@@ -11410,14 +11397,12 @@ function kasSaveSaldoAwal() {
 }
 
 
-/* ---------- INPUT KAS VIA GRUP WHATSAPP ---------- */
+/* ---------- INPUT KAS VIA BOT TELEGRAM ---------- */
 function kasWaLoad() {
   call('getKasWaInfo', [], d => {
     $('kasWaAktif').value = d.aktif ? '1' : '0';
     $('kasWaGrup').value = d.grup || '';
     $('kasWaOperator').value = d.operator || '';
-    $('kasWaUrl').value = GAS_API_URL;
-    $('kasWaSecret').value = d.secret || '';
     $('kasTgToken').placeholder = d.tgAda ? 'Token tersimpan (isi hanya bila ingin mengganti)' : 'Dari @BotFather; kosongkan bila tidak diubah';
     ['kasWaAktif', 'kasWaGrup', 'kasWaOperator', 'kasTgToken', 'btnKasTgHook', 'btnKasWaSave'].forEach(id => { $(id).disabled = !d.admin; });
     const warna = { BERHASIL: '#15803d', GAGAL: '#b91c1c', DITOLAK: '#b45309', DIBATALKAN: '#6b7280' };
